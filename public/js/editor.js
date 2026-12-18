@@ -1,0 +1,706 @@
+// The editor: the live site stays on screen, a panel (bottom sheet on phones) edits the config.
+// Drafts and local files live in IndexedDB until the doctor signs in and publishes.
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const { esc, api, ApiError, modal, qrModal, compressImage, dominantColor, copy } = window.BXUI;
+  const BX = window.BX;
+  const DB = window.BXStore;
+  const ico = BX.ico;
+
+  const params = new URLSearchParams(location.search);
+  const editSlug = (location.pathname.match(/^\/edit\/([a-z0-9-]+)/) || [])[1] || null;
+  const DRAFT_KEY = editSlug ? `draft:${editSlug}` : 'draft:new';
+
+  let info = null;        // /api/public
+  let me = null;          // signed-in user
+  let methods = { google: true, email: false };
+  let site = null;        // server summary for an existing site
+  let cfg = null;         // the config being edited
+  let files = {};         // local id -> Blob (not uploaded yet)
+  let uploaded = {};      // local id -> /m/ url (uploaded during a publish that did not finish)
+  let videoGrp = null;
+  let tab = 'data';
+  let saveT = 0;
+  const urls = new Map(); // local id -> object URL
+
+  const SECTION_NAMES = {
+    hero: 'العرض الرئيسي', about: 'عن الدكتور والفريق', services: 'الخدمات والأسعار', beforeafter: 'قبل وبعد',
+    portfolio: 'معرض الأعمال', testimonials: 'آراء المرضى', faq: 'الأسئلة الشائعة', hours: 'المواعيد والخريطة', booking: 'فورم الحجز',
+  };
+  const QUALITIES = [[150, 'سريع', 'الأخف'], [240, 'المقترح', 'جودة حلوة'], [360, 'أعلى جودة', 'أبطأ']];
+  const SPEEDS = [[45, 'بطيء'], [30, 'عادي'], [20, 'سريع']];
+  const SMOOTH = [[3, 'سريعة'], [6, 'ناعمة'], [8, 'ناعمة جدًا']];
+  const FITS = [['auto', 'تلقائي'], ['fill', 'ملء الشاشة'], ['whole', 'الفيديو كامل']];
+
+  // ---------- media references ----------
+  const newLocalId = () => 'l' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  BX.media = u => {
+    if (!u) return '';
+    if (u.startsWith('local:')) {
+      const id = u.slice(6);
+      if (uploaded[id]) return uploaded[id];
+      if (!files[id]) return '';
+      if (!urls.has(id)) urls.set(id, URL.createObjectURL(files[id]));
+      return urls.get(id);
+    }
+    return u;
+  };
+  function addFile(blob) { const id = newLocalId(); files[id] = blob; return 'local:' + id; }
+  function limits() { return site?.limits || info?.limits || {}; }
+
+  // ---------- save / render ----------
+  function changed({ rerender = true, panel = false } = {}) {
+    if (rerender) BX.render(cfg);
+    if (panel) renderPanel();
+    clearTimeout(saveT);
+    saveT = setTimeout(saveDraft, 400);
+  }
+  async function saveDraft() {
+    // Drop files nothing points at any more, so IndexedDB does not grow forever.
+    const used = new Set(JSON.stringify(cfg).match(/local:[a-z0-9]+/g)?.map(x => x.slice(6)) || []);
+    for (const id of Object.keys(files)) if (!used.has(id)) { delete files[id]; if (urls.has(id)) { URL.revokeObjectURL(urls.get(id)); urls.delete(id); } }
+    try { await DB.set(DRAFT_KEY, { config: cfg, files, uploaded, videoGrp, base: site?.updated_at || null, at: Date.now() }); }
+    catch (e) { console.warn('draft not saved', e); }
+  }
+
+  // ---------- boot ----------
+  async function start() {
+    const [pub, auth] = await Promise.all([api('/api/public'), api('/api/auth/me').catch(() => ({ user: null }))]);
+    info = pub; me = auth.user; if (auth.methods) methods = auth.methods;
+    BX.boot.palettes = info.palettes;
+    const saved = await DB.get(DRAFT_KEY).catch(() => null);
+
+    if (editSlug) {
+      site = await api(`/api/sites/${editSlug}`);
+      BX.boot.slug = site.slug;
+      if (saved && saved.base === site.updated_at && saved.config) restore(saved);
+      else cfg = site.config;
+    } else if (params.get('new') && params.get('new') !== 'upload') {
+      cfg = clone(info.demo.ar);
+      cfg.template = params.get('new');
+    } else if (saved?.config) {
+      restore(saved);
+    } else {
+      cfg = clone(info.demo.ar);
+    }
+    // Fill anything a template update added since the draft was made.
+    cfg = { ...clone(info.demo.ar), ...cfg };
+
+    buildChrome();
+    BX.render(cfg);
+    renderPanel();
+
+    if (params.get('new') === 'upload') {
+      history.replaceState(null, '', '/edit');
+      const file = await DB.get('pending-video').catch(() => null);
+      await DB.del('pending-video').catch(() => {});
+      cfg = clone(info.demo.ar);
+      files = {}; uploaded = {};
+      BX.render(cfg);
+      if (file) await encodeVideo(file);
+    } else if (params.get('new')) {
+      history.replaceState(null, '', '/edit');
+      changed();
+    }
+    if (params.get('publish') === '1') {
+      history.replaceState(null, '', location.pathname);
+      publish();
+    } else if (matchMedia('(min-width: 761px)').matches) {
+      openPanel('data');
+    } else {
+      BX.toast('اضغط على القلم ✎ علشان تعدّل بيانات عيادتك', 4500);
+    }
+  }
+  function restore(d) { cfg = d.config; files = d.files || {}; uploaded = d.uploaded || {}; videoGrp = d.videoGrp || null; }
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  // ---------- chrome: top bar buttons, panel, rail pencil ----------
+  function buildChrome() {
+    $('#tbActs').innerHTML = `
+      ${me ? `<a class="btn ghost ed-link" href="/dashboard">لوحة التحكم</a>` : `<a class="btn ghost ed-link" href="/">الرئيسية</a>`}
+      <button class="btn ed-pub" type="button" id="pubBtn">${editSlug ? 'انشر التعديلات' : 'انشر موقعي'}</button>`;
+    $('#pubBtn').addEventListener('click', publish);
+    const ed = document.createElement('aside');
+    ed.id = 'ed'; ed.className = 'closed'; ed.setAttribute('aria-label', 'تعديل الموقع');
+    ed.innerHTML = `
+      <div class="ed-grab"></div>
+      <div class="ed-head">
+        <div class="ed-tabs" role="tablist">
+          <button role="tab" data-tab="data">البيانات</button>
+          <button role="tab" data-tab="look">الشكل</button>
+          <button role="tab" data-tab="sections">السكشنز</button>
+          <button role="tab" data-tab="instr">التعليمات</button>
+        </div>
+        <button class="ed-x" type="button" aria-label="اقفل" data-act="close-ed">✕</button>
+      </div>
+      <div class="ed-body" id="edBody"></div>
+      <div class="ed-foot" id="edFoot"></div>`;
+    document.body.appendChild(ed);
+    ed.querySelector('.ed-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderPanel(); $('#edBody').scrollTop = 0; } });
+    document.addEventListener('click', e => {
+      const a = e.target.closest('[data-act]');
+      if (!a) return;
+      if (a.dataset.act === 'edit') { e.preventDefault(); togglePanel(); }
+      if (a.dataset.act === 'close-ed') closePanel();
+    });
+    // The panel closes when the doctor scrolls the site (not when they type or scroll inside it).
+    let y0 = 0;
+    addEventListener('scroll', () => {
+      if ($('#ed').classList.contains('closed')) return;
+      if ($('#ed').contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { y0 = scrollY; return; }
+      if (Math.abs(scrollY - y0) > 90) closePanel();
+    }, { passive: true });
+    BX._resetScrollAnchor = () => { y0 = scrollY; };
+    addEventListener('beforeunload', () => { clearTimeout(saveT); saveDraft(); });
+  }
+  function openPanel(t) { if (t) tab = t; renderPanel(); $('#ed').classList.remove('closed'); BX._resetScrollAnchor(); }
+  function closePanel() { $('#ed').classList.add('closed'); }
+  function togglePanel() { $('#ed').classList.contains('closed') ? openPanel() : closePanel(); }
+
+  // ---------- panel ----------
+  const fld = (label, html, req) => `<label class="fld"><span>${label}${req ? ' <b>*</b>' : ''}</span>${html}</label>`;
+  const inp = (path, attrs = '') => `<input class="ed-in" data-k="${path}" value="${esc(get(path))}" ${attrs}>`;
+  const area = (path, attrs = '') => `<textarea class="ed-in" data-k="${path}" ${attrs}>${esc(get(path))}</textarea>`;
+  const seg = (name, opts, cur) => `<div class="seg" role="radiogroup">${opts.map(([v, t, s]) => `<label><input type="radio" name="${name}" value="${v}" ${String(cur) === String(v) ? 'checked' : ''}><span>${t}${s ? `<br><small class="muted">${s}</small>` : ''}</span></label>`).join('')}</div>`;
+  const sw = (path, on, label) => `<label class="ed-row" style="justify-content:space-between"><span>${label}</span><span class="switch"><input type="checkbox" data-k="${path}" ${on ? 'checked' : ''}><i></i></span></label>`;
+
+  function get(path) { return path.split('.').reduce((o, k) => (o == null ? o : o[k]), cfg) ?? ''; }
+  function set(path, v) {
+    const ks = path.split('.'); let o = cfg;
+    for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]];
+    o[ks.at(-1)] = v;
+  }
+
+  function renderPanel() {
+    if (!$('#edBody')) return;
+    document.querySelectorAll('.ed-tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    $('#edBody').innerHTML = { data: tabData, look: tabLook, sections: tabSections, instr: tabInstr }[tab]();
+    $('#edFoot').innerHTML = footHtml();
+  }
+
+  function footHtml() {
+    const l = limits();
+    let usage = '';
+    if (site) {
+      const mb = site.usage.bytes / 1048576, pct = Math.min(100, (mb / l.storageMB) * 100);
+      usage = `<div class="usage"><div class="ed-row" style="justify-content:space-between"><span>المساحة</span><span dir="ltr">${mb.toFixed(1)} / ${l.storageMB} MB</span></div><div class="bar"><i class="${pct >= 95 ? 'full' : ''}" style="width:${pct}%"></i></div></div>`;
+    }
+    return `${usage}<button class="ed-btn pri" type="button" data-pub>${editSlug ? 'انشر التعديلات' : 'انشر موقعي'}</button>`;
+  }
+
+  function tabData() {
+    const c = cfg.clinic;
+    return `
+      ${fld('اسم العيادة', inp('clinic.name', 'maxlength="100" autocomplete="organization"'), true)}
+      ${fld('رقم التليفون', inp('clinic.phone', 'type="tel" inputmode="tel" maxlength="20" placeholder="01012345678"'), true)}
+      ${fld('رقم الواتساب (لو مختلف)', inp('clinic.whatsapp', 'type="tel" inputmode="tel" maxlength="20" placeholder="زي التليفون"'))}
+      <div class="grp"><h4>اللوجو</h4>
+        <div class="ed-row">${c.logo ? `<img class="thumb logo" src="${esc(BX.media(c.logo))}" alt="">` : '<div class="thumb logo"></div>'}
+          <button class="ed-btn" type="button" data-pick="logo">${c.logo ? 'غيّر اللوجو' : 'ارفع اللوجو'}</button>
+          ${c.logo ? '<button class="ed-btn danger sm" type="button" data-del="logo">شيله</button>' : ''}</div>
+        <p class="muted">PNG أو SVG. بيظهر فوق وتحت وفي أيقونة المتصفح.</p>
+      </div>
+      ${fld('العنوان', inp('clinic.address', 'maxlength="200"'))}
+      ${fld('اسم الدكتور', inp('clinic.doctor', 'maxlength="100"'))}
+      ${fld('المواعيد', inp('hours.text', 'maxlength="300"'))}
+      <div class="grp"><h4>السوشيال ميديا (اختياري)</h4>
+        ${fld('فيسبوك', inp('clinic.facebook', 'type="url" placeholder="https://facebook.com/..."'))}
+        ${fld('إنستجرام', inp('clinic.instagram', 'type="url" placeholder="https://instagram.com/..."'))}
+        ${fld('تيك توك', inp('clinic.tiktok', 'type="url" placeholder="https://tiktok.com/@..."'))}
+      </div>
+      <div class="grp"><h4>لغة الموقع</h4>${seg('lang', [['ar', 'عربي'], ['en', 'English']], cfg.lang)}</div>`;
+  }
+
+  function tabLook() {
+    const pals = info.palettes, cur = cfg.look;
+    const pal = pals.find(p => p.id === cur.palette) || pals[0];
+    const accent = cur.accent || pal.accent;
+    const ratio = BX.contrast(accent, pal.bg);
+    const v = cfg.video;
+    return `
+      <div class="grp"><h4>التصميم</h4>
+        <div class="sw">${info.templates.map(t => `<button type="button" aria-pressed="${cfg.template === t.id}" data-tpl="${esc(t.id)}" style="background:linear-gradient(135deg,${pal.bg},${pal.accent})"><small>${esc(t.name)}</small></button>`).join('')}</div>
+      </div>
+      <div class="grp"><h4>الألوان</h4>
+        <div class="sw">${pals.map(p => `<button type="button" aria-pressed="${p.id === cur.palette && !cur.accent}" data-pal="${p.id}" style="background:${p.bg}" title="${p.name}"><small>${p.name}</small><i style="background:${p.accent}"></i></button>`).join('')}
+        ${suggested ? `<button type="button" aria-pressed="${cur.accent === suggested.accent}" data-sug style="background:${suggested.bg}" title="من اللوجو"><small>من اللوجو</small><i style="background:${suggested.accent}"></i></button>` : ''}</div>
+        <label class="ed-row"><span>لون مخصوص</span><input type="color" data-accent value="${esc(accent)}" style="width:56px;height:40px;border:0;background:none">${cur.accent ? '<button class="ed-btn sm" type="button" data-accent-reset>رجّع لون الباليت</button>' : ''}</label>
+        ${ratio < 3 ? `<p class="warn">التباين ${ratio.toFixed(1)} أقل من 3، الكلام على اللون ده هيبقى صعب يتقري. اختار لون أغمق أو أفتح.</p>` : `<p class="ok">التباين ${ratio.toFixed(1)}، كويس.</p>`}
+      </div>
+      <div class="grp"><h4>الفيديو</h4>
+        <p class="muted">${v ? `فيديو ${v.dur.toFixed(1)} ثانية، ${v.count} فريم.` : (BX.boot.templateVideo ? 'شغال بفيديو التصميم الافتراضي.' : 'لسه مفيش فيديو، شغال بخلفية متحركة.')}</p>
+        <div class="ed-row"><button class="ed-btn pri" type="button" data-pick="video">${v ? 'غيّر الفيديو' : 'ارفع فيديو عيادتك'}</button>${v ? '<button class="ed-btn danger sm" type="button" data-del="video">شيل الفيديو</button>' : ''}</div>
+        <span class="muted">جودة الفيديو الجاي</span>${seg('quality', QUALITIES, cur.quality)}
+      </div>
+      <div class="grp"><h4>الحركة</h4>
+        <span class="muted">سرعة الفيديو مع السكرول</span>${seg('speed', SPEEDS, cur.speed)}
+        <span class="muted">إحساس الحركة</span>${seg('smooth', SMOOTH, cur.smooth)}
+        <span class="muted">مقاس الصورة</span>${seg('fit', FITS, cur.fit)}
+      </div>
+      ${fld('الجمل اللي بتظهر على الفيديو، كل جملة في سطر', `<textarea class="ed-in" data-captions rows="4">${esc(cfg.captions.join('\n'))}</textarea>`)}`;
+  }
+
+  function tabSections() {
+    return `<p class="muted">شغّل أو اقفل أي جزء، واسحبه من ⋮⋮ علشان ترتّب.</p><div class="sec-list" id="secList">${cfg.sections.map((s, i) => `
+      <div class="sec-item" data-i="${i}">
+        <div class="sec-top">
+          <button class="handle" type="button" aria-label="اسحب علشان ترتّب">⋮⋮</button>
+          <span class="nm">${SECTION_NAMES[s.id]}</span>
+          <button class="mv" type="button" data-mv="-1" aria-label="لفوق" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button class="mv" type="button" data-mv="1" aria-label="لتحت" ${i === cfg.sections.length - 1 ? 'disabled' : ''}>↓</button>
+          <span class="switch"><input type="checkbox" data-sec-on aria-label="${SECTION_NAMES[s.id]}" ${s.on ? 'checked' : ''}><i></i></span>
+          <button class="ex" type="button" data-open-sec="${s.id}" aria-expanded="${openSec === s.id}" aria-label="عدّل">${openSec === s.id ? '−' : '✎'}</button>
+        </div>
+        ${openSec === s.id ? `<div class="sec-body">${secEditor(s.id)}</div>` : ''}
+      </div>`).join('')}</div>`;
+  }
+  let openSec = null;
+
+  function listEditor(key, fields, { addLabel, max, imgs } = {}) {
+    const list = cfg[key] || get(key);
+    const full = max != null && list.length >= max;
+    return `${list.map((it, i) => `<div class="item">
+        <button class="ed-btn danger sm rm" type="button" data-rm="${key}" data-i="${i}" aria-label="امسح">✕</button>
+        ${(imgs || []).map(([f, label]) => `<div class="ed-row">${it[f] ? `<img class="thumb" src="${esc(BX.media(it[f]))}" alt="">` : '<div class="thumb"></div>'}<button class="ed-btn sm" type="button" data-pick-item="${key}" data-f="${f}" data-i="${i}">${label}</button></div>`).join('')}
+        ${fields.map(([f, label, type]) => fld(label, type === 'area'
+          ? `<textarea class="ed-in" data-list="${key}" data-i="${i}" data-f="${f}">${esc(it[f])}</textarea>`
+          : `<input class="ed-in" data-list="${key}" data-i="${i}" data-f="${f}" value="${esc(it[f])}">`)).join('')}
+      </div>`).join('')}
+      ${full ? limitBox() : `<button class="ed-btn" type="button" data-add="${key}">+ ${addLabel}</button>`}
+      ${max != null ? `<p class="muted">${list.length} من ${max}</p>` : ''}`;
+  }
+
+  function limitBox() {
+    return `<div class="limit"><span>عايز مساحة أكتر؟ كلم BondX</span><button class="ed-btn sm pri" type="button" data-more>كلم BondX</button></div>`;
+  }
+
+  function secEditor(id) {
+    const l = limits();
+    switch (id) {
+      case 'hero': return fld('سطر صغير فوق العنوان', inp('hero.eyebrow')) + fld('العنوان', inp('hero.title')) + fld('الوصف', area('hero.sub')) + fld('كلمة زرار الحجز', inp('hero.cta'));
+      case 'about': return fld('العنوان', inp('about.title')) + fld('عن الدكتور', area('about.text', 'rows="5"')) + '<h4>الفريق</h4>'
+        + listEditor('about.team', [['name', 'الاسم'], ['role', 'التخصص']], { addLabel: 'ضيف حد من الفريق', imgs: [['photo', 'صورة']], max: 12 });
+      case 'services': return listEditor('services', [['name', 'الخدمة'], ['desc', 'وصف قصير'], ['price', 'السعر']], { addLabel: 'ضيف خدمة', max: 30 });
+      case 'beforeafter': return listEditor('beforeafter', [['title', 'وصف الحالة']], { addLabel: 'ضيف حالة قبل وبعد', imgs: [['before', 'صورة قبل'], ['after', 'صورة بعد']], max: l.beforeafter });
+      case 'portfolio': {
+        const full = cfg.portfolio.length >= l.portfolio;
+        return `<div class="pgrid">${cfg.portfolio.map((p, i) => `<div class="pi"><img src="${esc(BX.media(p.src))}" alt=""><input class="ed-in" data-list="portfolio" data-i="${i}" data-f="cat" value="${esc(p.cat)}" placeholder="نوع العلاج"><button class="ed-btn danger sm" type="button" data-rm="portfolio" data-i="${i}">امسح</button></div>`).join('')}</div>
+          ${full ? limitBox() : '<button class="ed-btn" type="button" data-pick="portfolio">+ ضيف صور</button>'}
+          <p class="muted">${cfg.portfolio.length} من ${l.portfolio}. اكتب نوع العلاج تحت كل صورة علشان المريض يفلتر.</p>`;
+      }
+      case 'testimonials': return listEditor('testimonials', [['text', 'الرأي', 'area'], ['name', 'الاسم'], ['meta', 'العلاج']], { addLabel: 'ضيف رأي', max: 20 });
+      case 'faq': return listEditor('faq', [['q', 'السؤال'], ['a', 'الإجابة', 'area']], { addLabel: 'ضيف سؤال', max: 30 });
+      case 'hours': return sw('hours.map', cfg.hours.map, 'اعرض الخريطة من العنوان') + '<p class="muted">المواعيد والعنوان بيتعدلوا من تاب البيانات.</p>';
+      case 'booking': return fld('العنوان', inp('booking.title')) + fld('الوصف', area('booking.sub')) + fld('العلاجات اللي في القايمة، كل واحد في سطر', `<textarea class="ed-in" data-interests rows="5">${esc(cfg.booking.interests.join('\n'))}</textarea>`);
+    }
+    return '';
+  }
+
+  function tabInstr() {
+    const l = limits(), items = cfg.instructions.items, full = items.length >= l.instructions;
+    const link = site ? site.url : null;
+    return `
+      <div class="grp"><h4>إزاي المريض يوصلها؟</h4>
+        ${seg('instrPublic', [['1', 'ظاهرة في القايمة'], ['0', 'بالـ QR بس']], cfg.instructions.public ? '1' : '0')}
+        <p class="muted">${cfg.instructions.public ? 'هتظهر أيقونة التعليمات في القايمة الجانبية للموقع.' : 'مش هتظهر في الموقع، المريض بيفتحها من الـ QR اللي بتديهوله.'}</p>
+      </div>
+      ${!link ? '<p class="muted">الـ QR بيشتغل بعد ما تنشر الموقع.</p>' : ''}
+      ${items.map((it, i) => `<div class="item">
+        <button class="ed-btn danger sm rm" type="button" data-rm="instructions.items" data-i="${i}" aria-label="امسح">✕</button>
+        ${fld('العنوان', `<input class="ed-in" data-list="instructions.items" data-i="${i}" data-f="title" value="${esc(it.title)}">`)}
+        ${fld('التعليمات، كل نقطة في سطر', `<textarea class="ed-in" rows="5" data-list="instructions.items" data-i="${i}" data-f="body">${esc(it.body)}</textarea>`)}
+        ${link ? `<div class="ed-row"><button class="ed-btn sm" type="button" data-qr="${esc(it.id)}">QR</button><a class="ed-btn sm" target="_blank" rel="noopener" href="${esc(link)}/q/${esc(it.id)}">افتح الصفحة</a></div>` : ''}
+      </div>`).join('')}
+      ${full ? limitBox() : '<button class="ed-btn" type="button" data-add="instructions.items">+ ضيف تعليمات</button>'}
+      <p class="muted">${items.length} من ${l.instructions}</p>`;
+  }
+
+  // ---------- panel events ----------
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (!t.closest('#ed')) return;
+    if (t.dataset.k) {
+      set(t.dataset.k, t.type === 'checkbox' ? t.checked : t.value);
+      if (t.dataset.k.startsWith('clinic.name') || t.dataset.k.startsWith('clinic.phone')) t.removeAttribute('aria-invalid');
+      changed();
+    } else if (t.dataset.list) {
+      get(t.dataset.list)[+t.dataset.i][t.dataset.f] = t.value; changed();
+    } else if (t.matches('[data-captions]')) {
+      cfg.captions = t.value.split('\n').map(s => s.trim()).filter(Boolean); changed();
+    } else if (t.matches('[data-interests]')) {
+      cfg.booking.interests = t.value.split('\n').map(s => s.trim()).filter(Boolean); changed();
+    } else if (t.matches('[data-accent]')) {
+      cfg.look.accent = t.value; changed();
+      clearTimeout(renderPanel.t); renderPanel.t = setTimeout(renderPanel, 250);
+    }
+  });
+
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (!t.closest('#ed')) return;
+    if (t.type === 'radio') {
+      const v = t.value;
+      if (t.name === 'lang') {
+        const fresh = info.demo[v];
+        cfg.lang = v;
+        if (confirm(v === 'en' ? 'Switch the instruction texts to English too?' : 'تحب نحوّل نصوص التعليمات للعربي كمان؟')) cfg.instructions.items = clone(fresh.instructions.items);
+      }
+      else if (t.name === 'quality') cfg.look.quality = +v;
+      else if (t.name === 'speed') cfg.look.speed = +v;
+      else if (t.name === 'smooth') cfg.look.smooth = +v;
+      else if (t.name === 'fit') cfg.look.fit = v;
+      else if (t.name === 'instrPublic') cfg.instructions.public = v === '1';
+      changed({ panel: true });
+    }
+    if (t.matches('[data-sec-on]')) {
+      cfg.sections[+t.closest('.sec-item').dataset.i].on = t.checked; changed();
+    }
+  });
+
+  document.addEventListener('click', async e => {
+    const t = e.target.closest('button,a');
+    if (!t || !t.closest('#ed')) return;
+    const d = t.dataset;
+    if ('pub' in d) return publish();
+    if (d.pal) { cfg.look.palette = d.pal; cfg.look.accent = ''; return changed({ panel: true }); }
+    if ('sug' in d && suggested) { cfg.look.palette = suggested.palette; cfg.look.accent = suggested.accent; return changed({ panel: true }); }
+    if ('accentReset' in d) { cfg.look.accent = ''; return changed({ panel: true }); }
+    if (d.tpl) { cfg.template = d.tpl; return changed({ panel: true }); }
+    if (d.pick) return pick(d.pick);
+    if (d.pickItem) return pickItem(d.pickItem, d.f, +d.i);
+    if (d.del === 'logo') { cfg.clinic.logo = ''; suggested = null; return changed({ panel: true }); }
+    if (d.del === 'video') { cfg.video = null; videoGrp = null; return changed({ panel: true }); }
+    if (d.rm) { get(d.rm).splice(+d.i, 1); return changed({ panel: true }); }
+    if (d.add) {
+      const list = get(d.add);
+      const blank = { 'about.team': { name: '', role: '', photo: '' }, services: { name: '', desc: '', price: '' }, testimonials: { text: '', name: '', meta: '' },
+        faq: { q: '', a: '' }, beforeafter: null, 'instructions.items': { id: 'note-' + (list.length + 1), title: 'تعليمات جديدة', body: '' } }[d.add];
+      if (d.add === 'beforeafter') return pickBeforeAfter();
+      list.push(blank); changed({ panel: true });
+      const last = [...document.querySelectorAll(`[data-list="${d.add}"]`)].at(-1); last?.focus();
+      return;
+    }
+    if (d.openSec) { openSec = openSec === d.openSec ? null : d.openSec; renderPanel(); return; }
+    if (d.mv) { moveSection(+t.closest('.sec-item').dataset.i, +d.mv); return; }
+    if ('more' in d) return askMoreSpace();
+    if (d.qr && site) {
+      const it = cfg.instructions.items.find(x => x.id === d.qr);
+      qrModal({ link: `${site.url}/q/${d.qr}`, title: it?.title || 'تعليمات', cardUrl: `${site.url}/q/${d.qr}/card` });
+    }
+  });
+
+  function moveSection(i, dir) {
+    const j = i + dir;
+    if (j < 0 || j >= cfg.sections.length) return;
+    const [s] = cfg.sections.splice(i, 1); cfg.sections.splice(j, 0, s);
+    changed({ panel: true });
+  }
+
+  // drag to reorder sections (pointer events, works with touch)
+  let drag = null;
+  document.addEventListener('pointerdown', e => {
+    const h = e.target.closest('#secList .handle'); if (!h) return;
+    e.preventDefault();
+    drag = { from: +h.closest('.sec-item').dataset.i, over: null };
+    h.closest('.sec-item').classList.add('dragging');
+    h.setPointerCapture(e.pointerId);
+  });
+  document.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('#secList .sec-item');
+    document.querySelectorAll('#secList .over').forEach(x => x.classList.remove('over'));
+    if (el) { el.classList.add('over'); drag.over = +el.dataset.i; }
+  });
+  document.addEventListener('pointerup', () => {
+    if (!drag) return;
+    const { from, over } = drag; drag = null;
+    if (over != null && over !== from) { const [s] = cfg.sections.splice(from, 1); cfg.sections.splice(over, 0, s); changed(); }
+    renderPanel();
+  });
+
+  // ---------- files ----------
+  function chooseFiles(accept, multiple) {
+    return new Promise(res => {
+      const i = document.createElement('input');
+      i.type = 'file'; i.accept = accept; i.multiple = !!multiple;
+      i.addEventListener('change', () => res([...i.files]));
+      i.click();
+    });
+  }
+  let suggested = null;
+  async function suggestFromLogo() {
+    suggested = null;
+    if (!cfg.clinic.logo) return;
+    const col = await dominantColor(BX.media(cfg.clinic.logo));
+    if (!col) return;
+    // Pair the logo colour with the dark palette it reads best on.
+    let best = null;
+    for (const p of info.palettes) { const r = BX.contrast(col, p.bg); if (!best || r > best.r) best = { r, p }; }
+    suggested = { accent: col, palette: best.p.id, bg: best.p.bg };
+  }
+
+  async function pick(kind) {
+    const l = limits();
+    try {
+      if (kind === 'logo') {
+        const [f] = await chooseFiles('image/png,image/svg+xml,image/webp,image/jpeg'); if (!f) return;
+        cfg.clinic.logo = addFile(await compressImage(f, { maxEdge: 512, targetKB: l.imageKB, keepAlpha: true }));
+        await suggestFromLogo();
+        changed({ panel: true });
+        if (suggested) BX.toast('اقترحنا لون من اللوجو في تاب الشكل');
+      } else if (kind === 'video') {
+        const [f] = await chooseFiles('video/*'); if (!f) return;
+        await encodeVideo(f);
+      } else if (kind === 'portfolio') {
+        const fs = await chooseFiles('image/*', true);
+        for (const f of fs) {
+          if (cfg.portfolio.length >= l.portfolio) { BX.toast('وصلت للحد الأقصى. عايز مساحة أكتر؟ كلم BondX'); break; }
+          cfg.portfolio.push({ src: addFile(await compressImage(f, { targetKB: l.imageKB })), cat: '' });
+        }
+        changed({ panel: true });
+      }
+    } catch (err) { BX.toast(err.message || 'حصلت مشكلة'); }
+  }
+  async function pickItem(key, f, i) {
+    const [file] = await chooseFiles('image/*'); if (!file) return;
+    try {
+      get(key)[i][f] = addFile(await compressImage(file, { maxEdge: f === 'photo' ? 600 : 1600, targetKB: limits().imageKB }));
+      changed({ panel: true });
+    } catch (err) { BX.toast(err.message); }
+  }
+  async function pickBeforeAfter() {
+    BX.toast('اختار صورة "قبل" الأول');
+    const [b] = await chooseFiles('image/*'); if (!b) return;
+    BX.toast('دلوقتي اختار صورة "بعد"');
+    const [a] = await chooseFiles('image/*'); if (!a) return;
+    try {
+      const l = limits();
+      cfg.beforeafter.push({ before: addFile(await compressImage(b, { targetKB: l.imageKB })), after: addFile(await compressImage(a, { targetKB: l.imageKB })), title: '' });
+      if (!cfg.sections.find(s => s.id === 'beforeafter').on) cfg.sections.find(s => s.id === 'beforeafter').on = true;
+      changed({ panel: true });
+    } catch (err) { BX.toast(err.message); }
+  }
+
+  // ---------- video encoding (progress screen from the lab) ----------
+  async function encodeVideo(file) {
+    const w = document.createElement('div');
+    w.id = 'work';
+    w.innerHTML = `<div class="work-in"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="54"/><circle class="rbar" cx="60" cy="60" r="54"/></svg>
+      <b>بنجهّز الفيديو بتاعك</b><span id="workSub">بنقرا الفيديو…</span><button class="btn ghost" type="button">إلغاء</button></div>`;
+    document.body.appendChild(w);
+    const signal = { cancelled: false };
+    w.querySelector('button').addEventListener('click', () => { signal.cancelled = true; });
+    try {
+      const out = await window.BXEncode(file, {
+        frames: cfg.look.quality || 240, maxFrames: limits().frames || 360, signal,
+        onProgress: (p, i, n, left) => {
+          w.querySelector('.rbar').style.strokeDashoffset = 339.3 * (1 - p);
+          w.querySelector('#workSub').textContent = `فريم ${i} من ${n}` + (i > 4 ? ` · فاضل حوالي ${Math.ceil(left)} ثانية` : '');
+        },
+      });
+      cfg.video = { w: out.w, h: out.h, dur: out.dur, count: out.count, segments: out.segments.map(s => ({ url: addFile(s.blob), from: s.from, count: s.count })) };
+      videoGrp = null;
+      changed({ panel: true });
+      scrollTo(0, 0);
+      BX.toast('الفيديو جاهز! اسحب لتحت وشوفه.');
+    } catch (err) {
+      if (err.message !== 'cancelled') BX.toast(err.message === 'not_video' ? 'الملف ده مش فيديو. جرّب MP4 أو MOV.' : 'مقدرناش نقرا الفيديو ده. جرّب MP4 (H.264).', 5000);
+    } finally {
+      w.remove();
+    }
+  }
+
+  async function askMoreSpace() {
+    if (!me) { BX.toast('سجّل دخول الأول من "انشر موقعي"، وبعدين اطلب مساحة أكتر.'); return; }
+    try {
+      const r = await api('/api/bondx-lead', { method: 'POST', body: { kind: 'space', slug: site?.slug || null, phone: cfg.clinic.phone } });
+      BX.toast(r.message);
+    } catch (err) { BX.toast(err.message); }
+  }
+
+  // ---------- publish ----------
+  const GOOGLE_SVG = '<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+  function missingRequired() {
+    const bad = [];
+    if (!cfg.clinic.name.trim()) bad.push('clinic.name');
+    if (!/^\+?\d{8,15}$/.test(String(cfg.clinic.phone).replace(/[\s\-()]/g, ''))) bad.push('clinic.phone');
+    return bad;
+  }
+
+  async function publish() {
+    clearTimeout(saveT); await saveDraft();
+    const bad = missingRequired();
+    if (bad.length) {
+      openPanel('data');
+      bad.forEach(k => document.querySelector(`[data-k="${k}"]`)?.setAttribute('aria-invalid', 'true'));
+      document.querySelector(`[data-k="${bad[0]}"]`)?.focus();
+      BX.toast(bad.includes('clinic.name') ? 'اكتب اسم العيادة الأول' : 'اكتب رقم تليفون صح، أرقام بس');
+      return;
+    }
+    if (!me) return loginStep();
+    if (editSlug) return doPublish(editSlug);
+    slugStep();
+  }
+
+  function loginStep() {
+    const m = modal(`
+      <h2>خطوة أخيرة: سجّل دخول علشان ننشر موقعك</h2>
+      <p>تعديلاتك محفوظة على الجهاز ده ومش هتضيع.</p>
+      <a class="gbtn" href="/api/auth/google?next=${encodeURIComponent('/edit?publish=1')}">${GOOGLE_SVG} كمّل بحساب جوجل</a>
+      ${methods.email ? `<div class="or">أو بالإيميل</div>
+      <form class="ed-row" id="mailForm" style="flex-wrap:nowrap"><input class="ed-in ltr" type="email" required placeholder="you@mail.com" autocomplete="email" style="flex:1"><button class="ed-btn" type="submit">ابعت رابط</button></form>
+      <p class="muted" id="mailMsg"></p>` : ''}`);
+    m.el.querySelector('#mailForm')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const email = e.target.querySelector('input').value.trim();
+      try {
+        await api('/api/auth/email', { method: 'POST', body: { email, next: '/edit?publish=1' } });
+        m.el.querySelector('#mailMsg').textContent = 'بعتنالك رابط على الإيميل، افتحه من نفس الجهاز ده.';
+      } catch (err) { m.el.querySelector('#mailMsg').textContent = err.message; }
+    });
+  }
+
+  function suggestSlug() {
+    const latin = cfg.clinic.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    if (latin.length >= 3) return latin.slice(0, 32).replace(/-+$/, '');
+    const fromEmail = (me?.email || '').split('@')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return fromEmail.length >= 3 ? ('dr-' + fromEmail).slice(0, 32).replace(/-+$/, '') : '';
+  }
+
+  function slugStep() {
+    const host = info.siteMode === 'host';
+    const m = modal(`
+      <h2>اختار رابط موقعك</h2>
+      <p>حروف إنجليزي صغيرة وأرقام وشرطة. مثلًا dr-ahmed</p>
+      <div class="slug">${host ? '' : `<span>${esc(info.appHost)}/s/</span>`}<input id="slugIn" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" value="${esc(suggestSlug())}" autofocus>${host ? `<span>.${esc(info.rootDomain)}</span>` : ''}</div>
+      <p class="muted" id="slugMsg" role="status"></p>
+      <button class="btn" type="button" id="slugGo" disabled>انشر موقعي</button>`);
+    const input = m.el.querySelector('#slugIn'), msg = m.el.querySelector('#slugMsg'), go = m.el.querySelector('#slugGo');
+    let t = 0, seq = 0;
+    const check = async () => {
+      const v = input.value.trim().toLowerCase(), my = ++seq;
+      go.disabled = true;
+      if (!v) { msg.textContent = ''; return; }
+      const r = await api(`/api/slug-check?slug=${encodeURIComponent(v)}`).catch(() => ({ ok: false, message: 'مقدرناش نتأكد، جرّب تاني.' }));
+      if (my !== seq) return;
+      msg.className = r.ok ? 'ok' : 'warn';
+      msg.textContent = r.ok ? 'الاسم ده متاح ✓' : r.message;
+      go.disabled = !r.ok;
+    };
+    input.addEventListener('input', () => { input.value = input.value.toLowerCase().replace(/[^a-z0-9-]/g, ''); clearTimeout(t); t = setTimeout(check, 300); });
+    go.addEventListener('click', async () => {
+      go.disabled = true;
+      try {
+        await api('/api/sites', { method: 'POST', body: { slug: input.value.trim(), config: stripLocal(cfg) } });
+        m.close();
+        await doPublish(input.value.trim(), true);
+      } catch (err) {
+        msg.className = 'warn'; msg.textContent = err.message; go.disabled = false;
+      }
+    });
+    check();
+  }
+
+  /** A copy of the config without local media (the server only accepts uploaded /m/ files). */
+  function stripLocal(c) {
+    return JSON.parse(JSON.stringify(c), (k, v) => (typeof v === 'string' && v.startsWith('local:') ? (uploaded[v.slice(6)] || '') : v));
+  }
+
+  async function doPublish(slug, isNew) {
+    const pending = [...new Set(JSON.stringify(cfg).match(/local:[a-z0-9]+/g) || [])].map(x => x.slice(6)).filter(id => !uploaded[id] && files[id]);
+    const total = pending.reduce((a, id) => a + files[id].size, 0) || 1;
+    const m = modal(`<h2>بننشر موقعك…</h2><div class="pbar"><i id="pb"></i></div><p class="muted" id="pmsg">${pending.length ? `بنرفع ${pending.length} ملف` : 'لحظة واحدة'}</p>`, { closable: false });
+    const pb = m.el.querySelector('#pb'), pmsg = m.el.querySelector('#pmsg');
+    let sent = 0;
+    try {
+      // Video segments carry the group id so the server can replace the old video.
+      const videoIds = new Set((cfg.video?.segments || []).map(s => s.url.startsWith('local:') ? s.url.slice(6) : null).filter(Boolean));
+      if (videoIds.size && !videoGrp) videoGrp = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+      const segIndex = id => (cfg.video?.segments || []).findIndex(s => s.url === 'local:' + id);
+      for (const id of pending) {
+        const blob = files[id];
+        const isVideo = videoIds.has(id);
+        const q = isVideo ? `kind=video&grp=${videoGrp}&n=${segIndex(id)}` : 'kind=image';
+        const r = await api(`/api/sites/${slug}/media?${q}`, { method: 'POST', raw: blob, type: isVideo ? 'application/octet-stream' : blob.type });
+        uploaded[id] = r.url;
+        sent += blob.size;
+        pb.style.width = Math.round((sent / total) * 90) + '%';
+        pmsg.textContent = `اترفع ${Math.round((sent / total) * 100)}%`;
+        await saveDraft();
+      }
+      pmsg.textContent = 'بنحفظ…';
+      const out = await api(`/api/sites/${slug}`, { method: 'PUT', body: { config: stripLocal(cfg), publish: true } });
+      pb.style.width = '100%';
+      site = out;
+      // The server copy is now the truth: swap local refs for uploaded ones and clear the draft.
+      cfg = out.config; files = {}; uploaded = {}; videoGrp = null;
+      urls.forEach(u => URL.revokeObjectURL(u)); urls.clear();
+      await DB.del(DRAFT_KEY).catch(() => {});
+      m.close();
+      if (isNew) {
+        history.replaceState(null, '', `/edit/${slug}`);
+        location.replace(`/edit/${slug}?ready=1`);
+        return;
+      }
+      BX.render(cfg); renderPanel();
+      BX.toast('اتنشرت التعديلات ✓');
+    } catch (err) {
+      m.close();
+      if (err instanceof ApiError && err.status === 401) { me = null; return loginStep(); }
+      if (err instanceof ApiError && err.status === 413) {
+        const lm = modal(`<h2>${esc(err.message.replace(' عايز مساحة أكتر؟ كلم BondX', ''))}</h2>${limitBox()}`);
+        lm.el.querySelector('[data-more]').addEventListener('click', async () => { await askMoreSpace(); lm.close(); });
+        return;
+      }
+      BX.toast(err.message || 'حصلت مشكلة، جرّب تاني.', 5000);
+    }
+  }
+
+  // ---------- "your site is ready" ----------
+  async function readyScreen() {
+    const url = site.url;
+    const m = modal(`
+      <h2>موقعك جاهز 🎉</h2>
+      <div class="ready-link"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//, ''))}</a><button class="ed-btn sm" type="button" data-copy>انسخ</button></div>
+      <div class="qrbox"><img src="/qr.svg?d=${encodeURIComponent(url)}" alt="QR"></div>
+      <div class="ed-row" style="justify-content:center">
+        <a class="btn" href="${esc(url)}" target="_blank" rel="noopener">افتح موقعي</a>
+        <a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent('شوف موقع عيادتنا: ' + url)}" target="_blank" rel="noopener">ابعته على واتساب</a>
+      </div>
+      <div class="grp"><h4>توصلك الحجوزات على تليجرام؟ (اختياري)</h4>
+        <p class="muted" id="tgMsg">${site.telegram.linked ? 'تليجرام مربوط ✓' : 'كل حجز جديد هيوصلك رسالة فيها زراير تغيّر حالته.'}</p>
+        ${site.telegram.linked ? '' : `<button class="ed-btn" type="button" id="tgGo">اربط تليجرام</button>`}
+      </div>
+      <div class="ed-row" style="justify-content:center"><a class="ed-btn" href="/dashboard">لوحة التحكم</a><button class="ed-btn" type="button" data-close-ready>كمّل تعديل</button></div>`);
+    m.el.querySelector('[data-copy]').addEventListener('click', e => copy(url, e.target));
+    m.el.querySelector('[data-close-ready]').addEventListener('click', m.close);
+    m.el.querySelector('#tgGo')?.addEventListener('click', () => connectTelegram(m.el.querySelector('#tgMsg'), m.el.querySelector('#tgGo')));
+  }
+
+  async function connectTelegram(msg, btn) {
+    try {
+      const w = window.open('about:blank', '_blank');
+      const r = await api(`/api/sites/${site.slug}/telegram`, { method: 'POST' });
+      if (w) w.location.href = r.link; else location.href = r.link;
+      msg.textContent = 'افتح البوت في تليجرام واضغط Start. هنستنى هنا…';
+      btn.disabled = true;
+      for (let i = 0; i < 60; i++) {
+        await new Promise(r => setTimeout(r, 3000));
+        const s = await api(`/api/sites/${site.slug}/telegramstatus`).catch(() => null);
+        if (s?.linked) { msg.textContent = 'تليجرام اتربط ✓'; btn.remove(); return; }
+      }
+      btn.disabled = false;
+    } catch (err) { msg.textContent = err.message; }
+  }
+
+  start().then(() => {
+    if (params.get('ready') === '1' && site) { history.replaceState(null, '', location.pathname); readyScreen(); }
+    if (cfg.clinic.logo) suggestFromLogo();
+  }).catch(err => {
+    console.error(err);
+    if (err instanceof ApiError && err.status === 401) location.href = `/api/auth/google?next=${encodeURIComponent(location.pathname)}`;
+    else BX.toast('مقدرناش نفتح المحرر. اعمل ريفرش للصفحة.', 8000);
+  });
+})();

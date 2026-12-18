@@ -1,0 +1,33 @@
+/* Instruction pages (/q/<id>) and printable QR cards. Colours come from the site theme. */
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--ink);font:17px/1.8 "IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+a{color:inherit}
+h1,h2,.brand,.btn{font-family:Alexandria,"IBM Plex Sans Arabic",sans-serif}
+.qh{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 20px 10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;max-width:720px;margin:0 auto}
+.brand img{width:36px;height:36px;border-radius:50%;object-fit:contain;background:#fff}
+.qm{width:min(720px,100%);margin:0 auto;padding:32px 20px 40px}
+.eyebrow{color:var(--cyan);font-weight:600;font-size:15px}
+h1{font-size:clamp(28px,7vw,44px);line-height:1.3;margin:6px 0 20px}
+.steps{display:grid;gap:10px;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:15px;margin-top:2px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+@media (max-width:420px){.acts{grid-template-columns:1fr}}
+.btn{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none;border:0;cursor:pointer;font-size:17px;padding:0 20px}
+.btn.wa{background:#25D366;color:#06210F}
+.fine{color:var(--mute);font-size:14px;margin-top:20px}
+.qf{text-align:center;color:var(--mute);font-size:14px;padding:20px 20px calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+/* printable cards: 4 per A4 page */
+.bar{display:flex;justify-content:center;padding:16px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8mm;width:190mm;max-width:100%;margin:0 auto;padding:0 10px 20px}
+@media (max-width:640px){.cards{grid-template-columns:1fr}}
+.card{background:#fff;color:#111;border:1px dashed #bbb;border-radius:4mm;padding:6mm;display:grid;gap:3mm;justify-items:center;text-align:center;break-inside:avoid}
+.ct{display:flex;align-items:center;gap:3mm;font-weight:700}
+.ct img{width:10mm;height:10mm;object-fit:contain}
+.qr{width:45mm}
+.qr svg{width:100%;height:auto;display:block}
+.card h2{font-size:15pt;line-height:1.3}
+.card p{font-size:10pt;color:#444;line-height:1.5}
+.card .ph{direction:ltr;font-weight:700;color:#111}
+@media print{.noprint{display:none!important}body{background:#fff}.cards{width:auto;padding:0}@page{size:A4;margin:10mm}}

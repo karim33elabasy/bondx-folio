@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الأدمن · BondX Folio</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A1237">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css?v=1">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/"><i></i>BondX<span>.</span>Admin</a>
+  <nav class="nav"><a class="btn ghost sm" href="/dashboard">لوحة التحكم</a></nav>
+</div></header>
+<main class="wrap page">
+  <div class="tabs" role="tablist" id="tabs">
+    <button type="button" data-tab="stats" aria-selected="true">الإحصائيات</button>
+    <button type="button" data-tab="sites">المواقع</button>
+    <button type="button" data-tab="leads">طلبات BondX</button>
+    <button type="button" data-tab="settings">الإعدادات والحدود</button>
+    <button type="button" data-tab="templates">التصميمات</button>
+    <button type="button" data-tab="telegram">تليجرام</button>
+  </div>
+  <div id="pane"><p class="mute">بنحمّل…</p></div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/js/common.js?v=1"></script>
+<script src="/js/encoder.js?v=1"></script>
+<script src="/js/admin.js?v=1"></script>
+</body>
+</html>

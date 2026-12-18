@@ -114,7 +114,7 @@ export async function renderSite(env: Env, req: Request, site: SiteRow | null, o
   scripts += '<script src="/js/player.js?v=1"></script>\n<script src="/js/site.js?v=1"></script>\n';
   if (opts.mode === 'edit') {
     head += '<link rel="stylesheet" href="/css/editor.css?v=1">\n';
-    scripts += '<script src="/js/idb.js?v=1"></script>\n<script src="/js/encoder.js?v=1"></script>\n<script src="/js/editor.js?v=1"></script>\n';
+    scripts += '<script src="/js/common.js?v=1"></script>\n<script src="/js/idb.js?v=1"></script>\n<script src="/js/encoder.js?v=1"></script>\n<script src="/js/editor.js?v=1"></script>\n';
   }
   tpl = tpl.replace('<!--HEAD-->', head).replace('<!--NOSCRIPT-->', noscript).replace('<!--BOOT-->', scripts);
   if (cfg?.lang === 'en') tpl = tpl.replace('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">');

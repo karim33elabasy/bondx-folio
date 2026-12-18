@@ -117,7 +117,7 @@ async function route(req: Request, env: Env, exec: ExecutionContext): Promise<Re
     return serveAsset(env, req, '/admin.html');
   }
   if (p === '/') return serveAsset(env, req, '/index.html');
-  if (p === '/index.html' || p === '/dashboard.html' || p === '/admin.html' || p.startsWith('/t/')) return notFoundPage();
+  if (p === '/index.html' || p === '/dashboard.html' || p === '/admin.html' || /^\/t\/.*\.html$/.test(p)) return notFoundPage();
 
   const r = await env.ASSETS.fetch(req);
   return r.status === 404 ? notFoundPage() : r;
