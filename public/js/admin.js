@@ -1,5 +1,5 @@
 // Admin panel: stats, sites (open, disable, limit overrides, delete), global limits and settings,
-// BondX leads, templates (default video) and the Telegram webhook.
+// BondX leads, templates (default video) and the Telegram bot (profile, channel, indexing, broadcasts).
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
@@ -74,11 +74,53 @@
     },
 
     async telegram() {
-      const s = await api('/api/admin/telegram');
-      return `<div class="card" style="display:grid;gap:12px"><h2 style="font-size:20px">بوت تليجرام</h2>
-        ${s.configured ? `<p>البوت: <b class="ltr">@${esc(s.bot || '?')}</b></p><p class="mute ltr">webhook: ${esc(s.webhook || 'not set')} · pending: ${s.pending}${s.lastError ? ' · last error: ' + esc(s.lastError) : ''}</p>`
-        : '<p class="mute">لسه مفيش TG_BOT_TOKEN. ضيفه بـ wrangler secret put TG_BOT_TOKEN وبعدين اضغط الزرار.</p>'}
-        <div class="row"><button class="btn sm" type="button" id="tgSetup" ${s.configured ? '' : 'disabled'}>اظبط الـ webhook</button></div><pre class="mute ltr" id="tgOut" style="white-space:pre-wrap;font-size:12px"></pre></div>`;
+      const s = await api('/api/admin/tg');
+      if (!s.configured) return '<div class="card"><p class="mute">لسه مفيش TG_BOT_TOKEN. ضيفه بـ wrangler secret put TG_BOT_TOKEN.</p></div>';
+      const whOk = s.webhook.url && s.webhook.updates.includes('channel_post');
+      const ch = s.channel || {};
+      setTimeout(loadChannel, 0); setTimeout(loadBroadcasts, 0);
+      return `<div class="stats">
+          <div><b>${s.users}</b><span>مستخدم للبوت</span></div><div><b>${s.doctors}</b><span>دكتور مربوط</span></div>
+          <div><b>${s.posts?.n ?? 0}</b><span>محاضرة متفهرسة</span></div><div><b>${s.admins}</b><span>شات أدمن</span></div>
+        </div>
+        <div class="card" style="display:grid;gap:12px"><h2 style="font-size:20px">البوت ${s.bot ? `<a class="ltr" href="https://t.me/${esc(s.bot.username)}" target="_blank" rel="noopener">@${esc(s.bot.username)}</a>` : ''}</h2>
+          ${s.error ? `<p style="color:#FF6B7D">${esc(s.error)}</p>` : ''}
+          <p class="mute">الـ webhook: <b>${whOk ? 'شغال ✓' : 'محتاج يتظبط'}</b>${s.webhook.pending ? ` · مستني ${s.webhook.pending}` : ''}${s.webhook.lastError ? ` · آخر غلطة: <span class="ltr">${esc(s.webhook.lastError)}</span>` : ''}</p>
+          <div class="row"><button class="btn sm" type="button" id="tgSetup">${whOk ? 'اظبط الـ webhook تاني' : 'اظبط الـ webhook'}</button>
+            <button class="ed-btn sm" type="button" id="tgAdminLink">اربط شاتي كأدمن</button>
+            ${s.admins ? '<button class="ed-btn sm" type="button" id="tgAdminsClear">افصل شاتات الأدمن</button>' : ''}</div>
+          <p class="mute" id="tgOut"></p></div>
+
+        <form class="card" id="tgBotForm" style="display:grid;gap:12px"><h2 style="font-size:20px">بروفايل البوت</h2>
+          <label>الاسم<input class="in" name="name" maxlength="64" value="${esc(s.profile.name)}"></label>
+          <label>وصف قصير (بيظهر في البروفايل)<input class="in" name="short" maxlength="120" value="${esc(s.profile.short)}"></label>
+          <label>الوصف (بيظهر قبل ما حد يدوس Start)<textarea class="in" name="description" maxlength="512" rows="3">${esc(s.profile.description)}</textarea></label>
+          <label>رسالة الترحيب (اكتب {name} مكان اسم الشخص)<textarea class="in" name="welcome" maxlength="2000" rows="7">${esc(s.welcome)}</textarea></label>
+          <div class="row"><button class="btn sm" type="submit">احفظ</button><button class="ed-btn sm" type="button" id="tgBotPhoto">غيّر صورة البوت</button>
+            <button class="ed-btn sm" type="button" id="tgWelcomeReset">رجّع رسالة الترحيب الأصلية</button></div>
+          <p class="mute">الأوامر: ${s.profile.commands.map(c => `<span class="ltr">/${esc(c.command)}</span>`).join(' · ') || 'هتتظبط مع الحفظ'}</p></form>
+
+        <div class="card" style="display:grid;gap:12px" id="tgChannel"><h2 style="font-size:20px">القناة <span class="mute ltr">@${esc(ch.username || '')}</span></h2><p class="mute">بنحمّل…</p></div>
+
+        <form class="card" id="tgBackfill" style="display:grid;gap:12px"><h2 style="font-size:20px">فهرسة المحاضرات القديمة</h2>
+          <p class="mute">أي منشور جديد في القناة بيتضاف للبحث لوحده. القديم محتاج يتسحب مرة واحدة: اكتب رقم آخر منشور (من رابطه، مثلًا t.me/${esc(ch.username || 'channel')}/<b>950</b>) واضغط ابدأ. البوت هيعمل forward لكل منشور لشات الأدمن ويمسحه على طول. لازم تربط شاتك كأدمن الأول.</p>
+          <div class="form-grid"><label>من منشور رقم<input class="in" type="number" min="1" name="from" value="1"></label><label>لحد منشور رقم<input class="in" type="number" min="1" name="to" value="${s.posts?.last || ''}" placeholder="مثلًا 950"></label></div>
+          <div class="row"><button class="btn sm" type="submit">ابدأ الفهرسة</button><button class="ed-btn sm hidden" type="button" id="tgBfStop">وقّف</button></div>
+          <div class="pbar hidden" id="tgBfBar"><i></i></div><p class="mute" id="tgBfMsg"></p>
+          <p class="mute">طريقة تانية: اعمل forward لأي منشور من القناة للبوت من شات الأدمن وهيتضاف.</p></form>
+
+        <form class="card" id="tgBroadcast" style="display:grid;gap:12px"><h2 style="font-size:20px">رسالة جماعية</h2>
+          <div class="row" role="radiogroup">
+            <label class="row" style="gap:6px"><input type="radio" name="target" value="users" checked> كل مستخدمين البوت (${s.users})</label>
+            <label class="row" style="gap:6px"><input type="radio" name="target" value="doctors"> الدكاترة المربوطين (${s.doctors})</label>
+            <label class="row" style="gap:6px"><input type="radio" name="target" value="channel"> انشر في القناة</label>
+          </div>
+          <label>الرسالة<textarea class="in" name="text" rows="6" maxlength="4000" required></textarea></label>
+          <label class="row" style="gap:6px"><input type="checkbox" name="html"> فيها تنسيق HTML (زي &lt;b&gt;عريض&lt;/b&gt;)</label>
+          <div class="form-grid"><label>زرار تحت الرسالة (اختياري)<input class="in" name="btext" maxlength="40" placeholder="مثلًا: افتح المحاضرة"></label><label>رابط الزرار<input class="in ltr" name="burl" placeholder="https://"></label></div>
+          <div class="row"><button class="btn sm" type="submit">ابعت</button><button class="ed-btn sm" type="button" id="tgBcTest">جرّبها عليا الأول</button></div>
+          <div class="pbar hidden" id="tgBcBar"><i></i></div><p class="mute" id="tgBcMsg"></p>
+          <div id="tgBcList"></div></form>`;
     },
   };
 
@@ -133,14 +175,54 @@
       if (d.tvid) return uploadTemplateVideo(d.tvid);
       if (d.tvdel) { await api(`/api/admin/templates/${d.tvdel}`, { method: 'PUT', body: { video: null } }); return show('templates'); }
       if (t.id === 'tgSetup') {
-        const r = await api('/api/admin/telegram', { method: 'POST' });
-        $('#tgOut').textContent = JSON.stringify(r, null, 2);
-        toast(r.ok ? 'الـ webhook اتظبط ✓' : 'في مشكلة، شوف التفاصيل');
+        const r = await api('/api/admin/tg/webhook', { method: 'POST' });
+        toast(r.ok ? 'الـ webhook اتظبط ✓' : 'في مشكلة: ' + JSON.stringify(r.detail));
+        if (r.ok) return show('telegram');
+      }
+      if (t.id === 'tgAdminLink') {
+        const r = await api('/api/admin/tg/admin-link', { method: 'POST' });
+        $('#tgOut').innerHTML = `افتح الرابط ده من تليجرام بتاعك واضغط Start (شغال 30 دقيقة): <a class="ltr" href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a>`;
+        window.open(r.link, '_blank', 'noopener');
+      }
+      if (t.id === 'tgAdminsClear') { if (!confirm('تفصل كل شاتات الأدمن؟')) return; await api('/api/admin/tg/admins', { method: 'DELETE' }); return show('telegram'); }
+      if (t.id === 'tgWelcomeReset') { await api('/api/admin/tg/bot', { method: 'PUT', body: { welcome: '' } }); toast('رجعت ✓'); return show('telegram'); }
+      if (t.id === 'tgBotPhoto' || t.id === 'tgChPhoto') {
+        const f = await pickFile('image/jpeg,image/png'); if (!f) return;
+        const img = await squareJpeg(f);
+        const r = await api(t.id === 'tgBotPhoto' ? '/api/admin/tg/bot/photo' : '/api/admin/tg/channel/photo', { method: 'POST', raw: img, type: 'image/jpeg' });
+        toast(r.ok ? 'الصورة اتغيرت ✓' : (r.message || 'مقدرتش أغيرها'));
+        if (r.ok && t.id === 'tgChPhoto') loadChannel();
+      }
+      if (t.id === 'tgChUser') {
+        const un = prompt('اسم القناة (من غير @):', $('#tgChannel').dataset.user || '');
+        if (!un) return;
+        await api('/api/admin/tg/channel', { method: 'PUT', body: { username: un } });
+        toast('اتغيرت ✓'); return show('telegram');
+      }
+      if (t.id === 'tgBfStop') bfStop = true;
+      if (t.id === 'tgBcTest') {
+        const body = bcBody(); if (!body) return;
+        const r = await api('/api/admin/tg/broadcasts', { method: 'POST', body: { ...body, target: 'test' } });
+        toast(r.ok ? 'وصلتلك على تليجرام ✓' : (r.message || 'في مشكلة'));
       }
     } catch (err) { toast(err.message); }
   });
 
   document.addEventListener('submit', async e => {
+    if (e.target.id === 'tgBotForm') {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target));
+      try { const r = await api('/api/admin/tg/bot', { method: 'PUT', body: fd }); toast(r.ok ? 'اتحفظ ✓' : (r.message || 'في مشكلة')); } catch (err) { toast(err.message); }
+      return;
+    }
+    if (e.target.id === 'tgChForm') {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target));
+      try { const r = await api('/api/admin/tg/channel', { method: 'PUT', body: fd }); toast(r.ok ? 'اتحفظ ✓' : (r.message || 'في مشكلة')); } catch (err) { toast(err.message); }
+      return;
+    }
+    if (e.target.id === 'tgBackfill') { e.preventDefault(); return runBackfill(e.target); }
+    if (e.target.id === 'tgBroadcast') { e.preventDefault(); return runBroadcast(); }
     if (e.target.id !== 'limForm') return;
     e.preventDefault();
     const limits = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, Number(v)]));
@@ -151,6 +233,101 @@
     if (!e.target.dataset.bl) return;
     try { await api(`/api/admin/bondx-leads/${e.target.dataset.bl}`, { method: 'PATCH', body: { status: e.target.value } }); toast('اتحدث ✓'); } catch (err) { toast(err.message); }
   });
+
+  // ---------- Telegram helpers ----------
+  async function loadChannel() {
+    const box = $('#tgChannel'); if (!box) return;
+    try {
+      const r = await api('/api/admin/tg/channel');
+      if (!r.ok) {
+        box.innerHTML = `<h2 style="font-size:20px">القناة</h2><p style="color:#FF6B7D">${esc(r.message || 'مش قادر أوصل للقناة')}</p><p class="mute">اتأكد إن البوت أدمن في القناة.</p><div class="row"><button class="ed-btn sm" type="button" id="tgChUser">غيّر القناة</button></div>`;
+        return;
+      }
+      const c = r.channel, rt = r.rights || {};
+      box.dataset.user = c.username || '';
+      const yes = (v, t) => `<span class="badge ${v ? 'live' : 'disabled'}">${v ? '✓' : '✕'} ${t}</span>`;
+      box.innerHTML = `<div class="row" style="align-items:center;gap:14px">
+          ${c.hasPhoto ? `<img src="/api/admin/tg/channel/photo?t=${Date.now()}" alt="" width="64" height="64" style="border-radius:50%;object-fit:cover">` : ''}
+          <div><h2 style="font-size:20px">${esc(c.title)}</h2><p class="mute ltr">${c.username ? '@' + esc(c.username) : esc(c.id)}${c.members != null ? ` · ${c.members} مشترك` : ''}</p></div></div>
+        <p>${yes(rt.post, 'ينشر')} ${yes(rt.edit, 'يعدّل')} ${yes(rt.info, 'يغيّر الاسم والصورة')}</p>
+        <form id="tgChForm" style="display:grid;gap:12px">
+          <label>اسم القناة<input class="in" name="title" maxlength="128" value="${esc(c.title)}" ${rt.info ? '' : 'disabled'}></label>
+          <label>الوصف<textarea class="in" name="description" maxlength="255" rows="3" ${rt.info ? '' : 'disabled'}>${esc(c.description)}</textarea></label>
+          <div class="row"><button class="btn sm" type="submit" ${rt.info ? '' : 'disabled'}>احفظ</button><button class="ed-btn sm" type="button" id="tgChPhoto" ${rt.info ? '' : 'disabled'}>غيّر صورة القناة</button>
+            <button class="ed-btn sm" type="button" id="tgChUser">غيّر القناة</button></div>
+          ${rt.info ? '' : '<p class="mute">علشان تغيّر الاسم والصورة من هنا، ادي البوت صلاحية "Change channel info" في القناة.</p>'}
+        </form>`;
+    } catch (err) { box.innerHTML = `<p class="mute">${esc(err.message)}</p>`; }
+  }
+
+  /** Center-crops to a square JPEG (Telegram wants square profile photos). */
+  async function squareJpeg(file) {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(bmp.width, bmp.height), out = Math.min(1024, s);
+    const c = document.createElement('canvas'); c.width = c.height = out;
+    c.getContext('2d').drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, out, out);
+    return new Promise(res => c.toBlob(res, 'image/jpeg', 0.9));
+  }
+
+  let bfStop = false;
+  async function runBackfill(form) {
+    const fd = new FormData(form);
+    let from = Number(fd.get('from')) || 1; const to = Number(fd.get('to'));
+    if (!to || to < from) return toast('اكتب رقم آخر منشور.');
+    const bar = $('#tgBfBar'), msg = $('#tgBfMsg'), stop = $('#tgBfStop'), start = from;
+    bfStop = false; bar.classList.remove('hidden'); stop.classList.remove('hidden');
+    let total = 0;
+    try {
+      while (from <= to && !bfStop) {
+        const r = await api('/api/admin/tg/backfill', { method: 'POST', body: { from, to } });
+        if (!r.ok) { msg.textContent = r.message; break; }
+        total += r.indexed; from = r.next;
+        bar.firstElementChild.style.width = Math.round((from - start) / (to - start + 1) * 100) + '%';
+        msg.textContent = `وصلنا لمنشور ${Math.min(from, to)} من ${to} · اتضاف ${total}`;
+        form.from.value = from;
+        if (r.wait) { msg.textContent += ` · تليجرام طالب نستنى ${r.wait} ثانية`; await new Promise(res => setTimeout(res, r.wait * 1000 + 300)); }
+        if (r.done) break;
+      }
+      if (from > to) { msg.textContent = `خلصنا ✓ اتضاف ${total} محاضرة للبحث.`; toast('الفهرسة خلصت ✓'); }
+    } catch (err) { msg.textContent = err.message; }
+    stop.classList.add('hidden');
+  }
+
+  function bcBody() {
+    const f = $('#tgBroadcast'), fd = new FormData(f);
+    const text = String(fd.get('text') || '').trim();
+    if (!text) { toast('اكتب الرسالة الأول.'); return null; }
+    const btext = String(fd.get('btext') || '').trim(), burl = String(fd.get('burl') || '').trim();
+    return { text, html: !!fd.get('html'), button: btext && burl ? { text: btext, url: burl } : null, target: fd.get('target') };
+  }
+  const TARGETS = { users: 'كل مستخدمين البوت', doctors: 'الدكاترة', channel: 'القناة' };
+  async function runBroadcast() {
+    const body = bcBody(); if (!body) return;
+    if (!confirm(`هتبعت الرسالة دي لـ ${TARGETS[body.target]}. متأكد؟`)) return;
+    const bar = $('#tgBcBar'), msg = $('#tgBcMsg');
+    try {
+      let r = await api('/api/admin/tg/broadcasts', { method: 'POST', body });
+      if (!r.ok) return toast(r.message || 'في مشكلة');
+      if (body.target === 'channel') { msg.innerHTML = `اتنشرت ✓ <a class="ltr" href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a>`; return; }
+      bar.classList.remove('hidden');
+      const id = r.id;
+      for (;;) {
+        r = await api(`/api/admin/tg/broadcasts/${id}/step`, { method: 'POST' });
+        bar.firstElementChild.style.width = (r.total ? Math.round((r.sent + r.failed) / r.total * 100) : 100) + '%';
+        msg.textContent = `اتبعتت لـ ${r.sent} من ${r.total}${r.failed ? ` · ${r.failed} موصلتش` : ''}`;
+        if (r.wait) await new Promise(res => setTimeout(res, r.wait * 1000 + 300));
+        if (r.done) break;
+      }
+      toast('الرسالة اتبعتت ✓'); $('#tgBroadcast').text.value = ''; loadBroadcasts();
+    } catch (err) { toast(err.message); }
+  }
+  async function loadBroadcasts() {
+    const box = $('#tgBcList'); if (!box) return;
+    try {
+      const { broadcasts } = await api('/api/admin/tg/broadcasts');
+      box.innerHTML = broadcasts.length ? `<h3 style="font-size:16px;margin-top:6px">اللي اتبعت قبل كده</h3><div class="tbl-wrap"><table><tbody>${broadcasts.map(b => `<tr><td>${fmt(b.created_at)}</td><td>${TARGETS[b.target] || b.target}</td><td>${esc(b.text)}</td><td>${b.sent}/${b.total}${b.failed ? ` · ✕${b.failed}` : ''}${b.done ? '' : ' · وقفت في النص'}</td></tr>`).join('')}</tbody></table></div>` : '';
+    } catch { /* ignore */ }
+  }
 
   async function uploadTemplateVideo(id) {
     const f = await pickFile('video/*'); if (!f) return;

@@ -254,7 +254,7 @@
       </div>
       ${socials || waNumber(c) || c.clinic.phone ? `<div class="socials">${socials}${waNumber(c) ? `<a href="${esc(waLink(c))}" target="_blank" rel="noopener" aria-label="WhatsApp">${ico('wa')}</a>` : ''}${c.clinic.phone ? `<a href="tel:${esc(c.clinic.phone)}" aria-label="phone">${ico('phone')}</a>` : ''}</div>` : ''}
       <div class="copy"><span>© ${new Date().getFullYear()} ${esc(c.clinic.name)}${c.clinic.address ? ` · ${esc(c.clinic.address)}` : ''}</span>
-        <a class="made" href="https://bondxtech.com" target="_blank" rel="noopener">${L().made} <b>BondX</b></a></div>
+        <a class="made" href="https://bondxtech.com" target="_blank" rel="noopener"><i></i>${L().made} <b>BondX Folio</b></a></div>
     </div></footer>`;
   }
 

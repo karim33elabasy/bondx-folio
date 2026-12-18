@@ -66,6 +66,25 @@ npx wrangler secret put TG_BOT_TOKEN
 `ADMIN_EMAILS` is a comma separated list. It is a secret only to keep the addresses out of git.
 After setting `TG_BOT_TOKEN`, open `https://app.bondxtech.net/admin`, tab تليجرام, and press "اظبط الـ webhook".
 
+## Telegram bot
+
+One bot does three jobs:
+
+- **Doctors**: lead notifications with status buttons (linked from the dashboard).
+- **Lecture search**: anyone can message the bot to search the library channel (default `@dental_library_eg`, changeable in the admin panel).
+  - New channel posts are indexed automatically through `channel_post` updates. The bot must be an admin in the channel.
+  - Commands: `/search`, `/latest`, `/help`, or just send a word.
+- **Admins** (admin panel, tab تليجرام):
+  - Link your own chat with "اربط شاتي كأدمن".
+  - Edit the bot name, descriptions and welcome message.
+  - Edit the channel title, description and photo. This needs the "Change channel info" right.
+  - Index old posts in batches (each post is forwarded silently to the admin chat and deleted).
+  - Send broadcasts to all bot users, to linked doctors, or as a channel post.
+
+Tables live in `migrations/0002_telegram.sql`: `tg_users`, `channel_posts`, `tg_broadcasts`.
+
+Whenever the allowed update types change, press "اظبط الـ webhook" again.
+
 ## Run locally
 
 Create `.dev.vars` (it is in `.gitignore`) with `GOOGLE_CLIENT_SECRET`, `TG_WEBHOOK_SECRET`, `ADMIN_EMAILS` and optionally `TG_BOT_TOKEN`, then:

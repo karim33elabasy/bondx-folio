@@ -94,7 +94,7 @@ export async function renderSite(env: Env, req: Request, site: SiteRow | null, o
   } else {
     head += '<meta name="robots" content="noindex">\n';
   }
-  if (!logo) head += '<link rel="icon" href="/favicon.svg">\n';
+  if (!logo) head += '<link rel="icon" type="image/png" href="/favicon-32.png">\n';
 
   const boot = {
     mode: opts.mode,
@@ -138,10 +138,10 @@ function pageShell(cfg: any, title: string, body: string, extraCss = ''): string
   return `<!DOCTYPE html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title><meta name="theme-color" content="${vars['--bg']}">
-${cfg?.clinic?.logo ? `<link rel="icon" href="${esc(cfg.clinic.logo)}">` : '<link rel="icon" href="/favicon.svg">'}
+${cfg?.clinic?.logo ? `<link rel="icon" href="${esc(cfg.clinic.logo)}">` : '<link rel="icon" type="image/png" href="/favicon-32.png">'}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/q.css?v=1"><style>${cssVars(vars)}${extraCss}</style></head><body>${body}</body></html>`;
+<link rel="stylesheet" href="/css/q.css?v=2"><style>${cssVars(vars)}${extraCss}</style></head><body>${body}</body></html>`;
 }
 
 const T = (cfg: any, ar: string, en: string) => (cfg?.lang === 'en' ? en : ar);
@@ -165,7 +165,7 @@ export function renderInstruction(env: Env, site: SiteRow, id: string, opts: { b
   </div>
   <p class="fine">${T(cfg, 'التعليمات دي عامة. لو عندك أي حاجة مش طبيعية كلم العيادة على طول.', 'These are general instructions. If anything feels wrong, call the clinic right away.')}</p>
 </main>
-<footer class="qf"><a href="${esc(opts.base || '/')}">${esc(cfg.clinic.name)}</a> · <a href="https://bondxtech.com" target="_blank" rel="noopener">Made with BondX</a></footer>`;
+<footer class="qf"><a href="${esc(opts.base || '/')}">${esc(cfg.clinic.name)}</a> · <a class="made" href="https://bondxtech.com" target="_blank" rel="noopener"><i></i>Made with <b>BondX Folio</b></a></footer>`;
   return html(pageShell(cfg, `${item.title} · ${cfg.clinic.name}`, body), 200, { 'cache-control': 'public, max-age=0, must-revalidate' });
 }
 

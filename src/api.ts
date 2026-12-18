@@ -6,7 +6,8 @@ import {
   LIMIT_MESSAGES, LimitError, configMediaKeys, effectiveLimits, getSiteBySlug, globalLimits, sanitizeConfig, siteMode, siteUrl, siteUsage,
 } from './sites';
 import { store } from './store';
-import { botUsername, notifyLead, setupWebhook } from './telegram';
+import { botUsername, notifyLead } from './telegram';
+import { handleTgAdmin } from './tgadmin';
 import { appOrigin, err, getSetting, isAdmin, json, now, putSetting, randomId, readJson, sha256, slugProblem } from './util';
 
 const LEAD_STATUSES = ['new', 'called', 'booked', 'cancelled'];
@@ -506,14 +507,7 @@ async function handleAdmin(c: Ctx, u: User): Promise<Response> {
     return json({ ok: true });
   }
 
-  if (p === '/telegram' && m === 'POST') {
-    return json(await setupWebhook(env, appOrigin(env, url)));
-  }
-  if (p === '/telegram' && m === 'GET') {
-    if (!env.TG_BOT_TOKEN) return json({ configured: false });
-    const r = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/getWebhookInfo`).then(r => r.json<any>()).catch(() => null);
-    return json({ configured: true, bot: await botUsername(env), webhook: r?.result?.url || null, pending: r?.result?.pending_update_count ?? 0, lastError: r?.result?.last_error_message || null });
-  }
+  if (p === '/telegram' || p === '/tg' || p.startsWith('/tg/')) return handleTgAdmin(env, req, url, u, p === '/telegram' && m === 'GET' ? '/tg' : p);
 
   return err(404, 'not_found');
 }
