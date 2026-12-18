@@ -149,3 +149,6 @@ input.in{width:100%}
 .card label:not(.row){display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .card label.row{font-size:14px}
 .card textarea.in{resize:vertical;min-height:80px;line-height:1.6;font-family:inherit}
+.mbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px;min-width:90px}
+.mbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--cyan))}
+.mbar i.full{background:#FF6B7D}

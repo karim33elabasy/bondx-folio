@@ -19,6 +19,12 @@ export interface Limits {
   frames: number;
   imageKB: number;
   storageMB: number;
+  /** Extra pages besides the home page. */
+  pages: number;
+  /** Builder sections per page. */
+  sections: number;
+  /** Elements inside one builder section. */
+  items: number;
 }
 
 export const DEFAULT_LIMITS: Limits = {
@@ -29,6 +35,9 @@ export const DEFAULT_LIMITS: Limits = {
   frames: 360,
   imageKB: 300,
   storageMB: 50,
+  pages: 3,
+  sections: 8,
+  items: 12,
 };
 
 /** Images are compressed to about imageKB in the browser; the server allows this much slack on top. */
@@ -125,6 +134,7 @@ export function demoConfig(lang: 'ar' | 'en' = 'ar') {
       public: false,
       items: INSTRUCTIONS[lang].map(x => ({ ...x })),
     },
+    pages: [] as any[],
   };
 }
 

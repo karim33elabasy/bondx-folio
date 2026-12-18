@@ -4,7 +4,7 @@
   'use strict';
   const $ = s => document.querySelector(s);
   const { esc, api, modal } = window.BXUI;
-  const LIMIT_NAMES = { instructions: 'التعليمات', beforeafter: 'حالات قبل وبعد', portfolio: 'صور الأعمال', videos: 'الفيديوهات', frames: 'فريمات الفيديو', imageKB: 'حجم الصورة KB', storageMB: 'المساحة MB' };
+  const LIMIT_NAMES = { instructions: 'التعليمات', beforeafter: 'حالات قبل وبعد', portfolio: 'صور الأعمال', videos: 'الفيديوهات', frames: 'فريمات الفيديو', imageKB: 'حجم الصورة KB', storageMB: 'المساحة MB', pages: 'عدد الصفحات', sections: 'سكاشن حرة في الصفحة', items: 'عناصر في السكشن' };
   let tab = 'stats';
   const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3500); };
   const fmt = ms => ms ? new Date(ms).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '';
@@ -31,7 +31,10 @@
           <td><a class="ltr" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.slug)}</a></td>
           <td class="ltr">${esc(s.email)}</td>
           <td><span class="badge ${s.status}">${s.status}</span>${s.tg ? ' <span class="badge">TG</span>' : ''}${s.limits ? ' <span class="badge">حدود خاصة</span>' : ''}</td>
-          <td>${s.leads}</td><td>${s.visits}</td><td class="ltr">${mb(s.bytes)} MB</td><td>${fmt(s.created_at)}</td>
+          <td>${s.leads}</td><td>${s.visits}</td>
+          <td><div class="ltr" style="font-size:13px">${mb(s.bytes)} / ${s.storageMB} MB</div><div class="mbar"><i style="width:${Math.min(100, s.bytes / 1048576 / (s.storageMB || 1) * 100)}%" class="${s.bytes / 1048576 >= s.storageMB * 0.9 ? 'full' : ''}"></i></div>
+            <button class="ed-btn sm" type="button" data-space="${esc(s.slug)}" data-mb="${s.storageMB}" style="margin-top:4px">غيّر المساحة</button></td>
+          <td>${fmt(s.created_at)}</td>
           <td><div class="row" style="flex-wrap:nowrap">
             <a class="ed-btn sm" href="/edit/${esc(s.slug)}">عدّل</a>
             <button class="ed-btn sm" type="button" data-toggle="${esc(s.slug)}" data-status="${s.status}">${s.status === 'disabled' ? 'شغّل' : 'وقّف'}</button>
@@ -149,6 +152,14 @@
         if (typed !== d.del) return;
         await api(`/api/admin/sites/${d.del}`, { method: 'DELETE' });
         toast('اتمسح'); return show('sites');
+      }
+      if (d.space) {
+        const v = prompt(`المساحة المخصصة لـ ${d.space} بالـ MB (فاضي = الحد العام):`, d.mb);
+        if (v === null) return;
+        const cur = JSON.parse(document.querySelector(`[data-limits="${d.space}"]`)?.dataset.cur || '{}');
+        if (v.trim() === '') delete cur.storageMB; else if (Number(v) >= 0) cur.storageMB = Number(v); else return toast('اكتب رقم صح');
+        await api(`/api/admin/sites/${d.space}`, { method: 'PATCH', body: { limits: cur } });
+        toast('اتحفظ ✓'); return show('sites');
       }
       if (d.limits) {
         const curL = JSON.parse(d.cur || '{}');

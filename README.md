@@ -22,3 +22,22 @@ Free scroll-video websites for dental clinics, built and hosted on Cloudflare.
 ```bash
 cd lab && npx wrangler deploy
 ```
+
+## Page builder
+
+The editor has a block builder on top of the template sections.
+
+- **Free sections** (`kind: "custom"`) hold items: heading, text, image, button, divider, spacer, YouTube video, quote, card. Doctors drag items from the palette onto the page, reorder them with the floating toolbar, and edit text in place. Code: `public/js/builder.js`, rendered by `customHtml` in `public/js/site.js`.
+- **Extra pages** live in `config.pages` and are served at `/p/<slug>` on the site. They hold free sections only. The home page keeps the scroll video.
+- **Preview** buttons in the editor top bar show the draft in a phone frame (390×844) or a desktop frame (1366×820).
+
+## Limits
+
+Defaults are in `src/defaults.ts` (`DEFAULT_LIMITS`). The admin can change them for everyone (Settings) or per clinic (Sites table, including storage in MB). The server enforces all of them in `src/sites.ts`:
+
+| Limit | Default | Meaning |
+|---|---|---|
+| `pages` | 3 | extra pages per site |
+| `sections` | 8 | free sections per page |
+| `items` | 12 | items per free section |
+| `storageMB` | 50 | uploaded media per site |

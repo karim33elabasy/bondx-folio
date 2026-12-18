@@ -21,6 +21,9 @@
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     arrow: '<path d="M15 6l-6 6 6 6"/>',
     pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+    pages: '<path d="M7 3h8l4 4v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 3v4a2 2 0 0 0 2 2h8"/>',
+    img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>',
+    play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
   };
   const ico = (n, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
@@ -36,7 +39,8 @@
       emailErr: 'الإيميل ده شكله ناقص.', thanks: n => `شكرًا يا ${n}، طلبك وصل.`, thanksSub: 'العيادة هتكلمك تأكد المعاد. عايز تحجز أسرع؟',
       waMore: 'كمّل على واتساب', again: 'احجز لحد تاني', made: 'اتعمل بـ', instrT: 'تعليمات بعد الزيارة', instrSub: 'اختار العلاج اللي عملته علشان تشوف تعليماته.',
       preview: 'ده معاينة بس، الفورم هيشتغل بعد ما تنشر الموقع.', netErr: 'مقدرناش نبعت الطلب، جرّب تاني.', rights: 'كل الحقوق محفوظة',
-      waHello: n => `أهلًا ${n}، شفت موقعكم وعايز أحجز.`,
+      waHello: n => `أهلًا ${n}، شفت موقعكم وعايز أحجز.`, home: 'الرئيسية', pagesL: 'الصفحات', dropHere: 'اسحب عناصر هنا أو دوس + تحت',
+      addImg: 'دوس علشان ترفع صورة', addVid: 'حط لينك يوتيوب من اللوحة',
     },
     en: {
       hint: 'Scroll down', toVideo: 'Back to the video', about: 'About', services: 'Treatments', instr: 'Instructions', book: 'Book',
@@ -49,7 +53,8 @@
       emailErr: 'This email looks incomplete.', thanks: n => `Thanks ${n}, we got it.`, thanksSub: 'The clinic will call you to confirm. Want to book faster?',
       waMore: 'Continue on WhatsApp', again: 'Book for someone else', made: 'Made with', instrT: 'After-visit instructions', instrSub: 'Pick your treatment to read its instructions.',
       preview: 'Preview only: the form works once the site is published.', netErr: 'Could not send. Please try again.', rights: 'All rights reserved',
-      waHello: n => `Hi ${n}, I saw your website and want to book.`,
+      waHello: n => `Hi ${n}, I saw your website and want to book.`, home: 'Home', pagesL: 'Pages', dropHere: 'Drag elements here or tap + below',
+      addImg: 'Tap to upload an image', addVid: 'Add a YouTube link in the panel',
     },
   };
 
@@ -237,6 +242,51 @@
   }
   const showInstr = c => c.instructions.public && c.instructions.items.length > 0;
 
+  // ---------- builder sections (free layout made of elements) ----------
+  const pagesOf = c => (c.pages || []).filter(p => p.on !== false || BX.edit);
+  BX.pageUrl = p => `${boot.base}/p/${p.slug}`;
+  function btnHref(c, l) {
+    if (l === 'wa') return { href: waLink(c), ext: true };
+    if (l === 'tel') return { href: c.clinic.phone ? `tel:${c.clinic.phone}` : '#' };
+    if (l === '#top') return { href: '#', act: 'top' };
+    if (l === '#booking') return { href: BX.pageId ? `${boot.base}/#booking` : '#booking' };
+    if (l && l.startsWith('page:')) { const p = (c.pages || []).find(x => x.id === l.slice(5)); return p ? { href: BX.pageUrl(p), page: p.id } : { href: '#' }; }
+    return l ? { href: l, ext: true } : { href: '#' };
+  }
+  const ed = f => (BX.edit ? ` data-edit="${f}"` : '');
+  function itemHtml(c, it, i) {
+    const a = `class="it it-${it.t}${it.w === 'full' ? ' full' : ''}${it.t === 'heading' && it.size === 'm' ? ' m' : ''}" data-i="${i}"`;
+    switch (it.t) {
+      case 'heading': return `<div ${a}><h2 class="h2"${ed('text')}>${esc(it.text)}</h2></div>`;
+      case 'text': return `<div ${a}><p class="sub"${ed('text')}>${esc(it.text)}</p></div>`;
+      case 'image':
+        if (!it.src) return BX.edit ? `<div ${a}><button class="ph" type="button" data-up="src">${ico('img')}<span>${L().addImg}</span></button></div>` : '';
+        return `<figure ${a}><img src="${media(it.src)}" alt="${esc(it.caption)}" loading="lazy">${it.caption || BX.edit ? `<figcaption${ed('caption')}>${esc(it.caption)}</figcaption>` : ''}</figure>`;
+      case 'button': {
+        const h = btnHref(c, it.link);
+        return `<div ${a}><a class="btn${it.style === 'ghost' ? ' ghost' : ''}" href="${esc(h.href)}"${h.ext ? ' target="_blank" rel="noopener"' : ''}${h.act ? ` data-act="${h.act}"` : ''}${h.page ? ` data-page="${esc(h.page)}"` : ''}><span${ed('text')}>${esc(it.text || L().book)}</span></a></div>`;
+      }
+      case 'divider': return `<div ${a}><hr></div>`;
+      case 'spacer': return `<div ${a} style="height:${Number(it.h) || 40}px"></div>`;
+      case 'video':
+        if (!it.yt) return BX.edit ? `<div ${a}><div class="ph">${ico('play')}<span>${L().addVid}</span></div></div>` : '';
+        return `<div ${a}><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(it.yt)}?rel=0" title="video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>`;
+      case 'quote': return `<figure ${a}><div class="stars">★★★★★</div><blockquote${ed('text')}>${esc(it.text)}</blockquote><figcaption${ed('name')}>${esc(it.name)}</figcaption></figure>`;
+      case 'card': return `<div ${a}><div class="cardx">${it.src ? `<img class="cimg" src="${media(it.src)}" alt="" loading="lazy">` : (BX.edit ? `<button class="ph sm" type="button" data-up="src">${ico('img')}</button>` : '')}<h3${ed('title')}>${esc(it.title)}</h3><p${ed('text')}>${esc(it.text)}</p></div></div>`;
+    }
+    return '';
+  }
+  function customHtml(c, s) {
+    if (!s.on && !BX.edit) return '';
+    if (!s.items.length && !BX.edit) return '';
+    const bg = s.bg === 'image' && s.bgImg ? ` style="--bgimg:url('${media(s.bgImg)}')"` : '';
+    return `<section class="sec csec bg-${esc(s.bg)} al-${esc(s.align)}${s.on ? '' : ' off'}" id="${esc(s.id)}" data-csec="${esc(s.id)}"${bg}><div class="wrap">
+      <div class="cgrid cols-${Number(s.cols) || 1}">${s.items.map((it, i) => itemHtml(c, it, i)).join('')}${BX.edit && !s.items.length ? `<div class="cempty full">${L().dropHere}</div>` : ''}</div>
+    </div></section>`;
+  }
+  BX.customHtml = customHtml;
+  const sectionHtml = (c, s) => (s.kind === 'custom' ? customHtml(c, s) : (s.on && S[s.id] ? S[s.id](c) : ''));
+
   function footerHtml(c) {
     const socials = [['facebook', 'fb'], ['instagram', 'ig'], ['tiktok', 'tt']].filter(([k]) => c.clinic[k])
       .map(([k, i]) => `<a href="${esc(c.clinic[k])}" target="_blank" rel="noopener" aria-label="${k}">${ico(i)}</a>`).join('');
@@ -248,8 +298,9 @@
           ${sectionOn(c, 'about') ? `<a href="#" data-sheet="about">${L().about}</a>` : ''}
           ${sectionOn(c, 'services') && c.services.length ? `<a href="#" data-sheet="services">${L().services}</a>` : ''}
           ${showInstr(c) ? `<a href="#" data-sheet="instr">${L().instr}</a>` : ''}
-          ${sectionOn(c, 'booking') ? `<a href="#booking">${L().book}</a>` : ''}
-          <button type="button" data-act="top">${L().toVideo}</button>
+          ${sectionOn(c, 'booking') ? `<a href="${BX.pageId ? esc(boot.base) + '/' : ''}#booking">${L().book}</a>` : ''}
+          ${pagesOf(c).map(p => `<a href="${esc(BX.pageUrl(p))}" data-page="${esc(p.id)}">${esc(p.title)}</a>`).join('')}
+          ${BX.pageId ? `<a href="${esc(boot.base)}/" data-page="">${L().home}</a>` : `<button type="button" data-act="top">${L().toVideo}</button>`}
         </nav>
       </div>
       ${socials || waNumber(c) || c.clinic.phone ? `<div class="socials">${socials}${waNumber(c) ? `<a href="${esc(waLink(c))}" target="_blank" rel="noopener" aria-label="WhatsApp">${ico('wa')}</a>` : ''}${c.clinic.phone ? `<a href="tel:${esc(c.clinic.phone)}" aria-label="phone">${ico('phone')}</a>` : ''}</div>` : ''}
@@ -259,11 +310,12 @@
   }
 
   function railHtml(c) {
-    const r = [`<a href="#" data-act="top" aria-label="${L().toVideo}">${ico('home')}</a>`];
+    const r = [BX.pageId ? `<a href="${esc(boot.base)}/" data-page="" aria-label="${L().home}">${ico('home')}</a>` : `<a href="#" data-act="top" aria-label="${L().toVideo}">${ico('home')}</a>`];
+    if (pagesOf(c).length) r.push(`<a href="#" data-sheet="pages" aria-label="${L().pagesL}">${ico('pages')}</a>`);
     if (sectionOn(c, 'about')) r.push(`<a href="#" data-sheet="about" aria-label="${L().about}">${ico('user')}</a>`);
     if (sectionOn(c, 'services') && c.services.length) r.push(`<a href="#" data-sheet="services" aria-label="${L().services}">${ico('grid')}</a>`);
     if (showInstr(c)) r.push(`<a href="#" data-sheet="instr" aria-label="${L().instr}">${ico('note')}</a>`);
-    if (sectionOn(c, 'booking')) r.push(`<a href="#booking" data-mark="booking" aria-label="${L().book}">${ico('cal')}</a>`);
+    if (sectionOn(c, 'booking')) r.push(`<a href="${BX.pageId ? esc(boot.base) + '/' : ''}#booking" data-mark="booking" aria-label="${L().book}">${ico('cal')}</a>`);
     if (waNumber(c)) r.push(`<a class="wa" href="${esc(waLink(c))}" target="_blank" rel="noopener" aria-label="${L().wa}">${ico('wa')}</a>`);
     if (BX.edit) r.push(`<button type="button" class="pen" data-act="edit" aria-label="${c.lang === 'en' ? 'Edit' : 'عدّل'}">${ico('pen')}</button>`);
     return r.join('');
@@ -274,6 +326,8 @@
       <div class="row">${sectionOn(c, 'booking') ? `<a class="btn" href="#booking" data-close>${esc(c.hero.cta || L().book)}</a>` : ''}<button class="btn ghost" type="button" data-close>${L().toVideo}</button></div>`;
     if (kind === 'services') return `<p class="eyebrow">${L().servicesE}</p><h1>${L().services}</h1>${servicesHtml(c)}
       <div class="row">${sectionOn(c, 'booking') ? `<a class="btn" href="#booking" data-close>${esc(c.hero.cta || L().book)}</a>` : ''}<button class="btn ghost" type="button" data-close>${L().toVideo}</button></div>`;
+    if (kind === 'pages') return `<p class="eyebrow">${esc(c.clinic.name)}</p><h1>${L().pagesL}</h1>
+      <div class="qlist"><a href="${esc(boot.base)}/" data-page="" data-close-nav>${L().home}${ico('arrow')}</a>${pagesOf(c).map(p => `<a href="${esc(BX.pageUrl(p))}" data-page="${esc(p.id)}" data-close-nav>${esc(p.title)}${ico('arrow')}</a>`).join('')}</div>`;
     if (kind === 'instr') return `<p class="eyebrow">${L().instr}</p><h1>${L().instrT}</h1><p class="lede">${L().instrSub}</p>
       <div class="qlist">${c.instructions.items.map(x => `<a href="${esc(boot.base)}/q/${esc(x.id)}">${esc(x.title)}${ico('arrow')}</a>`).join('')}</div>`;
     return '';
@@ -294,18 +348,25 @@
     $('#hint').textContent = L().hint;
     $('#rail').innerHTML = railHtml(c);
     $('#rail').setAttribute('aria-label', c.clinic.name);
-    $('#landing').innerHTML = (c.sections || []).filter(s => s.on && S[s.id]).map(s => S[s.id](c)).join('') + footerHtml(c);
+    const page = BX.pageId ? (c.pages || []).find(p => p.id === BX.pageId) : null;
+    if (BX.pageId && !page) BX.pageId = null;
+    document.documentElement.classList.toggle('on-page', !!page);
+    const secs = page ? page.sections : (c.sections || []);
+    $('#landing').innerHTML = (page ? `<header class="page-head"><div class="wrap"><h1 class="h2"${ed('page-title')}>${esc(page.title)}</h1></div></header>` : '')
+      + secs.map(s => sectionHtml(c, s)).join('') + footerHtml(c);
     if (BX.edit) {
       // In the editor the favicon follows the logo too.
       let fav = document.querySelector('link[rel=icon]');
       if (fav && c.clinic.logo) fav.href = BX.media(c.clinic.logo);
     }
 
+    if (page) { if (!BX.edit) document.title = `${page.title} · ${c.clinic.name}`; markRail(); BX.afterRender?.(); return; }
     if (!player) player = BX.player = new window.BXPlayer({ canvas: $('#cv'), sticky: $('.sticky'), scrub: $('#scrub'), caps: $('#caps'), prog: $('#prog'), hint: $('#hint') });
     player.setOptions({ fit: c.look.fit, smooth: c.look.smooth, speed: c.look.speed });
     player.setCaptions(c.captions);
     player.setVideo(c.video || boot.templateVideo || null, u => BX.media(u));
     markRail();
+    BX.afterRender?.();
   }
   BX.render = render;
 
@@ -432,5 +493,6 @@
     $('#leadDone').classList.add('hidden'); form.classList.remove('hidden'); form.elements.name.focus();
   });
 
+  if (boot.page && boot.config) BX.pageId = (boot.config.pages || []).find(p => p.slug === boot.page)?.id || null;
   if (boot.config) render(boot.config);
 })();

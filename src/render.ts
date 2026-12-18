@@ -62,6 +62,7 @@ export interface RenderOpts {
   base: string;        // '' on a site host, '/s/<slug>' on the app host
   mode: 'live' | 'edit';
   url: string;         // canonical URL of the site
+  page?: string;       // slug of an extra page
 }
 
 export async function renderSite(env: Env, req: Request, site: SiteRow | null, opts: RenderOpts, exec?: ExecutionContext): Promise<Response> {
@@ -70,7 +71,8 @@ export async function renderSite(env: Env, req: Request, site: SiteRow | null, o
   const tplVideo = await templateVideo(env, cfg?.template || 'clinic');
   let tpl = await templateHtml(env, origin, 'clinic');
 
-  const name = cfg?.clinic?.name || 'BondX';
+  const page = opts.page ? (cfg?.pages || []).find((x: any) => x.slug === opts.page) : null;
+  const name = page ? `${page.title} · ${cfg?.clinic?.name || ''}` : cfg?.clinic?.name || 'BondX';
   const desc = cfg ? [cfg.hero?.title, cfg.about?.text].filter(Boolean).join(' ').slice(0, 160) : 'موقع عيادتك بفيديو بالسكرول';
   const logo = cfg?.clinic?.logo ? origin + cfg.clinic.logo : '';
   const vars = themeVars(cfg);
@@ -102,6 +104,7 @@ export async function renderSite(env: Env, req: Request, site: SiteRow | null, o
     base: opts.base,
     url: opts.url,
     config: cfg,
+    page: page ? page.slug : null,
     templateVideo: tplVideo,
     palettes: PALETTES,
     wa: waNumber(cfg),
@@ -111,10 +114,10 @@ export async function renderSite(env: Env, req: Request, site: SiteRow | null, o
     ? `<noscript><div style="padding:24px"><h1>${esc(name)}</h1><p>${esc(cfg.hero?.title || '')}</p><p>${esc(cfg.clinic.address || '')}</p>${cfg.clinic.phone ? `<p><a href="tel:${esc(cfg.clinic.phone)}">${esc(cfg.clinic.phone)}</a></p>` : ''}</div></noscript>`
     : '';
   let scripts = `<script id="boot" type="application/json">${scriptJson(boot)}</script>\n`;
-  scripts += '<script src="/js/player.js?v=1"></script>\n<script src="/js/site.js?v=1"></script>\n';
+  scripts += '<script src="/js/player.js?v=1"></script>\n<script src="/js/site.js?v=2"></script>\n';
   if (opts.mode === 'edit') {
-    head += '<link rel="stylesheet" href="/css/editor.css?v=1">\n';
-    scripts += '<script src="/js/common.js?v=1"></script>\n<script src="/js/idb.js?v=1"></script>\n<script src="/js/encoder.js?v=1"></script>\n<script src="/js/editor.js?v=1"></script>\n';
+    head += '<link rel="stylesheet" href="/css/editor.css?v=3">\n';
+    scripts += '<script src="/js/common.js?v=2"></script>\n<script src="/js/idb.js?v=1"></script>\n<script src="/js/encoder.js?v=1"></script>\n<script src="/js/builder.js?v=1"></script>\n<script src="/js/editor.js?v=3"></script>\n';
   }
   tpl = tpl.replace('<!--HEAD-->', head).replace('<!--NOSCRIPT-->', noscript).replace('<!--BOOT-->', scripts);
   if (cfg?.lang === 'en') tpl = tpl.replace('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">');
@@ -126,7 +129,7 @@ export async function renderSite(env: Env, req: Request, site: SiteRow | null, o
 
   return html(tpl, 200, {
     'cache-control': opts.mode === 'live' ? 'public, max-age=0, must-revalidate' : 'no-store',
-    'content-security-policy': "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self' blob:; frame-src https://www.google.com; worker-src 'self' blob:; base-uri 'none'; form-action 'self'",
+    'content-security-policy': "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self' blob:; frame-src 'self' https://www.google.com https://www.youtube-nocookie.com; worker-src 'self' blob:; base-uri 'none'; form-action 'self'",
   });
 }
 

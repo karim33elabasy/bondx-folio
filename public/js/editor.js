@@ -64,6 +64,22 @@
     catch (e) { console.warn('draft not saved', e); }
   }
 
+  // ---------- preview (inside the phone / desktop frame) ----------
+  if (params.get('preview') === '1' && window.parent !== window) {
+    const st = window.parent.BX?.previewState?.();
+    if (st) {
+      BX.edit = false; BX.boot.slug = null; BX.boot.palettes = st.palettes; BX.media = st.media; BX.pageId = st.pageId;
+      BX.render(st.cfg);
+      // Page links switch pages inside the preview instead of leaving it.
+      document.addEventListener('click', e => {
+        const a = e.target.closest('a[data-page]');
+        if (a) { e.preventDefault(); e.stopPropagation(); BX.pageId = a.dataset.page || null; window.BX.closeSheet(); BX.render(st.cfg); scrollTo(0, 0); }
+        else if (e.target.closest('a[href^="http"]')) e.preventDefault();
+      }, true);
+    }
+    return;
+  }
+
   // ---------- boot ----------
   async function start() {
     const [pub, auth] = await Promise.all([api('/api/public'), api('/api/auth/me').catch(() => ({ user: null }))]);
@@ -118,9 +134,14 @@
   // ---------- chrome: top bar buttons, panel, rail pencil ----------
   function buildChrome() {
     $('#tbActs').innerHTML = `
-      ${me ? `<a class="btn ghost ed-link" href="/dashboard">لوحة التحكم</a>` : `<a class="btn ghost ed-link" href="/">الرئيسية</a>`}
-      <button class="btn ed-pub" type="button" id="pubBtn">${editSlug ? 'انشر التعديلات' : 'انشر موقعي'}</button>`;
+      <div class="ed-dev" role="group" aria-label="معاينة">
+        <button type="button" data-preview="phone" aria-label="معاينة موبايل" title="معاينة موبايل"><svg viewBox="0 0 24 24" class="ico"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></button>
+        <button type="button" data-preview="desktop" aria-label="معاينة كمبيوتر" title="معاينة كمبيوتر"><svg viewBox="0 0 24 24" class="ico"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 20.5h8M12 17v3.5"/></svg></button>
+      </div>
+      <a class="ed-link" href="${me ? '/dashboard' : '/'}" aria-label="${me ? 'لوحة التحكم' : 'الرئيسية'}" title="${me ? 'لوحة التحكم' : 'الرئيسية'}"><svg viewBox="0 0 24 24" class="ico"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></a>
+      <button class="ed-pub" type="button" id="pubBtn"><span class="lg">${editSlug ? 'انشر التعديلات' : 'انشر موقعي'}</span><span class="sm">انشر</span></button>`;
     $('#pubBtn').addEventListener('click', publish);
+    $('#tbActs').addEventListener('click', e => { const b = e.target.closest('[data-preview]'); if (b) openPreview(b.dataset.preview); });
     const ed = document.createElement('aside');
     ed.id = 'ed'; ed.className = 'closed'; ed.setAttribute('aria-label', 'تعديل الموقع');
     ed.innerHTML = `
@@ -129,7 +150,8 @@
         <div class="ed-tabs" role="tablist">
           <button role="tab" data-tab="data">البيانات</button>
           <button role="tab" data-tab="look">الشكل</button>
-          <button role="tab" data-tab="sections">السكشنز</button>
+          <button role="tab" data-tab="sections">السكاشن</button>
+          <button role="tab" data-tab="pages">الصفحات</button>
           <button role="tab" data-tab="instr">التعليمات</button>
         </div>
         <button class="ed-x" type="button" aria-label="اقفل" data-act="close-ed">✕</button>
@@ -149,13 +171,16 @@
     addEventListener('scroll', () => {
       if ($('#ed').classList.contains('closed')) return;
       if ($('#ed').contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { y0 = scrollY; return; }
+      if (document.documentElement.classList.contains('bl-dragging') || document.activeElement?.closest?.('#landing [data-edit]')) { y0 = scrollY; return; }
+      // Only the phone sheet closes on scroll, and not while building (you scroll to find where to drop).
+      if (!matchMedia('(max-width: 760px)').matches || tab === 'sections' || tab === 'pages') { y0 = scrollY; return; }
       if (Math.abs(scrollY - y0) > 90) closePanel();
     }, { passive: true });
     BX._resetScrollAnchor = () => { y0 = scrollY; };
     addEventListener('beforeunload', () => { clearTimeout(saveT); saveDraft(); });
   }
-  function openPanel(t) { if (t) tab = t; renderPanel(); $('#ed').classList.remove('closed'); BX._resetScrollAnchor(); }
-  function closePanel() { $('#ed').classList.add('closed'); }
+  function openPanel(t) { if (t) tab = t; renderPanel(); $('#ed').classList.remove('closed'); document.documentElement.classList.add('ed-open'); BX._resetScrollAnchor(); }
+  function closePanel() { $('#ed').classList.add('closed'); document.documentElement.classList.remove('ed-open'); }
   function togglePanel() { $('#ed').classList.contains('closed') ? openPanel() : closePanel(); }
 
   // ---------- panel ----------
@@ -175,7 +200,8 @@
   function renderPanel() {
     if (!$('#edBody')) return;
     document.querySelectorAll('.ed-tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
-    $('#edBody').innerHTML = { data: tabData, look: tabLook, sections: tabSections, instr: tabInstr }[tab]();
+    $('#ed').dataset.tab = tab;
+    $('#edBody').innerHTML = { data: tabData, look: tabLook, sections: tabSections, pages: () => window.BXBuilder.pagesTab(), instr: tabInstr }[tab]();
     $('#edFoot').innerHTML = footHtml();
   }
 
@@ -241,19 +267,22 @@
       ${fld('الجمل اللي بتظهر على الفيديو، كل جملة في سطر', `<textarea class="ed-in" data-captions rows="4">${esc(cfg.captions.join('\n'))}</textarea>`)}`;
   }
 
-  function tabSections() {
-    return `<p class="muted">شغّل أو اقفل أي جزء، واسحبه من ⋮⋮ علشان ترتّب.</p><div class="sec-list" id="secList">${cfg.sections.map((s, i) => `
+  /** Sections of the page being edited (home or an extra page). */
+  const curList = () => (BX.pageId ? (cfg.pages || []).find(p => p.id === BX.pageId)?.sections || cfg.sections : cfg.sections);
+  function tabSections() { return window.BXBuilder.sectionsTab(builtinRow); }
+  function builtinRow(s, i) {
+    return `
       <div class="sec-item" data-i="${i}">
         <div class="sec-top">
           <button class="handle" type="button" aria-label="اسحب علشان ترتّب">⋮⋮</button>
           <span class="nm">${SECTION_NAMES[s.id]}</span>
           <button class="mv" type="button" data-mv="-1" aria-label="لفوق" ${i === 0 ? 'disabled' : ''}>↑</button>
-          <button class="mv" type="button" data-mv="1" aria-label="لتحت" ${i === cfg.sections.length - 1 ? 'disabled' : ''}>↓</button>
+          <button class="mv" type="button" data-mv="1" aria-label="لتحت" ${i === curList().length - 1 ? 'disabled' : ''}>↓</button>
           <span class="switch"><input type="checkbox" data-sec-on aria-label="${SECTION_NAMES[s.id]}" ${s.on ? 'checked' : ''}><i></i></span>
           <button class="ex" type="button" data-open-sec="${s.id}" aria-expanded="${openSec === s.id}" aria-label="عدّل">${openSec === s.id ? '−' : '✎'}</button>
         </div>
         ${openSec === s.id ? `<div class="sec-body">${secEditor(s.id)}</div>` : ''}
-      </div>`).join('')}</div>`;
+      </div>`;
   }
   let openSec = null;
 
@@ -320,6 +349,7 @@
   document.addEventListener('input', e => {
     const t = e.target;
     if (!t.closest('#ed')) return;
+    if (window.BXBuilder.onInput(t)) return;
     if (t.dataset.k) {
       set(t.dataset.k, t.type === 'checkbox' ? t.checked : t.value);
       if (t.dataset.k.startsWith('clinic.name') || t.dataset.k.startsWith('clinic.phone')) t.removeAttribute('aria-invalid');
@@ -339,6 +369,7 @@
   document.addEventListener('change', e => {
     const t = e.target;
     if (!t.closest('#ed')) return;
+    if (window.BXBuilder.onChange(t)) return;
     if (t.type === 'radio') {
       const v = t.value;
       if (t.name === 'lang') {
@@ -354,7 +385,7 @@
       changed({ panel: true });
     }
     if (t.matches('[data-sec-on]')) {
-      cfg.sections[+t.closest('.sec-item').dataset.i].on = t.checked; changed();
+      curList()[+t.closest('.sec-item').dataset.i].on = t.checked; changed();
     }
   });
 
@@ -362,6 +393,7 @@
     const t = e.target.closest('button,a');
     if (!t || !t.closest('#ed')) return;
     const d = t.dataset;
+    if (window.BXBuilder.onClick(t)) return;
     if ('pub' in d) return publish();
     if (d.pal) { cfg.look.palette = d.pal; cfg.look.accent = ''; return changed({ panel: true }); }
     if ('sug' in d && suggested) { cfg.look.palette = suggested.palette; cfg.look.accent = suggested.accent; return changed({ panel: true }); }
@@ -392,8 +424,9 @@
 
   function moveSection(i, dir) {
     const j = i + dir;
-    if (j < 0 || j >= cfg.sections.length) return;
-    const [s] = cfg.sections.splice(i, 1); cfg.sections.splice(j, 0, s);
+    const list = curList();
+    if (j < 0 || j >= list.length) return;
+    const [s] = list.splice(i, 1); list.splice(j, 0, s);
     changed({ panel: true });
   }
 
@@ -415,7 +448,7 @@
   document.addEventListener('pointerup', () => {
     if (!drag) return;
     const { from, over } = drag; drag = null;
-    if (over != null && over !== from) { const [s] = cfg.sections.splice(from, 1); cfg.sections.splice(over, 0, s); changed(); }
+    if (over != null && over !== from) { const list = curList(); const [s] = list.splice(from, 1); list.splice(over, 0, s); changed(); }
     renderPanel();
   });
 
@@ -693,6 +726,49 @@
       }
       btn.disabled = false;
     } catch (err) { msg.textContent = err.message; }
+  }
+
+  // ---------- builder + preview ----------
+  window.BXBuilder.init({
+    cfg: () => cfg, limits, changed, addFile, chooseFiles, compressImage, limitBox,
+    toast: m => BX.toast(m), openPanel, renderPanel,
+    renderPanelSoft: () => { if (!$('#ed').contains(document.activeElement)) renderPanel(); },
+    siteUrl: () => site?.url || '',
+  });
+  BX.previewState = () => ({ cfg, media: BX.media, pageId: BX.pageId || null, palettes: info?.palettes || BX.boot.palettes });
+
+  function openPreview(dev) {
+    closePanel();
+    const sizes = { phone: [390, 844], desktop: [1366, 820] };
+    const w = document.createElement('div');
+    w.id = 'pv';
+    w.innerHTML = `<div class="pv-bar">
+        <div class="ed-dev"><button type="button" data-d="phone" aria-pressed="${dev === 'phone'}">موبايل</button><button type="button" data-d="desktop" aria-pressed="${dev === 'desktop'}">كمبيوتر</button></div>
+        <span class="muted">معاينة، زي ما المريض هيشوفها</span>
+        <button class="ed-x" type="button" data-pv-x aria-label="اقفل">✕</button></div>
+      <div class="pv-stage"><div class="pv-frame"><iframe title="معاينة"></iframe></div></div>`;
+    document.body.appendChild(w);
+    document.documentElement.classList.add('locked');
+    const frame = w.querySelector('.pv-frame'), ifr = w.querySelector('iframe'), stage = w.querySelector('.pv-stage');
+    const fit = () => {
+      const [fw, fh] = sizes[dev];
+      const k = Math.min(1, (stage.clientWidth - 24) / fw, (stage.clientHeight - 24) / fh);
+      frame.style.width = fw + 'px'; frame.style.height = fh + 'px';
+      frame.style.transform = `translate(-50%,-50%) scale(${k})`;
+      frame.className = 'pv-frame ' + dev;
+      w.querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.d === dev)));
+    };
+    ifr.src = location.pathname + '?preview=1';
+    fit();
+    const onResize = () => fit();
+    addEventListener('resize', onResize);
+    const close = () => { w.remove(); document.documentElement.classList.remove('locked'); removeEventListener('resize', onResize); removeEventListener('keydown', key); };
+    const key = e => { if (e.key === 'Escape') close(); };
+    addEventListener('keydown', key);
+    w.addEventListener('click', e => {
+      if (e.target.closest('[data-pv-x]')) return close();
+      const b = e.target.closest('[data-d]'); if (b && b.dataset.d !== dev) { dev = b.dataset.d; fit(); ifr.src = location.pathname + '?preview=1'; }
+    });
   }
 
   start().then(() => {

@@ -80,6 +80,63 @@ function sanitizeVideo(v: any, limits: Limits): object | null {
   };
 }
 
+// ---------- page builder: free sections made of elements ----------
+
+const CUSTOM_ID = /^c[a-z0-9]{4,16}$/;
+const PAGE_ID = /^p[a-z0-9]{4,16}$/;
+const width = (v: unknown) => (v === 'full' ? 'full' : '');
+
+/** Where a builder button may point. */
+function buttonLink(v: unknown): string {
+  const s = str(v, 300).trim();
+  if (['#booking', '#top', 'wa', 'tel'].includes(s)) return s;
+  if (/^page:p[a-z0-9]{4,16}$/.test(s)) return s;
+  return link(s);
+}
+
+/** A YouTube link (any common form) to its video id. */
+export function youtubeId(v: unknown): string {
+  const s = str(v, 300).trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(s);
+  return m ? m[1] : '';
+}
+
+function sanitizeItem(x: any): any | null {
+  if (!x || typeof x !== 'object') return null;
+  const w = width(x.w);
+  switch (x.t) {
+    case 'heading': return { t: 'heading', text: str(x.text, 200), size: x.size === 'm' ? 'm' : 'l', w };
+    case 'text': return { t: 'text', text: str(x.text, 3000), w };
+    case 'image': return { t: 'image', src: mediaUrl(x.src), caption: str(x.caption, 140), w };
+    case 'button': return { t: 'button', text: str(x.text, 40), link: buttonLink(x.link), style: x.style === 'ghost' ? 'ghost' : 'pri', w };
+    case 'divider': return { t: 'divider', w: 'full' };
+    case 'spacer': return { t: 'spacer', h: Math.round(num(x.h, 8, 200, 40)), w: 'full' };
+    case 'video': return { t: 'video', yt: youtubeId(x.yt || x.url), w };
+    case 'quote': return { t: 'quote', text: str(x.text, 600), name: str(x.name, 80), w };
+    case 'card': return { t: 'card', src: mediaUrl(x.src), title: str(x.title, 100), text: str(x.text, 600), w };
+  }
+  return null;
+}
+
+function sanitizeCustom(s: any, limits: Limits): any {
+  const items = arr(s.items).map(sanitizeItem).filter(Boolean);
+  if (items.length > limits.items) throw new LimitError('items');
+  return {
+    id: s.id,
+    on: s.on !== false,
+    kind: 'custom',
+    name: str(s.name, 60),
+    cols: [1, 2, 3].includes(Number(s.cols)) ? Number(s.cols) : 1,
+    bg: ['none', 'panel', 'accent', 'image'].includes(s.bg) ? s.bg : 'none',
+    bgImg: mediaUrl(s.bgImg),
+    align: s.align === 'center' ? 'center' : 'start',
+    items,
+  };
+}
+
+const isCustom = (s: any) => s?.kind === 'custom' && typeof s.id === 'string' && CUSTOM_ID.test(s.id);
+
 export function sanitizeConfig(input: any, limits: Limits): any {
   const c = input && typeof input === 'object' ? input : {};
   const lang = c.lang === 'en' ? 'en' : 'ar';
@@ -89,9 +146,23 @@ export function sanitizeConfig(input: any, limits: Limits): any {
 
   const seenSections = new Set<string>();
   const sections = arr(c.sections)
-    .filter(s => SECTION_IDS.includes(s?.id) && !seenSections.has(s.id) && seenSections.add(s.id))
-    .map(s => ({ id: s.id, on: !!s.on }));
+    .filter(s => (SECTION_IDS.includes(s?.id) || isCustom(s)) && !seenSections.has(s.id) && seenSections.add(s.id))
+    .map(s => (isCustom(s) ? sanitizeCustom(s, limits) : { id: s.id, on: !!s.on }));
   for (const id of SECTION_IDS) if (!seenSections.has(id)) sections.push({ id, on: false });
+  if (sections.filter(s => s.kind === 'custom').length > limits.sections) throw new LimitError('sections');
+
+  // Extra pages: only builder sections, each page has its own short address /p/<slug>.
+  const seenPages = new Set<string>(), seenSlugs = new Set<string>();
+  const pages = arr(c.pages).filter(p => typeof p?.id === 'string' && PAGE_ID.test(p.id) && !seenPages.has(p.id) && seenPages.add(p.id)).map(p => {
+    let slug = str(p.slug, 30).toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'page';
+    const base = slug; let n = 2;
+    while (seenSlugs.has(slug)) slug = `${base}-${n++}`;
+    seenSlugs.add(slug);
+    const ps = arr(p.sections).filter(s => isCustom(s) && !seenSections.has(s.id) && seenSections.add(s.id)).map(s => sanitizeCustom(s, limits));
+    if (ps.length > limits.sections) throw new LimitError('sections');
+    return { id: p.id, slug, title: str(p.title, 60) || slug, on: p.on !== false, sections: ps };
+  });
+  if (pages.length > limits.pages) throw new LimitError('pages');
 
   const beforeafter = arr(c.beforeafter).map(x => ({ before: mediaUrl(x?.before), after: mediaUrl(x?.after), title: str(x?.title, 120) }))
     .filter(x => x.before && x.after);
@@ -155,6 +226,7 @@ export function sanitizeConfig(input: any, limits: Limits): any {
       interests: arr(c.booking?.interests).slice(0, 12).map(s => str(s, 60)).filter(Boolean),
     },
     instructions: { public: !!c.instructions?.public, items },
+    pages,
   };
 }
 
@@ -167,6 +239,12 @@ export function configMediaKeys(cfg: any): Set<string> {
   for (const b of cfg?.beforeafter || []) { add(b.before); add(b.after); }
   for (const p of cfg?.portfolio || []) add(p.src);
   for (const s of cfg?.video?.segments || []) add(s.url);
+  const secs = [...(cfg?.sections || []), ...(cfg?.pages || []).flatMap((p: any) => p.sections || [])];
+  for (const sec of secs) {
+    if (sec?.kind !== 'custom') continue;
+    add(sec.bgImg);
+    for (const it of sec.items || []) add(it.src);
+  }
   if (cfg?.video?.poster) add(cfg.video.poster);
   return keys;
 }
@@ -183,4 +261,7 @@ export const LIMIT_MESSAGES: Record<string, string> = {
   storage: 'المساحة خلصت.',
   image: 'الصورة كبيرة، صغّرها شوية.',
   videos: 'مسموح بفيديو واحد بس.',
+  pages: 'وصلت للحد الأقصى لعدد الصفحات.',
+  sections: 'وصلت للحد الأقصى لعدد السكاشن في الصفحة.',
+  items: 'وصلت للحد الأقصى لعدد العناصر في السكشن.',
 };

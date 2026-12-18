@@ -413,7 +413,11 @@ async function handleAdmin(c: Ctx, u: User): Promise<Response> {
         (SELECT COALESCE(SUM(size),0) FROM media md WHERE md.site_id = s.id) AS bytes
       FROM sites s JOIN users u ON u.id = s.user_id ORDER BY s.created_at DESC LIMIT 1000`).all<any>();
     const origin = appOrigin(env, url);
-    return json({ sites: rows.results.map(r => ({ ...r, limits: r.limits ? JSON.parse(r.limits) : null, url: siteUrl(env, r.slug, origin) })) });
+    const g = await globalLimits(env);
+    return json({ sites: rows.results.map(r => {
+      const limits = r.limits ? JSON.parse(r.limits) : null;
+      return { ...r, limits, storageMB: typeof limits?.storageMB === 'number' ? limits.storageMB : g.storageMB, url: siteUrl(env, r.slug, origin) };
+    }) });
   }
 
   const sm = /^\/sites\/([a-z0-9-]{3,32})$/.exec(p);

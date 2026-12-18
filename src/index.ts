@@ -53,6 +53,13 @@ async function siteRoutes(env: Env, req: Request, url: URL, exec: ExecutionConte
   }
   const canonical = siteUrl(env, site.slug, appOrigin(env, url));
   if (rest === '' || rest === '/') return renderSite(env, req, site, { base, mode: 'live', url: canonical }, exec);
+  const pg = /^\/p\/([a-z0-9-]{1,30})\/?$/.exec(rest);
+  if (pg) {
+    const cfg = JSON.parse(site.config);
+    const page = (cfg.pages || []).find((x: any) => x.slug === pg[1] && x.on !== false);
+    if (!page) return notFoundPage(cfg);
+    return renderSite(env, req, site, { base, mode: 'live', url: `${canonical}/p/${page.slug}`, page: page.slug }, exec);
+  }
   const q = /^\/q\/([a-z0-9-]{1,40})(\/card)?\/?$/.exec(rest);
   if (q) return q[2] ? renderCard(env, site, q[1], { url: canonical }) : renderInstruction(env, site, q[1], { base, url: canonical });
   return notFoundPage(JSON.parse(site.config));
@@ -69,7 +76,7 @@ async function route(req: Request, env: Env, exec: ExecutionContext): Promise<Re
   const slug = !isAppHost(env, url) ? hostSlug(env, url) : null;
   if (slug) {
     // A doctor site on its own subdomain. Static files (/js, /css, /t ...) come from the assets.
-    if (p === '/' || p.startsWith('/q/')) return siteRoutes(env, req, url, exec, await getSiteBySlug(env, slug), '', p);
+    if (p === '/' || p.startsWith('/q/') || p.startsWith('/p/')) return siteRoutes(env, req, url, exec, await getSiteBySlug(env, slug), '', p);
     if (p.startsWith('/api/') || p.startsWith('/s/') || p === '/edit' || p.startsWith('/admin') || p.startsWith('/dashboard')) {
       return redirect(`https://${env.APP_HOST}${p}${url.search}`);
     }
