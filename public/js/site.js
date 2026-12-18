@@ -23,6 +23,8 @@
     pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
     pages: '<path d="M7 3h8l4 4v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 3v4a2 2 0 0 0 2 2h8"/>',
     img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
     play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
   };
   const ico = (n, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
@@ -255,12 +257,19 @@
   }
   const ed = f => (BX.edit ? ` data-edit="${f}"` : '');
   function itemHtml(c, it, i) {
-    const a = `class="it it-${it.t}${it.w === 'full' ? ' full' : ''}${it.t === 'heading' && it.size === 'm' ? ' m' : ''}" data-i="${i}"`;
+    const cls = ['it', 'it-' + it.t];
+    if (it.w === 'full') cls.push('full');
+    if (it.al) cls.push('ia-' + it.al);
+    if (it.size && it.size !== 'l' && it.t === 'heading') cls.push(it.size);
+    if (it.t === 'text' && it.size && it.size !== 'm') cls.push('ts-' + it.size);
+    if (it.t === 'image') cls.push('sh-' + (it.shape || 'r'), 'ra-' + (it.ratio || 'auto'));
+    if (it.t === 'button') { if (it.size === 'l') cls.push('lg'); if (it.blk) cls.push('blk'); }
+    const a = `class="${cls.join(' ')}" data-i="${i}"`;
     switch (it.t) {
       case 'heading': return `<div ${a}><h2 class="h2"${ed('text')}>${esc(it.text)}</h2></div>`;
       case 'text': return `<div ${a}><p class="sub"${ed('text')}>${esc(it.text)}</p></div>`;
       case 'image':
-        if (!it.src) return BX.edit ? `<div ${a}><button class="ph" type="button" data-up="src">${ico('img')}<span>${L().addImg}</span></button></div>` : '';
+        if (!it.src) return BX.edit ? `<div ${a}><div class="ph">${ico('img')}<span>${L().addImg}</span></div></div>` : '';
         return `<figure ${a}><img src="${media(it.src)}" alt="${esc(it.caption)}" loading="lazy">${it.caption || BX.edit ? `<figcaption${ed('caption')}>${esc(it.caption)}</figcaption>` : ''}</figure>`;
       case 'button': {
         const h = btnHref(c, it.link);
@@ -271,8 +280,8 @@
       case 'video':
         if (!it.yt) return BX.edit ? `<div ${a}><div class="ph">${ico('play')}<span>${L().addVid}</span></div></div>` : '';
         return `<div ${a}><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(it.yt)}?rel=0" title="video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>`;
-      case 'quote': return `<figure ${a}><div class="stars">★★★★★</div><blockquote${ed('text')}>${esc(it.text)}</blockquote><figcaption${ed('name')}>${esc(it.name)}</figcaption></figure>`;
-      case 'card': return `<div ${a}><div class="cardx">${it.src ? `<img class="cimg" src="${media(it.src)}" alt="" loading="lazy">` : (BX.edit ? `<button class="ph sm" type="button" data-up="src">${ico('img')}</button>` : '')}<h3${ed('title')}>${esc(it.title)}</h3><p${ed('text')}>${esc(it.text)}</p></div></div>`;
+      case 'quote': return `<figure ${a}>${it.stars !== false ? '<div class="stars">★★★★★</div>' : ''}<blockquote${ed('text')}>${esc(it.text)}</blockquote><figcaption${ed('name')}>${esc(it.name)}</figcaption></figure>`;
+      case 'card': return `<div ${a}><div class="cardx">${it.src ? `<img class="cimg" src="${media(it.src)}" alt="" loading="lazy">` : (BX.edit ? `<div class="ph sm">${ico('img')}</div>` : '')}<h3${ed('title')}>${esc(it.title)}</h3><p${ed('text')}>${esc(it.text)}</p></div></div>`;
     }
     return '';
   }
@@ -309,15 +318,19 @@
     </div></footer>`;
   }
 
+  const initialOf = t => (Array.from(String(t || '').trim())[0] || '•').toUpperCase();
   function railHtml(c) {
-    const r = [BX.pageId ? `<a href="${esc(boot.base)}/" data-page="" aria-label="${L().home}">${ico('home')}</a>` : `<a href="#" data-act="top" aria-label="${L().toVideo}">${ico('home')}</a>`];
-    if (pagesOf(c).length) r.push(`<a href="#" data-sheet="pages" aria-label="${L().pagesL}">${ico('pages')}</a>`);
+    const r = [`<button type="button" class="rtog" data-act="rail" aria-label="${c.lang === 'en' ? 'Menu' : 'القايمة'}" aria-expanded="false">${ico('menu', 'ico i-open')}${ico('x', 'ico i-close')}</button>`];
+    // Pages: home and every extra page, each a real page.
+    r.push(BX.pageId ? `<a href="${esc(boot.base)}/" data-page="" aria-label="${L().home}">${ico('home')}</a>` : `<a href="#" data-act="top" data-home aria-label="${L().home}">${ico('home')}</a>`);
+    for (const p of pagesOf(c)) r.push(`<a class="pg${p.on === false ? ' off' : ''}" href="${esc(BX.pageUrl(p))}" data-page="${esc(p.id)}" aria-label="${esc(p.title)}"><b>${esc(initialOf(p.title))}</b></a>`);
+    r.push('<i class="sep" aria-hidden="true"></i>');
+    // Sections of the home page.
     if (sectionOn(c, 'about')) r.push(`<a href="#" data-sheet="about" aria-label="${L().about}">${ico('user')}</a>`);
     if (sectionOn(c, 'services') && c.services.length) r.push(`<a href="#" data-sheet="services" aria-label="${L().services}">${ico('grid')}</a>`);
     if (showInstr(c)) r.push(`<a href="#" data-sheet="instr" aria-label="${L().instr}">${ico('note')}</a>`);
-    if (sectionOn(c, 'booking')) r.push(`<a href="${BX.pageId ? esc(boot.base) + '/' : ''}#booking" data-mark="booking" aria-label="${L().book}">${ico('cal')}</a>`);
+    if (sectionOn(c, 'booking')) r.push(`<a href="${BX.pageId ? esc(boot.base) + '/' : ''}#booking" data-mark="booking"${BX.pageId ? ' data-page="" data-hash="booking"' : ''} aria-label="${L().book}">${ico('cal')}</a>`);
     if (waNumber(c)) r.push(`<a class="wa" href="${esc(waLink(c))}" target="_blank" rel="noopener" aria-label="${L().wa}">${ico('wa')}</a>`);
-    if (BX.edit) r.push(`<button type="button" class="pen" data-act="edit" aria-label="${c.lang === 'en' ? 'Edit' : 'عدّل'}">${ico('pen')}</button>`);
     return r.join('');
   }
 
@@ -326,8 +339,6 @@
       <div class="row">${sectionOn(c, 'booking') ? `<a class="btn" href="#booking" data-close>${esc(c.hero.cta || L().book)}</a>` : ''}<button class="btn ghost" type="button" data-close>${L().toVideo}</button></div>`;
     if (kind === 'services') return `<p class="eyebrow">${L().servicesE}</p><h1>${L().services}</h1>${servicesHtml(c)}
       <div class="row">${sectionOn(c, 'booking') ? `<a class="btn" href="#booking" data-close>${esc(c.hero.cta || L().book)}</a>` : ''}<button class="btn ghost" type="button" data-close>${L().toVideo}</button></div>`;
-    if (kind === 'pages') return `<p class="eyebrow">${esc(c.clinic.name)}</p><h1>${L().pagesL}</h1>
-      <div class="qlist"><a href="${esc(boot.base)}/" data-page="" data-close-nav>${L().home}${ico('arrow')}</a>${pagesOf(c).map(p => `<a href="${esc(BX.pageUrl(p))}" data-page="${esc(p.id)}" data-close-nav>${esc(p.title)}${ico('arrow')}</a>`).join('')}</div>`;
     if (kind === 'instr') return `<p class="eyebrow">${L().instr}</p><h1>${L().instrT}</h1><p class="lede">${L().instrSub}</p>
       <div class="qlist">${c.instructions.items.map(x => `<a href="${esc(boot.base)}/q/${esc(x.id)}">${esc(x.title)}${ico('arrow')}</a>`).join('')}</div>`;
     return '';
@@ -431,18 +442,37 @@
   });
 
   // ---------- rail: mark where you are ----------
+  const rail = $('#rail');
+  const narrow = matchMedia('(max-width: 1279px)');
   function markRail() {
     const links = [...document.querySelectorAll('#rail a')];
     if (!links.length) return;
     const line = innerHeight * 0.4;
     const past = el => el && el.offsetParent !== null && el.getBoundingClientRect().top <= line;
-    let on = links[0];
-    const bookLink = links.find(l => l.dataset.mark === 'booking');
-    if (bookLink && past($('#booking'))) on = bookLink;
-    else if (past($('#landing'))) on = null;
+    let on = null;
+    if (BX.pageId) on = links.find(l => l.dataset.page === BX.pageId);
+    else {
+      const bookLink = links.find(l => l.dataset.mark === 'booking');
+      if (bookLink && past($('#booking'))) on = bookLink;
+      else if (!past($('#landing'))) on = links.find(l => 'home' in l.dataset);
+    }
     links.forEach(l => l.classList.toggle('on', l === on));
-    document.documentElement.classList.toggle('past-video', past($('#landing')));
+    const pv = !!BX.pageId || past($('#landing'));
+    document.documentElement.classList.toggle('past-video', pv);
+    // On smaller screens the rail folds into one button once the page content starts, so it never covers text.
+    const fold = narrow.matches && pv;
+    if (fold !== rail.classList.contains('fold')) { rail.classList.toggle('fold', fold); setRailOpen(false); }
   }
+  function setRailOpen(open) {
+    rail.classList.toggle('open', open);
+    rail.querySelector('.rtog')?.setAttribute('aria-expanded', String(open));
+  }
+  BX.markRail = markRail;
+  document.addEventListener('click', e => {
+    const t = e.target.closest('#rail [data-act="rail"]');
+    if (t) { e.preventDefault(); setRailOpen(!rail.classList.contains('open')); return; }
+    if (rail.classList.contains('open') && (e.target.closest('#rail a') || !e.target.closest('#rail'))) setRailOpen(false);
+  });
   addEventListener('scroll', markRail, { passive: true });
 
   // ---------- booking form ----------

@@ -102,19 +102,23 @@ export function youtubeId(v: unknown): string {
   return m ? m[1] : '';
 }
 
+const pick = <T extends string>(v: unknown, opts: readonly T[], d: T): T => (opts.includes(v as T) ? (v as T) : d);
+const ALIGN = ['', 'start', 'center', 'end'] as const;
+
 function sanitizeItem(x: any): any | null {
   if (!x || typeof x !== 'object') return null;
   const w = width(x.w);
+  const al = pick(x.al, ALIGN, '');
   switch (x.t) {
-    case 'heading': return { t: 'heading', text: str(x.text, 200), size: x.size === 'm' ? 'm' : 'l', w };
-    case 'text': return { t: 'text', text: str(x.text, 3000), w };
-    case 'image': return { t: 'image', src: mediaUrl(x.src), caption: str(x.caption, 140), w };
-    case 'button': return { t: 'button', text: str(x.text, 40), link: buttonLink(x.link), style: x.style === 'ghost' ? 'ghost' : 'pri', w };
+    case 'heading': return { t: 'heading', text: str(x.text, 200), size: pick(x.size, ['l', 'm', 's'] as const, 'l'), al, w };
+    case 'text': return { t: 'text', text: str(x.text, 3000), size: pick(x.size, ['m', 'l', 's'] as const, 'm'), al, w };
+    case 'image': return { t: 'image', src: mediaUrl(x.src), caption: str(x.caption, 140), shape: pick(x.shape, ['r', 'sq', 'c'] as const, 'r'), ratio: pick(x.ratio, ['auto', '1', '43', '169'] as const, 'auto'), al, w };
+    case 'button': return { t: 'button', text: str(x.text, 40), link: buttonLink(x.link), style: x.style === 'ghost' ? 'ghost' : 'pri', size: pick(x.size, ['m', 'l'] as const, 'm'), blk: x.blk === true, al, w };
     case 'divider': return { t: 'divider', w: 'full' };
     case 'spacer': return { t: 'spacer', h: Math.round(num(x.h, 8, 200, 40)), w: 'full' };
     case 'video': return { t: 'video', yt: youtubeId(x.yt || x.url), w };
-    case 'quote': return { t: 'quote', text: str(x.text, 600), name: str(x.name, 80), w };
-    case 'card': return { t: 'card', src: mediaUrl(x.src), title: str(x.title, 100), text: str(x.text, 600), w };
+    case 'quote': return { t: 'quote', text: str(x.text, 600), name: str(x.name, 80), stars: x.stars !== false, al, w };
+    case 'card': return { t: 'card', src: mediaUrl(x.src), title: str(x.title, 100), text: str(x.text, 600), al, w };
   }
   return null;
 }

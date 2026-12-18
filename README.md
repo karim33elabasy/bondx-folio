@@ -27,8 +27,9 @@ cd lab && npx wrangler deploy
 
 The editor has a block builder on top of the template sections.
 
-- **Free sections** (`kind: "custom"`) hold items: heading, text, image, button, divider, spacer, YouTube video, quote, card. Doctors drag items from the palette onto the page, reorder them with the floating toolbar, and edit text in place. Code: `public/js/builder.js`, rendered by `customHtml` in `public/js/site.js`.
-- **Extra pages** live in `config.pages` and are served at `/p/<slug>` on the site. They hold free sections only. The home page keeps the scroll video.
+- **Free sections** (`kind: "custom"`) hold items: heading, text, image, button, divider, spacer, YouTube video, quote, card. Doctors drag items from the palette onto the page (dropping between two sections makes a new one). Tapping anything on the page selects it and the panel shows its own settings (size, alignment, shape, link ...); a second tap edits its text in place. Code: `public/js/builder.js`, rendered by `customHtml` in `public/js/site.js`.
+- **Extra pages** live in `config.pages` and are served at `/p/<slug>` on the site. They hold free sections only and each one has its own button in the side rail. The home page keeps the scroll video.
+- **Phone sheet**: drag its handle to set its height (remembered per device); pull it down to close.
 - **Preview** buttons in the editor top bar show the draft in a phone frame (390×844) or a desktop frame (1366×820).
 
 ## Limits

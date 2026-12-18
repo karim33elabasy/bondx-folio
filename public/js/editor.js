@@ -125,7 +125,7 @@
     } else if (matchMedia('(min-width: 761px)').matches) {
       openPanel('data');
     } else {
-      BX.toast('اضغط على القلم ✎ علشان تعدّل بيانات عيادتك', 4500);
+      BX.toast('دوس على زرار «عدّل» تحت، أو على أي حاجة في الصفحة', 4500);
     }
   }
   function restore(d) { cfg = d.config; files = d.files || {}; uploaded = d.uploaded || {}; videoGrp = d.videoGrp || null; }
@@ -145,7 +145,7 @@
     const ed = document.createElement('aside');
     ed.id = 'ed'; ed.className = 'closed'; ed.setAttribute('aria-label', 'تعديل الموقع');
     ed.innerHTML = `
-      <div class="ed-grab"></div>
+      <div class="ed-grab" role="separator" aria-label="غيّر ارتفاع اللوحة"><i></i></div>
       <div class="ed-head">
         <div class="ed-tabs" role="tablist">
           <button role="tab" data-tab="data">البيانات</button>
@@ -159,6 +159,12 @@
       <div class="ed-body" id="edBody"></div>
       <div class="ed-foot" id="edFoot"></div>`;
     document.body.appendChild(ed);
+    sheetResize(ed);
+    // One button opens the editor; the side menu stays for the site's pages and sections.
+    const fab = document.createElement('button');
+    fab.type = 'button'; fab.className = 'ed-fab'; fab.dataset.act = 'edit';
+    fab.innerHTML = '<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>عدّل</span>';
+    document.body.appendChild(fab);
     ed.querySelector('.ed-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderPanel(); $('#edBody').scrollTop = 0; } });
     document.addEventListener('click', e => {
       const a = e.target.closest('[data-act]');
@@ -179,8 +185,54 @@
     BX._resetScrollAnchor = () => { y0 = scrollY; };
     addEventListener('beforeunload', () => { clearTimeout(saveT); saveDraft(); });
   }
-  function openPanel(t) { if (t) tab = t; renderPanel(); $('#ed').classList.remove('closed'); document.documentElement.classList.add('ed-open'); BX._resetScrollAnchor(); }
+  function openPanel(t, { compact = false } = {}) {
+    if (t) tab = t;
+    renderPanel();
+    const wasClosed = $('#ed').classList.contains('closed');
+    // On phones the sheet opens at the height the doctor chose last time; to show an element's settings it
+    // opens lower when it was closed, so the element stays in view above it.
+    if (wasClosed) setSheetH(compact ? Math.min(sheetPref(), 0.46) : sheetPref());
+    $('#ed').classList.remove('closed');
+    document.documentElement.classList.add('ed-open');
+    BX._resetScrollAnchor();
+  }
   function closePanel() { $('#ed').classList.add('closed'); document.documentElement.classList.remove('ed-open'); }
+  const isPhone = () => matchMedia('(max-width: 760px)').matches;
+  const SHEET_KEY = 'bx-sheet-h';
+  const sheetPref = () => { const v = parseFloat(localStorage.getItem(SHEET_KEY)); return v >= 0.25 && v <= 0.92 ? v : 0.6; };
+  /** Sheet height as a share of the screen (phones only). */
+  function setSheetH(frac) { $('#ed').style.setProperty('--edh', (Math.max(0.25, Math.min(0.92, frac)) * 100).toFixed(1) + 'svh'); }
+  /** How much of the bottom of the screen the panel covers (0 on wide screens, where it sits at the side). */
+  function coverBottom() { const ed = $('#ed'); return ed && !ed.classList.contains('closed') && isPhone() ? ed.getBoundingClientRect().height : 0; }
+
+  // Drag the handle at the top of the phone sheet to make it taller or shorter; pull it all the way down to close.
+  function sheetResize(ed) {
+    let st = null;
+    ed.addEventListener('pointerdown', e => {
+      if (!isPhone() || !e.target.closest('.ed-grab')) return;
+      st = { y: e.clientY, h: ed.getBoundingClientRect().height, id: e.pointerId };
+      ed.classList.add('resizing');
+      e.target.setPointerCapture?.(e.pointerId);
+    });
+    ed.addEventListener('pointermove', e => {
+      if (!st || e.pointerId !== st.id) return;
+      e.preventDefault();
+      const h = st.h + (st.y - e.clientY);
+      ed.style.setProperty('--edh', Math.max(80, Math.min(innerHeight * 0.92, h)) + 'px');
+    });
+    const end = e => {
+      if (!st || e.pointerId !== st.id) return;
+      const h = st.h + (st.y - e.clientY); st = null;
+      ed.classList.remove('resizing');
+      const frac = h / innerHeight;
+      if (frac < 0.2) { closePanel(); setSheetH(sheetPref()); return; }
+      const f = Math.max(0.25, Math.min(0.92, frac));
+      localStorage.setItem(SHEET_KEY, f.toFixed(3));
+      setSheetH(f);
+    };
+    ed.addEventListener('pointerup', end);
+    ed.addEventListener('pointercancel', end);
+  }
   function togglePanel() { $('#ed').classList.contains('closed') ? openPanel() : closePanel(); }
 
   // ---------- panel ----------
@@ -731,7 +783,8 @@
   // ---------- builder + preview ----------
   window.BXBuilder.init({
     cfg: () => cfg, limits, changed, addFile, chooseFiles, compressImage, limitBox,
-    toast: m => BX.toast(m), openPanel, renderPanel,
+    toast: m => BX.toast(m), openPanel, renderPanel, coverBottom,
+    isOpen: () => !$('#ed').classList.contains('closed'),
     renderPanelSoft: () => { if (!$('#ed').contains(document.activeElement)) renderPanel(); },
     siteUrl: () => site?.url || '',
   });

@@ -114,10 +114,10 @@ export async function renderSite(env: Env, req: Request, site: SiteRow | null, o
     ? `<noscript><div style="padding:24px"><h1>${esc(name)}</h1><p>${esc(cfg.hero?.title || '')}</p><p>${esc(cfg.clinic.address || '')}</p>${cfg.clinic.phone ? `<p><a href="tel:${esc(cfg.clinic.phone)}">${esc(cfg.clinic.phone)}</a></p>` : ''}</div></noscript>`
     : '';
   let scripts = `<script id="boot" type="application/json">${scriptJson(boot)}</script>\n`;
-  scripts += '<script src="/js/player.js?v=1"></script>\n<script src="/js/site.js?v=2"></script>\n';
+  scripts += '<script src="/js/player.js?v=1"></script>\n<script src="/js/site.js?v=3"></script>\n';
   if (opts.mode === 'edit') {
-    head += '<link rel="stylesheet" href="/css/editor.css?v=3">\n';
-    scripts += '<script src="/js/common.js?v=2"></script>\n<script src="/js/idb.js?v=1"></script>\n<script src="/js/encoder.js?v=1"></script>\n<script src="/js/builder.js?v=1"></script>\n<script src="/js/editor.js?v=3"></script>\n';
+    head += '<link rel="stylesheet" href="/css/editor.css?v=4">\n';
+    scripts += '<script src="/js/common.js?v=2"></script>\n<script src="/js/idb.js?v=1"></script>\n<script src="/js/encoder.js?v=1"></script>\n<script src="/js/builder.js?v=2"></script>\n<script src="/js/editor.js?v=4"></script>\n';
   }
   tpl = tpl.replace('<!--HEAD-->', head).replace('<!--NOSCRIPT-->', noscript).replace('<!--BOOT-->', scripts);
   if (cfg?.lang === 'en') tpl = tpl.replace('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">');

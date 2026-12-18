@@ -70,13 +70,23 @@
   }
   const customCount = list => list.filter(s => s.kind === 'custom').length;
 
-  let openSec = null;   // section id expanded in the panel
-  let openItem = null;  // "secId:index" expanded in the panel
-  let selected = null;  // {sec, i} selected on the page
+  // What is selected on the page: {sec, i} for an element, {sec, i: null} for a whole free section.
+  // The panel shows the settings of whatever is selected, right where you are.
+  let selected = null;
+
+  function validSel() {
+    if (!selected) return null;
+    const f = findSection(selected.sec);
+    if (!f) { selected = null; return null; }
+    if (selected.i != null && !f.s.items[selected.i]) selected = { sec: selected.sec, i: null };
+    return f;
+  }
 
   // ---------- panel: sections tab ----------
-  const seg = (name, opts, cur, extra = '') => `<div class="seg" role="radiogroup">${opts.map(([v, t]) => `<label><input type="radio" name="${name}" value="${v}" ${String(cur) === String(v) ? 'checked' : ''} ${extra}><span>${t}</span></label>`).join('')}</div>`;
+  const seg = (name, opts, cur, extra = '') => `<div class="seg" role="radiogroup">${opts.map(([v, t]) => `<label><input type="radio" name="${name}" value="${v}" ${String(cur ?? '') === String(v) ? 'checked' : ''} ${extra}><span>${t}</span></label>`).join('')}</div>`;
   const fld = (label, html) => `<label class="fld"><span>${label}</span>${html}</label>`;
+  const swc = (label, attrs, on) => `<label class="ed-row" style="justify-content:space-between"><span>${label}</span><span class="switch"><input type="checkbox" ${attrs} ${on ? 'checked' : ''}><i></i></span></label>`;
+  const sub = t => `<span class="muted">${t}</span>`;
 
   function pagePicker() {
     const c = E.cfg(), pages = c.pages || [];
@@ -85,22 +95,23 @@
       <button class="ed-btn sm" type="button" data-b="go-pages">${T('الصفحات', 'Pages')}</button></div>`;
   }
 
-  function palette() {
-    return `<div class="bl-pal" aria-label="${T('العناصر', 'Elements')}">${ELEMENTS.map(([t]) => `<button type="button" class="bl-chip" data-el="${t}">${elName(t)}</button>`).join('')}</div>`;
+  function palette(sid) {
+    return `<div class="bl-pal" aria-label="${T('العناصر', 'Elements')}">${ELEMENTS.map(([t]) => `<button type="button" class="bl-chip" data-el="${t}"${sid ? ` data-sid="${esc(sid)}"` : ''}>${elName(t)}</button>`).join('')}</div>`;
   }
 
   function sectionsTab(builtinRow) {
+    const f = validSel();
+    if (f) return selected.i == null ? sectionInspector(f.s) : itemInspector(f.s, selected.i);
     const l = E.limits(), list = curSections(), page = curPage();
     const n = customCount(list), full = n >= l.sections;
     return `${pagePicker()}
-      <div class="grp bl-help"><b>${T('ازاي تبني', 'How to build')}</b><span class="muted">${T('اسحب أي عنصر من تحت على مكانه في الصفحة، أو دوس عليه يتضاف للسكشن المفتوح. دوس على أي كلام في الصفحة وعدّله مكانه.', 'Drag any element onto the page, or tap it to add it to the open section. Tap any text on the page to edit it in place.')}</span>${palette()}</div>
+      <div class="grp bl-help"><b>${T('ازاي تبني', 'How to build')}</b><span class="muted">${T('اسحب أي عنصر وسيبه في المكان اللي عايزه في الصفحة، ولو سيبته بين سكشنين يعمل سكشن جديد. دوس على أي حاجة في الصفحة تظهر إعداداتها هنا، ودوس تاني على الكلام تكتب فيه.', 'Drag any element and drop it where you want it on the page; between two sections it makes a new one. Tap anything on the page to see its settings here, tap its text again to type.')}</span>${palette()}</div>
       <div class="sec-list" id="secList">${list.map((s, i) => s.kind === 'custom' ? customRow(s, i, list.length) : (page ? '' : builtinRow(s, i))).join('')}</div>
       ${full ? E.limitBox() : `<button class="ed-btn pri" type="button" data-b="add-sec">+ ${T('سكشن جديد', 'New section')}</button>`}
       <p class="muted">${n} ${T('من', 'of')} ${l.sections} ${T('سكشن حر في الصفحة دي', 'free sections on this page')}</p>`;
   }
 
   function customRow(s, i, len) {
-    const open = openSec === s.id;
     return `<div class="sec-item custom" data-i="${i}" data-sid="${esc(s.id)}">
       <div class="sec-top">
         <button class="handle" type="button" aria-label="${T('اسحب علشان ترتّب', 'Drag to reorder')}">⋮⋮</button>
@@ -108,60 +119,72 @@
         <button class="mv" type="button" data-mv="-1" ${i === 0 ? 'disabled' : ''}>↑</button>
         <button class="mv" type="button" data-mv="1" ${i === len - 1 ? 'disabled' : ''}>↓</button>
         <span class="switch"><input type="checkbox" data-sec-on aria-label="${esc(s.name)}" ${s.on ? 'checked' : ''}><i></i></span>
-        <button class="ex" type="button" data-b="open-sec" data-sid="${esc(s.id)}" aria-expanded="${open}">${open ? '−' : '✎'}</button>
+        <button class="ex" type="button" data-b="sel-sec" data-sid="${esc(s.id)}" aria-label="${T('إعدادات', 'Settings')}">⚙</button>
       </div>
-      ${open ? `<div class="sec-body">${customEditor(s)}</div>` : ''}
     </div>`;
   }
 
-  function customEditor(s) {
-    const l = E.limits(), full = s.items.length >= l.items;
-    return `
-      ${fld(T('اسم السكشن (بيظهر في اللوحة بس)', 'Section name (panel only)'), `<input class="ed-in" data-bs="name" data-sid="${esc(s.id)}" value="${esc(s.name)}" maxlength="60">`)}
-      <span class="muted">${T('الأعمدة', 'Columns')}</span>${seg('cols-' + s.id, [[1, T('عمود', '1')], [2, T('عمودين', '2')], [3, T('3 أعمدة', '3')]], s.cols, `data-bs="cols" data-sid="${esc(s.id)}"`)}
-      <span class="muted">${T('الخلفية', 'Background')}</span>${seg('bg-' + s.id, [['none', T('بدون', 'None')], ['panel', T('رمادي', 'Soft')], ['accent', T('لون', 'Colour')], ['image', T('صورة', 'Image')]], s.bg, `data-bs="bg" data-sid="${esc(s.id)}"`)}
-      ${s.bg === 'image' ? `<div class="ed-row">${s.bgImg ? `<img class="thumb" src="${esc(BX.media(s.bgImg))}" alt="">` : '<div class="thumb"></div>'}<button class="ed-btn sm" type="button" data-b="bg-img" data-sid="${esc(s.id)}">${s.bgImg ? T('غيّر الصورة', 'Change image') : T('ارفع صورة', 'Upload image')}</button></div>` : ''}
-      <span class="muted">${T('المحاذاة', 'Alignment')}</span>${seg('al-' + s.id, [['start', T('عادي', 'Start')], ['center', T('في النص', 'Center')]], s.align, `data-bs="align" data-sid="${esc(s.id)}"`)}
-      <h4>${T('العناصر', 'Elements')}</h4>
-      <div class="bl-items" data-sid="${esc(s.id)}">${s.items.map((it, i) => itemRow(s, it, i)).join('') || `<p class="muted">${T('لسه فاضي. ضيف عناصر من تحت.', 'Empty. Add elements below.')}</p>`}</div>
-      ${full ? E.limitBox() : `<div class="bl-add"><span class="muted">${T('ضيف هنا:', 'Add here:')}</span>${ELEMENTS.map(([t]) => `<button type="button" class="bl-chip sm" data-el="${t}" data-sid="${esc(s.id)}">${elName(t)}</button>`).join('')}</div>`}
-      <p class="muted">${s.items.length} ${T('من', 'of')} ${l.items} ${T('عنصر', 'elements')}</p>
-      <div class="ed-row"><button class="ed-btn sm" type="button" data-b="dup-sec" data-sid="${esc(s.id)}">${T('كرّر السكشن', 'Duplicate')}</button>
-        <button class="ed-btn sm danger" type="button" data-b="del-sec" data-sid="${esc(s.id)}">${T('امسح السكشن', 'Delete section')}</button></div>`;
+  const inspHead = (back, title, acts) => `<div class="insp-head">
+      <button class="ed-btn sm" type="button" data-b="insp-back">${ar() ? '→' : '←'} ${back}</button>
+      <b>${title}</b></div>
+      <div class="insp-acts">${acts}</div>`;
+  const act = (b, label, extra = '') => `<button class="ed-btn sm${b === 'x-del' ? ' danger' : ''}" type="button" data-b="${b}" ${extra}>${label}</button>`;
+
+  function sectionInspector(s) {
+    const l = E.limits(), full = s.items.length >= l.items, sid = esc(s.id), a = f => `data-bs="${f}" data-sid="${sid}"`;
+    return `<div class="insp">
+      ${inspHead(T('كل السكاشن', 'All sections'), esc(s.name || T('سكشن', 'Section')),
+        act('x-up', '↑') + act('x-down', '↓') + act('x-dup', T('كرّر', 'Duplicate')) + act('x-del', T('امسح', 'Delete')))}
+      ${fld(T('اسم السكشن (بيظهر هنا بس)', 'Section name (panel only)'), `<input class="ed-in" ${a('name')} value="${esc(s.name)}" maxlength="60">`)}
+      ${swc(T('ظاهر في الموقع', 'Visible'), a('on'), s.on)}
+      ${sub(T('الأعمدة', 'Columns'))}${seg('cols-' + s.id, [[1, T('عمود', '1')], [2, T('عمودين', '2')], [3, T('3 أعمدة', '3')]], s.cols, a('cols'))}
+      ${sub(T('الخلفية', 'Background'))}${seg('bg-' + s.id, [['none', T('بدون', 'None')], ['panel', T('رمادي', 'Soft')], ['accent', T('لون', 'Colour')], ['image', T('صورة', 'Image')]], s.bg, a('bg'))}
+      ${s.bg === 'image' ? `<div class="ed-row">${s.bgImg ? `<img class="thumb" src="${esc(BX.media(s.bgImg))}" alt="">` : '<div class="thumb"></div>'}<button class="ed-btn sm" type="button" data-b="bg-img" data-sid="${sid}">${s.bgImg ? T('غيّر الصورة', 'Change image') : T('ارفع صورة', 'Upload image')}</button></div>` : ''}
+      ${sub(T('المحاذاة', 'Alignment'))}${seg('al-' + s.id, [['start', T('عادي', 'Start')], ['center', T('في النص', 'Center')]], s.align, a('align'))}
+      <h4>${T('العناصر', 'Elements')} <small class="muted">${s.items.length} ${T('من', 'of')} ${l.items}</small></h4>
+      <div class="bl-items">${s.items.map((it, i) => `<button type="button" class="bl-it" data-b="sel-it" data-i="${i}"><span class="bl-t">${elName(it.t)}</span><span class="bl-sum">${esc(String(it.text || it.title || it.caption || it.name || '').slice(0, 40))}</span><span aria-hidden="true">⚙</span></button>`).join('') || `<p class="muted">${T('لسه فاضي. اسحب عناصر من تحت أو دوس عليها.', 'Empty. Drag or tap elements below.')}</p>`}</div>
+      ${full ? E.limitBox() : `${sub(T('ضيف للسكشن ده:', 'Add to this section:'))}${palette(s.id)}`}
+    </div>`;
   }
 
-  function itemRow(s, it, i) {
-    const key = `${s.id}:${i}`, open = openItem === key;
-    const sum = esc(String(it.text || it.title || it.caption || it.name || '').slice(0, 40));
-    return `<div class="bl-it${open ? ' open' : ''}" data-sid="${esc(s.id)}" data-i="${i}">
-      <div class="bl-it-top">
-        <span class="bl-t">${elName(it.t)}</span><span class="bl-sum">${sum}</span>
-        <button class="mv" type="button" data-b="it-mv" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="↑">↑</button>
-        <button class="mv" type="button" data-b="it-mv" data-d="1" ${i === s.items.length - 1 ? 'disabled' : ''} aria-label="↓">↓</button>
-        ${['divider'].includes(it.t) ? '' : `<button class="ex" type="button" data-b="it-open" aria-expanded="${open}">${open ? '−' : '✎'}</button>`}
-        <button class="ex danger" type="button" data-b="it-del" aria-label="${T('امسح', 'Delete')}">✕</button>
-      </div>
-      ${open ? `<div class="bl-it-body">${itemFields(s, it, i)}</div>` : ''}
+  function itemInspector(s, i) {
+    const it = s.items[i];
+    return `<div class="insp">
+      ${inspHead(esc(s.name || T('السكشن', 'Section')), elName(it.t),
+        act('x-up', '↑', i === 0 ? 'disabled' : '') + act('x-down', '↓', i === s.items.length - 1 ? 'disabled' : '') + act('x-dup', T('كرّر', 'Duplicate')) + act('x-del', T('امسح', 'Delete')))}
+      ${itemFields(s, it, i)}
     </div>`;
   }
 
   function itemFields(s, it, i) {
     const a = f => `data-bi="${f}" data-sid="${esc(s.id)}" data-i="${i}"`;
+    const nm = f => `${f}-${s.id}-${i}`;
     const inp = (f, label, attrs = '') => fld(label, `<input class="ed-in" ${a(f)} value="${esc(it[f] ?? '')}" ${attrs}>`);
     const area = (f, label) => fld(label, `<textarea class="ed-in" rows="4" ${a(f)}>${esc(it[f] ?? '')}</textarea>`);
-    const img = label => `<div class="ed-row">${it.src ? `<img class="thumb" src="${esc(BX.media(it.src))}" alt="">` : '<div class="thumb"></div>'}<button class="ed-btn sm" type="button" data-b="it-img" data-sid="${esc(s.id)}" data-i="${i}">${it.src ? T('غيّر الصورة', 'Change') : label}</button></div>`;
-    const wide = s.cols > 1 && !['divider', 'spacer'].includes(it.t)
-      ? `<label class="ed-row" style="justify-content:space-between"><span>${T('بعرض السكشن كله', 'Full width')}</span><span class="switch"><input type="checkbox" ${a('w')} ${it.w === 'full' ? 'checked' : ''}><i></i></span></label>` : '';
+    const img = label => `<div class="insp-img">${it.src ? `<img src="${esc(BX.media(it.src))}" alt="">` : `<div class="ph-mini">${label}</div>`}
+      <div class="ed-row"><button class="ed-btn sm pri" type="button" data-b="it-img" data-sid="${esc(s.id)}" data-i="${i}">${it.src ? T('غيّر الصورة', 'Change image') : T('ارفع صورة', 'Upload image')}</button>
+      ${it.src ? `<button class="ed-btn sm danger" type="button" data-b="it-img-del" data-sid="${esc(s.id)}" data-i="${i}">${T('شيل الصورة', 'Remove')}</button>` : ''}</div></div>`;
+    const align = () => sub(T('المكان', 'Alignment')) + seg(nm('al'), [['', T('زي السكشن', 'Auto')], ['start', ar() ? 'يمين' : 'Left'], ['center', T('النص', 'Center')], ['end', ar() ? 'شمال' : 'Right']], it.al, a('al'));
+    const wide = s.cols > 1 && !['divider', 'spacer'].includes(it.t) ? swc(T('بعرض السكشن كله', 'Full width'), a('w'), it.w === 'full') : '';
     let h = '';
     switch (it.t) {
-      case 'heading': h = inp('text', T('العنوان', 'Title'), 'maxlength="200"') + seg(`sz-${s.id}-${i}`, [['l', T('كبير', 'Large')], ['m', T('متوسط', 'Medium')]], it.size, a('size')); break;
-      case 'text': h = area('text', T('الكلام', 'Text')); break;
-      case 'image': h = img(T('ارفع صورة', 'Upload image')) + inp('caption', T('وصف تحت الصورة (اختياري)', 'Caption (optional)'), 'maxlength="140"'); break;
+      case 'heading':
+        h = inp('text', T('العنوان', 'Title'), 'maxlength="200"') + sub(T('الحجم', 'Size')) + seg(nm('sz'), [['l', T('كبير', 'Large')], ['m', T('متوسط', 'Medium')], ['s', T('صغير', 'Small')]], it.size || 'l', a('size')) + align();
+        break;
+      case 'text':
+        h = area('text', T('الكلام', 'Text')) + sub(T('حجم الخط', 'Size')) + seg(nm('sz'), [['s', T('صغير', 'Small')], ['m', T('عادي', 'Normal')], ['l', T('كبير', 'Large')]], it.size || 'm', a('size')) + align();
+        break;
+      case 'image':
+        h = img(T('مفيش صورة لسه', 'No image yet')) + inp('caption', T('وصف تحت الصورة (اختياري)', 'Caption (optional)'), 'maxlength="140"')
+          + sub(T('الشكل', 'Shape')) + seg(nm('sh'), [['r', T('حواف مدورة', 'Rounded')], ['sq', T('مربع', 'Square')], ['c', T('دايرة', 'Circle')]], it.shape || 'r', a('shape'))
+          + (it.shape === 'c' ? '' : sub(T('المقاس', 'Ratio')) + seg(nm('ra'), [['auto', T('زي ما هي', 'Original')], ['1', '1:1'], ['43', '4:3'], ['169', '16:9']], it.ratio || 'auto', a('ratio')))
+          + align();
+        break;
       case 'button': {
         const pages = E.cfg().pages || [];
         const isUrl = !['#booking', '#top', 'wa', 'tel'].includes(it.link) && !String(it.link).startsWith('page:');
         h = inp('text', T('كلام الزرار', 'Label'), 'maxlength="40"')
-          + fld(T('بيودّي على', 'Goes to'), `<select class="ed-in" ${a('link-kind')}>
+          + fld(T('لما المريض يدوس عليه يروح على', 'Goes to'), `<select class="ed-in" ${a('link-kind')}>
             <option value="#booking" ${it.link === '#booking' ? 'selected' : ''}>${T('فورم الحجز', 'Booking form')}</option>
             <option value="wa" ${it.link === 'wa' ? 'selected' : ''}>${T('واتساب', 'WhatsApp')}</option>
             <option value="tel" ${it.link === 'tel' ? 'selected' : ''}>${T('اتصال بالعيادة', 'Call the clinic')}</option>
@@ -169,13 +192,16 @@
             ${pages.map(p => `<option value="page:${esc(p.id)}" ${it.link === 'page:' + p.id ? 'selected' : ''}>${T('صفحة', 'Page')}: ${esc(p.title)}</option>`).join('')}
             <option value="url" ${isUrl ? 'selected' : ''}>${T('لينك تاني', 'Another link')}</option></select>`)
           + (isUrl ? inp('link', T('اللينك (يبدأ بـ https://)', 'Link (https://)'), 'type="url" class="ltr" placeholder="https://"') : '')
-          + seg(`st-${s.id}-${i}`, [['pri', T('مليان', 'Solid')], ['ghost', T('شفاف', 'Outline')]], it.style, a('style'));
+          + sub(T('الشكل', 'Style')) + seg(nm('st'), [['pri', T('مليان', 'Solid')], ['ghost', T('شفاف', 'Outline')]], it.style, a('style'))
+          + sub(T('الحجم', 'Size')) + seg(nm('bz'), [['m', T('عادي', 'Normal')], ['l', T('كبير', 'Large')]], it.size || 'm', a('size'))
+          + swc(T('بعرض المكان كله', 'Stretch'), a('blk'), it.blk) + (it.blk ? '' : align());
         break;
       }
-      case 'video': h = inp('yt', T('لينك الفيديو على يوتيوب', 'YouTube link'), 'type="url" placeholder="https://youtu.be/..."') + `<p class="muted">${T('الفيديو مش بياخد من مساحتك، بيشتغل من يوتيوب.', 'Videos play from YouTube and use none of your storage.')}</p>`; break;
-      case 'card': h = img(T('صورة (اختياري)', 'Image (optional)')) + inp('title', T('العنوان', 'Title'), 'maxlength="100"') + area('text', T('الوصف', 'Text')); break;
-      case 'quote': h = area('text', T('الرأي', 'Review')) + inp('name', T('الاسم', 'Name'), 'maxlength="80"'); break;
+      case 'video': h = inp('yt', T('لينك الفيديو على يوتيوب', 'YouTube link'), 'type="url" class="ltr" placeholder="https://youtu.be/..."') + `<p class="muted">${T('الفيديو مش بياخد من مساحتك، بيشتغل من يوتيوب.', 'Videos play from YouTube and use none of your storage.')}</p>`; break;
+      case 'card': h = img(T('صورة الكارت (اختياري)', 'Card image (optional)')) + inp('title', T('العنوان', 'Title'), 'maxlength="100"') + area('text', T('الوصف', 'Text')) + align(); break;
+      case 'quote': h = area('text', T('الرأي', 'Review')) + inp('name', T('الاسم', 'Name'), 'maxlength="80"') + swc(T('النجوم', 'Stars'), a('stars'), it.stars !== false) + align(); break;
       case 'spacer': h = fld(`${T('المسافة', 'Height')}: ${it.h}px`, `<input type="range" min="8" max="200" step="8" ${a('h')} value="${it.h}">`); break;
+      case 'divider': h = `<p class="muted">${T('خط رفيع بيفصل بين الحاجات.', 'A thin line between things.')}</p>`; break;
     }
     return h + wide;
   }
@@ -184,15 +210,15 @@
   function pagesTab() {
     const c = E.cfg(), l = E.limits(), pages = c.pages || [], full = pages.length >= l.pages;
     const base = E.siteUrl();
-    return `<p class="muted">${T('الصفحة الرئيسية فيها الفيديو. ضيف صفحات تانية للعروض أو الخدمات أو أي حاجة، وكل صفحة تبنيها بالسكاشن الحرة.', 'The home page has the video. Add more pages for offers, services or anything, built from free sections.')}</p>
+    return `<p class="muted">${T('الصفحة الرئيسية فيها الفيديو. ضيف صفحات تانية للعروض أو الخدمات أو أي حاجة، وكل صفحة بتظهر لوحدها في القايمة الجانبية.', 'The home page has the video. Add more pages for offers, services or anything; each one shows in the side menu.')}</p>
       <div class="item"><div class="ed-row" style="justify-content:space-between"><b>${T('الصفحة الرئيسية', 'Home page')}</b>
-        <button class="ed-btn sm${BX.pageId ? '' : ' pri'}" type="button" data-b="edit-page" data-pid="">${BX.pageId ? T('عدّلها', 'Edit') : T('بتعدّلها دلوقتي', 'Editing')}</button></div></div>
-      ${pages.map((p, i) => `<div class="item">
+        <button class="ed-btn sm${BX.pageId ? '' : ' pri'}" type="button" data-b="edit-page" data-pid="">${BX.pageId ? T('روحلها', 'Go') : T('انت فيها', 'You are here')}</button></div></div>
+      ${pages.map(p => `<div class="item">
         <button class="ed-btn danger sm rm" type="button" data-b="del-page" data-pid="${esc(p.id)}" aria-label="${T('امسح', 'Delete')}">✕</button>
         ${fld(T('اسم الصفحة', 'Page name'), `<input class="ed-in" data-bp="title" data-pid="${esc(p.id)}" value="${esc(p.title)}" maxlength="60">`)}
         ${fld(T('الرابط', 'Address'), `<div class="slug sm"><span dir="ltr">/p/</span><input class="ed-in ltr" data-bp="slug" data-pid="${esc(p.id)}" value="${esc(p.slug)}" maxlength="30" autocapitalize="off" spellcheck="false"></div>`)}
         <label class="ed-row" style="justify-content:space-between"><span>${T('ظاهرة في الموقع', 'Visible')}</span><span class="switch"><input type="checkbox" data-bp="on" data-pid="${esc(p.id)}" ${p.on !== false ? 'checked' : ''}><i></i></span></label>
-        <div class="ed-row"><button class="ed-btn sm${BX.pageId === p.id ? ' pri' : ''}" type="button" data-b="edit-page" data-pid="${esc(p.id)}">${BX.pageId === p.id ? T('بتعدّلها دلوقتي', 'Editing') : T('عدّل الصفحة', 'Edit page')}</button>
+        <div class="ed-row"><button class="ed-btn sm${BX.pageId === p.id ? ' pri' : ''}" type="button" data-b="edit-page" data-pid="${esc(p.id)}">${BX.pageId === p.id ? T('انت فيها', 'You are here') : T('روحلها وعدّلها', 'Go and edit')}</button>
           ${base ? `<a class="ed-btn sm" href="${esc(base)}/p/${esc(p.slug)}" target="_blank" rel="noopener">${T('افتحها', 'Open')}</a>` : ''}
           <span class="muted">${p.sections.length} ${T('سكشن', 'sections')}</span></div>
       </div>`).join('')}
@@ -201,23 +227,47 @@
   }
 
   // ---------- actions ----------
-  function setPage(id) {
+  function setPage(id, hash) {
     BX.pageId = id || null;
     selected = null;
     E.changed({ panel: true });
-    scrollTo({ top: 0 });
+    if (hash) setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' }), 80);
+    else scrollTo({ top: 0 });
+  }
+
+  /** Select something and show its settings in the panel. */
+  function select(sel, { open = true, reveal = false } = {}) {
+    selected = sel;
+    markSelected();
+    if (open) E.openPanel('sections', { compact: true }); else if (E.isOpen()) E.renderPanel();
+    const body = document.getElementById('edBody'); if (body) body.scrollTop = 0;
+    if (reveal) setTimeout(() => revealSel(), 60);
+  }
+
+  /** Keep the selected thing visible above the phone sheet. */
+  function revealSel() {
+    const el = selected ? (selected.i == null ? document.getElementById(selected.sec) : itemEl(selected)) : null;
+    if (!el) return;
+    const r = el.getBoundingClientRect(), bottom = innerHeight - E.coverBottom(), top = 70;
+    if (r.top < top || r.top > bottom - 60) scrollBy({ top: r.top - top - 20, behavior: 'smooth' });
+  }
+
+  function insertSection(list, at, kind) {
+    if (customCount(list) >= E.limits().sections) { E.toast(T('وصلت للحد الأقصى للسكاشن في الصفحة دي.', 'Section limit reached for this page.')); return null; }
+    const s = newSection(kind);
+    list.splice(Math.max(0, Math.min(at, list.length)), 0, s);
+    return s;
   }
 
   function addSection(kind) {
     const list = curSections();
-    if (customCount(list) >= E.limits().sections) return E.toast(T('وصلت للحد الأقصى للسكاشن في الصفحة دي.', 'Section limit reached for this page.'));
-    const s = newSection(kind);
     // Free sections go above the booking form on the home page.
     const bi = list.findIndex(x => x.id === 'booking');
-    list.splice(!curPage() && bi >= 0 ? bi : list.length, 0, s);
-    openSec = s.id; openItem = null;
+    const s = insertSection(list, !curPage() && bi >= 0 ? bi : list.length, kind);
+    if (!s) return;
+    selected = { sec: s.id, i: null };
     E.changed({ panel: true });
-    setTimeout(() => document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+    setTimeout(() => { document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
   }
 
   function chooseTemplate() {
@@ -232,9 +282,11 @@
     const it = newItem(t); if (!it) return false;
     const idx = at == null ? f.s.items.length : Math.max(0, Math.min(at, f.s.items.length));
     f.s.items.splice(idx, 0, it);
-    openSec = secId; openItem = `${secId}:${idx}`; selected = { sec: secId, i: idx };
+    selected = { sec: secId, i: idx };
     E.changed({ panel: true });
-    if (t === 'image' || t === 'card') setTimeout(() => pickImage(secId, idx, 'src', true), 50);
+    E.openPanel('sections', { compact: true });
+    document.getElementById('edBody').scrollTop = 0;
+    setTimeout(revealSel, 80);
     return true;
   }
 
@@ -245,14 +297,22 @@
     if (a.s === b.s && toI > fromI) toI--;
     b.s.items.splice(Math.max(0, Math.min(toI, b.s.items.length)), 0, it);
     selected = { sec: toSec, i: b.s.items.indexOf(it) };
-    openSec = toSec; openItem = `${toSec}:${selected.i}`;
     E.changed({ panel: true });
+    setTimeout(revealSel, 80);
   }
 
-  async function pickImage(secId, i, field, auto) {
+  function moveSection(sid, d) {
+    const f = findSection(sid); if (!f) return;
+    const j = f.i + d; if (j < 0 || j >= f.list.length) return;
+    const [x] = f.list.splice(f.i, 1); f.list.splice(j, 0, x);
+    E.changed({ panel: true });
+    setTimeout(revealSel, 80);
+  }
+
+  async function pickImage(secId, i, field) {
     const f = findSection(secId); if (!f) return;
     const [file] = await E.chooseFiles('image/*');
-    if (!file) { if (auto) E.toast(T('تقدر ترفع الصورة بعدين من على الصفحة.', 'You can upload the image later from the page.')); return; }
+    if (!file) return;
     try {
       const blob = await E.compressImage(file, { maxEdge: 1600, targetKB: E.limits().imageKB });
       if (i == null) f.s[field] = E.addFile(blob); else f.s.items[i][field] = E.addFile(blob);
@@ -260,43 +320,55 @@
     } catch (err) { E.toast(err.message); }
   }
 
+  /** The buttons of the inspector and of the toolbar on the page do the same things. */
+  function doAct(a) {
+    const f = validSel(); if (!f) return;
+    const sid = selected.sec, i = selected.i;
+    if (i == null) {
+      if (a === 'up') moveSection(sid, -1);
+      if (a === 'down') moveSection(sid, 1);
+      if (a === 'dup') {
+        if (customCount(f.list) >= E.limits().sections) return E.toast(T('وصلت للحد الأقصى للسكاشن.', 'Section limit reached.'));
+        const copy = { ...JSON.parse(JSON.stringify(f.s)), id: rid('c') };
+        f.list.splice(f.i + 1, 0, copy); selected = { sec: copy.id, i: null }; E.changed({ panel: true }); setTimeout(revealSel, 80);
+      }
+      if (a === 'del') {
+        if (f.s.items.length && !confirm(T('تمسح السكشن ده بكل اللي فيه؟', 'Delete this section and everything in it?'))) return;
+        f.list.splice(f.i, 1); selected = null; E.changed({ panel: true });
+      }
+      return;
+    }
+    if (a === 'up' && i > 0) moveItem(sid, i, sid, i - 1);
+    if (a === 'down' && i < f.s.items.length - 1) moveItem(sid, i, sid, i + 2);
+    if (a === 'dup') {
+      if (f.s.items.length >= E.limits().items) return E.toast(T('السكشن ده مليان.', 'That section is full.'));
+      f.s.items.splice(i + 1, 0, JSON.parse(JSON.stringify(f.s.items[i]))); selected = { sec: sid, i: i + 1 }; E.changed({ panel: true });
+    }
+    if (a === 'del') { f.s.items.splice(i, 1); selected = { sec: sid, i: null }; E.changed({ panel: true }); }
+  }
+
   // ---------- panel events (called by editor.js) ----------
   function onClick(t) {
     const d = t.dataset;
     if (d.el && !t.dataset.dragged) {
-      // Tap on an element: add it to the section open in the panel, or the selected one, or a new section.
-      const target = d.sid || openSec || selected?.sec || [...curSections()].reverse().find(s => s.kind === 'custom')?.id;
+      // Tap on an element: add it to the selected section, or the last free one, or a new section.
+      const target = d.sid || selected?.sec || [...curSections()].reverse().find(s => s.kind === 'custom')?.id;
       if (target) addItem(target, d.el);
-      else { addSection('blank'); addItem(openSec, d.el); }
+      else { const s = insertSection(curSections(), curSections().length, 'blank'); if (s) addItem(s.id, d.el); }
       return true;
     }
+    if (d.b?.startsWith('x-')) { doAct(d.b.slice(2)); return true; }
     switch (d.b) {
       case 'add-sec': chooseTemplate(); return true;
-      case 'open-sec': openSec = openSec === d.sid ? null : d.sid; openItem = null; E.renderPanel(); if (openSec) document.getElementById(openSec)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true;
-      case 'del-sec': {
-        const f = findSection(d.sid); if (!f) return true;
-        if (f.s.items.length && !confirm(T('تمسح السكشن ده بكل اللي فيه؟', 'Delete this section and everything in it?'))) return true;
-        f.list.splice(f.i, 1); openSec = null; E.changed({ panel: true }); return true;
-      }
-      case 'dup-sec': {
-        const f = findSection(d.sid); if (!f) return true;
-        if (customCount(f.list) >= E.limits().sections) { E.toast(T('وصلت للحد الأقصى للسكاشن.', 'Section limit reached.')); return true; }
-        const copy = { ...JSON.parse(JSON.stringify(f.s)), id: rid('c') };
-        f.list.splice(f.i + 1, 0, copy); openSec = copy.id; E.changed({ panel: true }); return true;
-      }
+      case 'sel-sec': select({ sec: d.sid, i: null }, { reveal: true }); return true;
+      case 'sel-it': select({ sec: selected.sec, i: +d.i }, { reveal: true }); return true;
+      case 'insp-back': selected = selected?.i != null ? { sec: selected.sec, i: null } : null; markSelected(); E.renderPanel(); document.getElementById('edBody').scrollTop = 0; return true;
       case 'bg-img': pickImage(d.sid, null, 'bgImg'); return true;
+      case 'it-img': pickImage(d.sid, +d.i, 'src'); return true;
+      case 'it-img-del': { const f = findSection(d.sid); if (f?.s.items[+d.i]) { f.s.items[+d.i].src = ''; E.changed({ panel: true }); } return true; }
+      case 'go-pages': E.openPanel('pages'); return true;
+      case 'edit-page': setPage(d.pid); E.openPanel('sections'); return true;
     }
-    const row = t.closest('.bl-it');
-    if (row) {
-      const sid = row.dataset.sid, i = +row.dataset.i, f = findSection(sid);
-      if (!f) return true;
-      if (d.b === 'it-open') { openItem = openItem === `${sid}:${i}` ? null : `${sid}:${i}`; selected = { sec: sid, i }; E.renderPanel(); markSelected(); return true; }
-      if (d.b === 'it-del') { f.s.items.splice(i, 1); openItem = null; selected = null; E.changed({ panel: true }); return true; }
-      if (d.b === 'it-mv') { const j = i + +d.d; if (j >= 0 && j < f.s.items.length) { const [x] = f.s.items.splice(i, 1); f.s.items.splice(j, 0, x); openItem = openItem === `${sid}:${i}` ? `${sid}:${j}` : openItem; E.changed({ panel: true }); } return true; }
-      if (d.b === 'it-img') { pickImage(sid, i, 'src'); return true; }
-    }
-    if (d.b === 'go-pages') { E.openPanel('pages'); return true; }
-    if (d.b === 'edit-page') { setPage(d.pid); E.openPanel('sections'); return true; }
     if (d.b === 'add-page') {
       const c = E.cfg(); c.pages = c.pages || [];
       if (c.pages.length >= E.limits().pages) return true;
@@ -320,7 +392,12 @@
 
   function onInput(t) {
     const d = t.dataset;
-    if (d.bs) { const f = findSection(d.sid); if (!f) return true; f.s[d.bs] = t.value; E.changed({ panel: false }); return true; }
+    if (d.bs) {
+      const f = findSection(d.sid); if (!f) return true;
+      if (t.type === 'radio') return true; // handled on change
+      f.s[d.bs] = t.type === 'checkbox' ? t.checked : t.value;
+      E.changed({ panel: false }); return true;
+    }
     if (d.bp) {
       const p = (E.cfg().pages || []).find(x => x.id === d.pid); if (!p) return true;
       if (d.bp === 'slug') { t.value = t.value.toLowerCase().replace(/[^a-z0-9-]/g, ''); p.slug = t.value; }
@@ -331,7 +408,9 @@
     if (d.bi) {
       const f = findSection(d.sid); if (!f) return true;
       const it = f.s.items[+d.i]; if (!it) return true;
+      if (t.type === 'radio') return true; // handled on change
       if (d.bi === 'w') it.w = t.checked ? 'full' : '';
+      else if (t.type === 'checkbox') it[d.bi] = t.checked;
       else if (d.bi === 'h') { it.h = +t.value; t.closest('.fld').querySelector('span').textContent = `${T('المسافة', 'Height')}: ${it.h}px`; }
       else if (d.bi === 'link-kind') { it.link = t.value === 'url' ? 'https://' : t.value; E.changed({ panel: true }); return true; }
       else it[d.bi] = t.value;
@@ -348,41 +427,54 @@
       E.changed({ panel: true }); return true;
     }
     if (d.b === 'page-pick') { setPage(t.value); return true; }
-    if (d.bp || (d.bi && t.type === 'checkbox')) { E.renderPanel(); return true; }
+    if (d.bp || ((d.bi || d.bs) && t.type === 'checkbox')) { E.renderPanel(); return true; }
     return false;
   }
 
-  // ---------- on the page: select, inline text editing, toolbar ----------
+  // ---------- on the page: select, toolbar, inline text editing ----------
   const tb = document.createElement('div');
   tb.className = 'bl-tb'; tb.hidden = true;
-  tb.innerHTML = `<button type="button" data-tb="drag" aria-label="drag" style="touch-action:none">⋮⋮</button><button type="button" data-tb="edit">✎</button><button type="button" data-tb="dup">⧉</button><button type="button" data-tb="up">↑</button><button type="button" data-tb="down">↓</button><button type="button" data-tb="del">✕</button>`;
 
-  function itemEl(sel) { return sel ? document.querySelector(`[data-csec="${CSS.escape(sel.sec)}"] .it[data-i="${sel.i}"]`) : null; }
+  function itemEl(sel) { return sel && sel.i != null ? document.querySelector(`[data-csec="${CSS.escape(sel.sec)}"] .it[data-i="${sel.i}"]`) : null; }
+  function selEl() { return selected ? (selected.i == null ? document.querySelector(`[data-csec="${CSS.escape(selected.sec)}"]`) : itemEl(selected)) : null; }
+
   function markSelected() {
-    document.querySelectorAll('.it.sel').forEach(x => x.classList.remove('sel'));
-    const el = itemEl(selected);
+    document.querySelectorAll('#landing .sel').forEach(x => x.classList.remove('sel'));
+    // Text becomes editable once its element is selected: the first tap selects, the next one types.
+    document.querySelectorAll('#landing .it [data-edit]').forEach(x => x.removeAttribute('contenteditable'));
+    const el = selEl();
     if (!el) { tb.hidden = true; return; }
     el.classList.add('sel');
+    if (selected.i != null) el.querySelectorAll('[data-edit]').forEach(makeEditable);
+    const isSec = selected.i == null;
+    tb.innerHTML = (isSec ? '' : `<button type="button" data-tb="drag" aria-label="${T('اسحب', 'Drag')}" style="touch-action:none">✥</button>`)
+      + `<span class="bl-tb-n">${isSec ? T('سكشن', 'Section') : elName(findSection(selected.sec)?.s.items[selected.i]?.t)}</span>`
+      + `<button type="button" data-tb="up" aria-label="↑">↑</button><button type="button" data-tb="down" aria-label="↓">↓</button>`
+      + `<button type="button" data-tb="dup" aria-label="${T('كرّر', 'Duplicate')}">⧉</button><button type="button" data-tb="set" aria-label="${T('الإعدادات', 'Settings')}">⚙</button>`
+      + `<button type="button" data-tb="del" aria-label="${T('امسح', 'Delete')}">✕</button>`;
     placeToolbar();
   }
+  function makeEditable(el) {
+    el.setAttribute('contenteditable', 'plaintext-only');
+    if (el.contentEditable !== 'plaintext-only') el.setAttribute('contenteditable', 'true');
+    el.spellcheck = false;
+  }
   function placeToolbar() {
-    const el = itemEl(selected); if (!el) { tb.hidden = true; return; }
+    const el = selEl(); if (!el) { tb.hidden = true; return; }
     if (!tb.isConnected) document.body.appendChild(tb);
     tb.hidden = false;
     const r = el.getBoundingClientRect();
-    tb.style.top = Math.max(8, r.top + scrollY - 44) + 'px';
-    tb.style.left = Math.min(innerWidth - tb.offsetWidth - 8, Math.max(8, r.left + scrollX)) + 'px';
+    const top = selected.i == null ? r.top + 10 : r.top - 46;
+    tb.style.top = Math.max(8 + scrollY, top + scrollY) + 'px';
+    const x = document.documentElement.dir === 'rtl' ? r.right - tb.offsetWidth : r.left;
+    tb.style.left = Math.min(innerWidth - tb.offsetWidth - 8, Math.max(8, x + scrollX)) + 'px';
   }
   addEventListener('resize', () => selected && placeToolbar());
 
   function afterRender() {
     if (!E) return;
-    // Inline editing: plain text only, saved as you type.
-    document.querySelectorAll('#landing [data-edit]').forEach(el => {
-      el.setAttribute('contenteditable', 'plaintext-only');
-      if (el.contentEditable !== 'plaintext-only') el.setAttribute('contenteditable', 'true');
-      el.spellcheck = false;
-    });
+    document.querySelectorAll('#landing [data-edit="page-title"]').forEach(makeEditable);
+    validSel();
     markSelected();
   }
 
@@ -402,76 +494,100 @@
     if (e.key === 'Enter' && !['text'].includes(el.dataset.edit)) { e.preventDefault(); el.blur(); }
     if (e.key === 'Escape') el.blur();
   });
+  // While typing on the page, the phone sheet steps aside so the keyboard and the text both fit.
+  document.addEventListener('focusin', e => { if (E && e.target.closest?.('#landing [data-edit]')) document.documentElement.classList.add('bl-typing'); });
   document.addEventListener('focusout', e => {
-    if (e.target.closest?.('#landing [data-edit]') && E) { E.renderPanelSoft(); }
+    if (!E || !e.target.closest?.('#landing [data-edit]')) return;
+    document.documentElement.classList.remove('bl-typing');
+    E.renderPanelSoft();
   });
 
-  // Clicks on the page in edit mode.
+  // Clicks in edit mode: nothing on the page navigates; a tap selects and shows the settings.
   document.addEventListener('click', e => {
     if (!E) return;
     const tbb = e.target.closest('.bl-tb button');
-    if (tbb) { toolbar(tbb.dataset.tb); return; }
-    if (!e.target.closest('#landing')) { if (!e.target.closest('#ed,.mdl,.bl-tb')) { selected = null; markSelected(); } return; }
-    const up = e.target.closest('[data-up]');
-    const sec = e.target.closest('[data-csec]');
+    if (tbb) { e.preventDefault(); if (tbb.dataset.tb === 'set') E.openPanel('sections'); else if (tbb.dataset.tb !== 'drag') doAct(tbb.dataset.tb); return; }
+    // Page links (side menu, footer, buttons) switch the page being edited.
     const pageLink = e.target.closest('a[data-page]');
-    if (pageLink) { e.preventDefault(); e.stopPropagation(); setPage(pageLink.dataset.page); return; }
-    if (sec) {
-      const a = e.target.closest('a'); if (a) { e.preventDefault(); e.stopPropagation(); }
-      const it = e.target.closest('.it');
-      if (up && it) { pickImage(sec.dataset.csec, +it.dataset.i, up.dataset.up); return; }
-      selected = it ? { sec: sec.dataset.csec, i: +it.dataset.i } : null;
-      if (openSec !== sec.dataset.csec || (it && openItem !== `${sec.dataset.csec}:${it.dataset.i}`)) {
-        openSec = sec.dataset.csec; openItem = it ? `${sec.dataset.csec}:${it.dataset.i}` : null;
-        if (!$('#ed').classList.contains('closed')) E.renderPanel();
-      }
-      markSelected();
-    } else { selected = null; markSelected(); }
+    if (pageLink && !e.target.closest('[data-csec]')) { e.preventDefault(); e.stopPropagation(); setPage(pageLink.dataset.page, pageLink.dataset.hash); return; }
+    if (!e.target.closest('#landing')) { if (!e.target.closest('#ed,.mdl,.bl-tb,#pv')) { if (selected) { selected = null; markSelected(); if (E.isOpen()) E.renderPanel(); } } return; }
+    const sec = e.target.closest('[data-csec]');
+    if (!sec) { if (selected) { selected = null; markSelected(); if (E.isOpen()) E.renderPanel(); } return; }
+    const a = e.target.closest('a,button'); if (a) { e.preventDefault(); e.stopPropagation(); }
+    const it = e.target.closest('.it');
+    const next = { sec: sec.dataset.csec, i: it ? +it.dataset.i : null };
+    const same = selected && selected.sec === next.sec && selected.i === next.i;
+    if (same) { if (!E.isOpen()) E.openPanel('sections', { compact: true }); return; } // already selected: the tap goes to the text
+    select(next, { reveal: true });
   }, true);
-
-  function toolbar(act) {
-    if (!selected) return;
-    const f = findSection(selected.sec); if (!f) return;
-    const i = selected.i;
-    if (act === 'edit') { openSec = selected.sec; openItem = `${selected.sec}:${i}`; E.openPanel('sections'); setTimeout(() => document.querySelector('.bl-it.open')?.scrollIntoView({ block: 'nearest' }), 50); }
-    if (act === 'del') { f.s.items.splice(i, 1); selected = null; openItem = null; E.changed({ panel: true }); }
-    if (act === 'dup') {
-      if (f.s.items.length >= E.limits().items) return E.toast(T('السكشن ده مليان.', 'That section is full.'));
-      f.s.items.splice(i + 1, 0, JSON.parse(JSON.stringify(f.s.items[i]))); selected = { sec: selected.sec, i: i + 1 }; E.changed({ panel: true });
-    }
-    if (act === 'up' && i > 0) moveItem(selected.sec, i, selected.sec, i - 1);
-    if (act === 'down' && i < f.s.items.length - 1) moveItem(selected.sec, i, selected.sec, i + 2);
-  }
 
   // ---------- drag and drop (pointer events: mouse and touch) ----------
   let drag = null;
   const line = document.createElement('div'); line.className = 'bl-drop';
   const ghost = document.createElement('div'); ghost.className = 'bl-ghost';
+  const rtl = () => document.documentElement.dir === 'rtl';
 
+  /** Where a drop at (x, y) would go: into a free section at an index, or a new section between sections. */
   function dropTarget(x, y) {
     const el = document.elementFromPoint(x, y);
-    const sec = el?.closest('#landing [data-csec]');
-    if (!sec) return null;
-    const items = [...sec.querySelectorAll('.cgrid > .it')];
-    const multi = !sec.querySelector('.cgrid.cols-1'), rtl = document.documentElement.dir === 'rtl';
-    let at = items.length;
-    for (let k = 0; k < items.length; k++) {
-      const r = items[k].getBoundingClientRect();
-      if (y < r.top) { at = k; break; }
-      if (y > r.bottom) continue;
-      const inX = x >= r.left && x <= r.right;
-      if (multi && !inX) continue;
-      const after = multi && !items[k].classList.contains('full') ? (rtl ? x < r.left + r.width / 2 : x > r.left + r.width / 2) : y > r.top + r.height / 2;
-      at = after ? k + 1 : k; break;
+    if (!el || !el.closest('#landing')) return null;
+    const sec = el.closest('[data-csec]');
+    if (sec) {
+      const grid = sec.querySelector('.cgrid');
+      const items = [...grid.children].filter(n => n.classList.contains('it'));
+      if (!items.length) return { sec: sec.dataset.csec, at: 0, node: sec, box: grid, mode: 'empty' };
+      // The element nearest to the finger decides; whether it sits in a row (columns) or a stack decides
+      // if "before / after" means beside it or above / below it. This follows the real layout, so it is
+      // right on phones too, where columns stack.
+      let best = 0, bd = Infinity;
+      items.forEach((n, k) => {
+        const r = n.getBoundingClientRect();
+        const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
+        const dist = dx * dx + dy * dy * 4;
+        if (dist < bd) { bd = dist; best = k; }
+      });
+      const r = items[best].getBoundingClientRect();
+      const row = items.some((n, k) => { if (k === best) return false; const o = n.getBoundingClientRect(); return o.top < r.bottom - 4 && o.bottom > r.top + 4; });
+      const after = row ? (rtl() ? x < r.left + r.width / 2 : x > r.left + r.width / 2) : y > r.top + r.height / 2;
+      return { sec: sec.dataset.csec, at: best + (after ? 1 : 0), node: sec, rect: r, after, row };
     }
-    return { sec: sec.dataset.csec, at, el: items[at] || null, box: sec.querySelector('.cgrid') };
+    // Between sections: a new free section right there.
+    const list = curSections();
+    const node = el.closest('#landing > section, #landing > footer, #landing > header');
+    if (!node) return null;
+    let at, r = node.getBoundingClientRect(), after = y > r.top + r.height / 2;
+    if (node.tagName === 'FOOTER') { at = list.length; after = false; }
+    else if (node.tagName === 'HEADER') { at = 0; after = true; }
+    else { const i = list.findIndex(s => s.id === node.id); if (i < 0) return null; at = i + (after ? 1 : 0); }
+    return { newAt: at, node, rect: r, after };
   }
   function showLine(tg) {
+    document.querySelectorAll('.bl-over').forEach(n => n.classList.remove('bl-over'));
     if (!tg) { line.remove(); return; }
     if (!line.isConnected) document.body.appendChild(line);
-    const r = tg.el ? tg.el.getBoundingClientRect() : tg.box.getBoundingClientRect();
-    const y = tg.el ? r.top - 6 : r.bottom + 6;
-    line.style.cssText = `top:${y + scrollY}px;left:${r.left + scrollX}px;width:${r.width}px`;
+    line.className = 'bl-drop';
+    let st;
+    if (tg.newAt != null) {
+      line.classList.add('new');
+      line.dataset.label = T('سكشن جديد هنا', 'New section here');
+      const y = tg.after ? tg.rect.bottom : tg.rect.top;
+      st = `top:${y - 2 + scrollY}px;left:${scrollX + 12}px;width:${document.documentElement.clientWidth - 24}px;height:4px`;
+    } else if (tg.mode === 'empty') {
+      tg.node.classList.add('bl-over');
+      const r = tg.box.getBoundingClientRect();
+      st = `top:${r.top + r.height / 2 - 2 + scrollY}px;left:${r.left + scrollX}px;width:${r.width}px;height:4px`;
+    } else {
+      tg.node.classList.add('bl-over');
+      const r = tg.rect;
+      if (tg.row) {
+        const xEdge = (tg.after !== rtl()) ? r.right + 6 : r.left - 10;
+        st = `top:${r.top + scrollY}px;left:${xEdge + scrollX}px;width:4px;height:${r.height}px`;
+      } else {
+        const y = tg.after ? r.bottom + 6 : r.top - 10;
+        st = `top:${y + scrollY}px;left:${r.left + scrollX}px;width:${r.width}px;height:4px`;
+      }
+    }
+    line.style.cssText = st;
   }
 
   document.addEventListener('pointerdown', e => {
@@ -479,7 +595,7 @@
     const chip = e.target.closest('.bl-chip');
     const h = e.target.closest('.bl-tb [data-tb="drag"]');
     if (!chip && !h) return;
-    if (h && !selected) return;
+    if (h && (!selected || selected.i == null)) return;
     drag = { x0: e.clientX, y0: e.clientY, on: false, el: chip, t: chip?.dataset.el, move: h ? { ...selected } : null, id: e.pointerId };
   });
   document.addEventListener('pointermove', e => {
@@ -488,29 +604,44 @@
       if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
       drag.on = true;
       document.documentElement.classList.add('bl-dragging');
-      ghost.textContent = drag.t ? elName(drag.t) : '⋮⋮';
+      ghost.textContent = drag.t ? elName(drag.t) : elName(findSection(drag.move.sec)?.s.items[drag.move.i]?.t);
       document.body.appendChild(ghost);
       if (drag.el) drag.el.dataset.dragged = '1';
+      tb.hidden = true;
     }
     e.preventDefault();
-    ghost.style.transform = `translate(${e.clientX + 10}px,${e.clientY + 10}px)`;
+    // The ghost sits above the finger so you can see where it lands.
+    ghost.style.transform = `translate(calc(${e.clientX}px - 50%),${e.clientY - 56}px)`;
     drag.tg = dropTarget(e.clientX, e.clientY);
     showLine(drag.tg);
     // Scroll the page when the finger is near the top or bottom edge.
-    const edge = 70, v = e.clientY < edge ? -14 : e.clientY > innerHeight - edge ? 14 : 0;
-    drag.scroll = v;
-    if (v && !drag.raf) { const step = () => { if (!drag?.scroll) { if (drag) drag.raf = 0; return; } scrollBy(0, drag.scroll); drag.raf = requestAnimationFrame(step); }; drag.raf = requestAnimationFrame(step); }
+    const edge = 80, v = e.clientY < edge ? -12 : e.clientY > innerHeight - edge ? 12 : 0;
+    drag.scroll = v; drag.lx = e.clientX; drag.ly = e.clientY;
+    if (v && !drag.raf) {
+      const step = () => {
+        if (!drag?.scroll) { if (drag) drag.raf = 0; return; }
+        scrollBy(0, drag.scroll);
+        drag.tg = dropTarget(drag.lx, drag.ly); showLine(drag.tg);
+        drag.raf = requestAnimationFrame(step);
+      };
+      drag.raf = requestAnimationFrame(step);
+    }
   }, { passive: false });
   function endDrag(e) {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
     document.documentElement.classList.remove('bl-dragging');
-    ghost.remove(); line.remove();
+    ghost.remove(); showLine(null);
     if (!d.on) return;
     setTimeout(() => { if (d.el) delete d.el.dataset.dragged; }, 0);
-    if (!d.tg) { if (d.t) E.toast(T('سيبه جوه سكشن حر في الصفحة.', 'Drop it inside a free section on the page.')); return; }
-    if (d.t) addItem(d.tg.sec, d.t, d.tg.at);
-    else if (d.move) moveItem(d.move.sec, d.move.i, d.tg.sec, d.tg.at);
+    if (e.type === 'pointercancel' || !d.tg) { if (d.t) E.toast(T('سيبه جوه الصفحة في المكان اللي عايزه.', 'Drop it on the page where you want it.')); markSelected(); return; }
+    let sec = d.tg.sec, at = d.tg.at;
+    if (d.tg.newAt != null) {
+      const s = insertSection(curSections(), d.tg.newAt, 'blank'); if (!s) { markSelected(); return; }
+      sec = s.id; at = 0;
+    }
+    if (d.t) addItem(sec, d.t, at);
+    else if (d.move) moveItem(d.move.sec, d.move.i, sec, at);
   }
   document.addEventListener('pointerup', endDrag);
   document.addEventListener('pointercancel', endDrag);
@@ -518,6 +649,6 @@
   window.BXBuilder = {
     init(api) { E = api; BX.afterRender = afterRender; },
     sectionsTab, pagesTab, onClick, onInput, onChange,
-    get openSec() { return openSec; }, set openSec(v) { openSec = v; },
+    get selected() { return selected; },
   };
 })();
