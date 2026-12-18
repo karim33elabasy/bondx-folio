@@ -71,7 +71,9 @@ After setting `TG_BOT_TOKEN`, open `https://app.bondxtech.net/admin`, tab تلي
 One bot does three jobs:
 
 - **Doctors**: lead notifications with status buttons (linked from the dashboard).
-- **Lecture search**: anyone can message the bot to search the library channel (default `@dental_library_eg`, changeable in the admin panel).
+- **Lecture search**: anyone can message the bot to search the library channel. The channel is stored by its numeric id, so it can be private.
+  - Picking a result makes the bot copy the post (the whole album when it is one) into the user's chat, without "forwarded from".
+  - Do not turn on "Restrict saving content" in the channel: it also stops the bot from copying. Use the admin panel option "امنع الناس يعملوا forward" instead.
   - New channel posts are indexed automatically through `channel_post` updates. The bot must be an admin in the channel.
   - Commands: `/search`, `/latest`, `/help`, or just send a word.
 - **Admins** (admin panel, tab تليجرام):
@@ -81,7 +83,7 @@ One bot does three jobs:
   - Index old posts in batches (each post is forwarded silently to the admin chat and deleted).
   - Send broadcasts to all bot users, to linked doctors, or as a channel post.
 
-Tables live in `migrations/0002_telegram.sql`: `tg_users`, `channel_posts`, `tg_broadcasts`.
+Tables live in `migrations/0002_telegram.sql` (`tg_users`, `channel_posts`, `tg_broadcasts`) and `0003_album_groups.sql`.
 
 Whenever the allowed update types change, press "اظبط الـ webhook" again.
 

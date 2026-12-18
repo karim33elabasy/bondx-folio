@@ -96,14 +96,15 @@
           <label>وصف قصير (بيظهر في البروفايل)<input class="in" name="short" maxlength="120" value="${esc(s.profile.short)}"></label>
           <label>الوصف (بيظهر قبل ما حد يدوس Start)<textarea class="in" name="description" maxlength="512" rows="3">${esc(s.profile.description)}</textarea></label>
           <label>رسالة الترحيب (اكتب {name} مكان اسم الشخص)<textarea class="in" name="welcome" maxlength="2000" rows="7">${esc(s.welcome)}</textarea></label>
+          <label class="row" style="gap:6px"><input type="checkbox" name="protect" ${s.protect ? 'checked' : ''}> امنع الناس يعملوا forward أو يحفظوا المحاضرات اللي البوت بيبعتها</label>
           <div class="row"><button class="btn sm" type="submit">احفظ</button><button class="ed-btn sm" type="button" id="tgBotPhoto">غيّر صورة البوت</button>
             <button class="ed-btn sm" type="button" id="tgWelcomeReset">رجّع رسالة الترحيب الأصلية</button></div>
           <p class="mute">الأوامر: ${s.profile.commands.map(c => `<span class="ltr">/${esc(c.command)}</span>`).join(' · ') || 'هتتظبط مع الحفظ'}</p></form>
 
-        <div class="card" style="display:grid;gap:12px" id="tgChannel"><h2 style="font-size:20px">القناة <span class="mute ltr">@${esc(ch.username || '')}</span></h2><p class="mute">بنحمّل…</p></div>
+        <div class="card" style="display:grid;gap:12px" id="tgChannel"><h2 style="font-size:20px">القناة <span class="mute">${esc(ch.title || ch.username || '')}</span></h2><p class="mute">بنحمّل…</p></div>
 
         <form class="card" id="tgBackfill" style="display:grid;gap:12px"><h2 style="font-size:20px">فهرسة المحاضرات القديمة</h2>
-          <p class="mute">أي منشور جديد في القناة بيتضاف للبحث لوحده. القديم محتاج يتسحب مرة واحدة: اكتب رقم آخر منشور (من رابطه، مثلًا t.me/${esc(ch.username || 'channel')}/<b>950</b>) واضغط ابدأ. البوت هيعمل forward لكل منشور لشات الأدمن ويمسحه على طول. لازم تربط شاتك كأدمن الأول.</p>
+          <p class="mute">أي منشور جديد في القناة بيتضاف للبحث لوحده. القديم محتاج يتسحب مرة واحدة: اكتب رقم آخر منشور (آخر رقم في رابط المنشور، مثلًا …/<b>950</b>) واضغط ابدأ. البوت هيعمل forward لكل منشور لشات الأدمن ويمسحه على طول. لازم تربط شاتك كأدمن الأول.</p>
           <div class="form-grid"><label>من منشور رقم<input class="in" type="number" min="1" name="from" value="1"></label><label>لحد منشور رقم<input class="in" type="number" min="1" name="to" value="${s.posts?.last || ''}" placeholder="مثلًا 950"></label></div>
           <div class="row"><button class="btn sm" type="submit">ابدأ الفهرسة</button><button class="ed-btn sm hidden" type="button" id="tgBfStop">وقّف</button></div>
           <div class="pbar hidden" id="tgBfBar"><i></i></div><p class="mute" id="tgBfMsg"></p>
@@ -194,7 +195,7 @@
         if (r.ok && t.id === 'tgChPhoto') loadChannel();
       }
       if (t.id === 'tgChUser') {
-        const un = prompt('اسم القناة (من غير @):', $('#tgChannel').dataset.user || '');
+        const un = prompt('يوزرنيم القناة (من غير @)، أو الـ ID بتاعها لو برايفت (بيبدأ بـ -100):', $('#tgChannel').dataset.user || '');
         if (!un) return;
         await api('/api/admin/tg/channel', { method: 'PUT', body: { username: un } });
         toast('اتغيرت ✓'); return show('telegram');
@@ -212,6 +213,7 @@
     if (e.target.id === 'tgBotForm') {
       e.preventDefault();
       const fd = Object.fromEntries(new FormData(e.target));
+      fd.protect = !!fd.protect;
       try { const r = await api('/api/admin/tg/bot', { method: 'PUT', body: fd }); toast(r.ok ? 'اتحفظ ✓' : (r.message || 'في مشكلة')); } catch (err) { toast(err.message); }
       return;
     }
@@ -244,11 +246,11 @@
         return;
       }
       const c = r.channel, rt = r.rights || {};
-      box.dataset.user = c.username || '';
+      box.dataset.user = c.username || c.id || '';
       const yes = (v, t) => `<span class="badge ${v ? 'live' : 'disabled'}">${v ? '✓' : '✕'} ${t}</span>`;
       box.innerHTML = `<div class="row" style="align-items:center;gap:14px">
           ${c.hasPhoto ? `<img src="/api/admin/tg/channel/photo?t=${Date.now()}" alt="" width="64" height="64" style="border-radius:50%;object-fit:cover">` : ''}
-          <div><h2 style="font-size:20px">${esc(c.title)}</h2><p class="mute ltr">${c.username ? '@' + esc(c.username) : esc(c.id)}${c.members != null ? ` · ${c.members} مشترك` : ''}</p></div></div>
+          <div><h2 style="font-size:20px">${esc(c.title)}</h2><p class="mute">${c.username ? `<span class="ltr">@${esc(c.username)}</span> · عامة` : `برايفت 🔒 · <span class="ltr">${esc(c.id)}</span>`}${c.members != null ? ` · ${c.members} مشترك` : ''}</p></div></div>
         <p>${yes(rt.post, 'ينشر')} ${yes(rt.edit, 'يعدّل')} ${yes(rt.info, 'يغيّر الاسم والصورة')}</p>
         <form id="tgChForm" style="display:grid;gap:12px">
           <label>اسم القناة<input class="in" name="title" maxlength="128" value="${esc(c.title)}" ${rt.info ? '' : 'disabled'}></label>

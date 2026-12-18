@@ -39,6 +39,7 @@ export async function handleTgAdmin(env: Env, req: Request, url: URL, u: User, p
       webhook: { url: wh.result?.url || null, pending: wh.result?.pending_update_count ?? 0, lastError: wh.result?.last_error_message || null, updates: wh.result?.allowed_updates || [] },
       profile: { name: name.result?.name ?? '', description: desc.result?.description ?? '', short: short.result?.short_description ?? '', commands: cmds.result ?? [] },
       welcome: await getSetting<string>(env, 'tg_welcome', DEFAULT_WELCOME),
+      protect: await getSetting<boolean>(env, 'tg_protect', false),
       defaultWelcome: DEFAULT_WELCOME,
       users: await one('SELECT COUNT(*) AS n FROM tg_users WHERE blocked = 0'),
       blocked: await one('SELECT COUNT(*) AS n FROM tg_users WHERE blocked = 1'),
@@ -71,6 +72,7 @@ export async function handleTgAdmin(env: Env, req: Request, url: URL, u: User, p
     if (description !== undefined) out.description = await tg(env, 'setMyDescription', { description });
     if (short !== undefined) out.short = await tg(env, 'setMyShortDescription', { short_description: short });
     if (welcome !== undefined) await putSetting(env, 'tg_welcome', welcome || DEFAULT_WELCOME);
+    if (b && 'protect' in b) await putSetting(env, 'tg_protect', !!b.protect);
     out.commands = await tg(env, 'setMyCommands', { commands: BOT_COMMANDS });
     const bad = Object.values(out).find((r: any) => r && r.ok === false) as any;
     return json({ ok: !bad, message: bad?.description, detail: out });
@@ -91,8 +93,8 @@ export async function handleTgAdmin(env: Env, req: Request, url: URL, u: User, p
     const ref = channelRef(ch);
     const [chat, count, me] = await Promise.all([tg(env, 'getChat', { chat_id: ref }), tg(env, 'getChatMemberCount', { chat_id: ref }), tg(env, 'getMe', {})]);
     const member = me.result ? await tg(env, 'getChatMember', { chat_id: ref, user_id: me.result.id }) : null;
-    if (chat.ok && chat.result && (!ch.id || ch.title !== chat.result.title)) {
-      await putSetting(env, 'tg_channel', { username: chat.result.username || ch.username, id: String(chat.result.id), title: chat.result.title });
+    if (chat.ok && chat.result && (!ch.id || ch.title !== chat.result.title || (ch.username || '') !== (chat.result.username || ''))) {
+      await putSetting(env, 'tg_channel', { username: chat.result.username || '', id: String(chat.result.id), title: chat.result.title });
     }
     const mm = member?.result;
     return json({
@@ -123,13 +125,13 @@ export async function handleTgAdmin(env: Env, req: Request, url: URL, u: User, p
     const out: Record<string, any> = {};
     const username = clean(b?.username, 64);
     if (username !== undefined) {
+      // A public @username, or the numeric id (-100…) of a private channel.
       const un = username.replace(/^@|^https?:\/\/t\.me\//i, '').replace(/\/.*$/, '');
-      if (!/^[A-Za-z0-9_]{4,64}$/.test(un)) return err(400, 'bad_username', 'اسم القناة مش صحيح.');
-      if (un.toLowerCase() !== (ch.username || '').toLowerCase()) {
-        const chat = await tg(env, 'getChat', { chat_id: '@' + un });
-        if (!chat.ok) return err(400, 'no_channel', 'مش لاقي القناة دي، اتأكد إن البوت أدمن فيها.');
-        await putSetting(env, 'tg_channel', { username: chat.result.username || un, id: String(chat.result.id), title: chat.result.title });
-      }
+      const isId = /^-100\d{5,15}$/.test(un);
+      if (!isId && !/^[A-Za-z0-9_]{4,64}$/.test(un)) return err(400, 'bad_username', 'اكتب يوزرنيم القناة أو الـ ID بتاعها (بيبدأ بـ -100).');
+      const chat = await tg(env, 'getChat', { chat_id: isId ? un : '@' + un });
+      if (!chat.ok || chat.result?.type !== 'channel') return err(400, 'no_channel', 'مش لاقي القناة دي، اتأكد إن البوت أدمن فيها.');
+      await putSetting(env, 'tg_channel', { username: chat.result.username || '', id: String(chat.result.id), title: chat.result.title });
       return json({ ok: true });
     }
     const title = clean(b?.title, 128), description = clean(b?.description, 255);

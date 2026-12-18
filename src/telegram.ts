@@ -1,6 +1,7 @@
 // One BondX Telegram bot for everything:
 //  - doctors link a site with t.me/<bot>?start=<token> and get lead notifications with status buttons;
-//  - anyone can search the lecture library channel (posts are indexed as they are published);
+//  - anyone can search the lecture library channel (posts are indexed as they are published),
+//    and the bot copies the chosen lecture into their chat, so the channel itself can stay private;
 //  - admins link their own chat, index old posts, and broadcast from the admin panel.
 import type { Env, SiteRow } from './env';
 import { esc, getSetting, json, now, putSetting, randomId, safeEqual } from './util';
@@ -108,7 +109,6 @@ export function postLink(ch: Channel, messageId: number): string {
   return `https://t.me/c/${String(ch.id || '').replace(/^-100/, '')}/${messageId}`;
 }
 
-export const channelUrl = (ch: Channel) => (ch.username ? `https://t.me/${ch.username}` : null);
 
 export async function adminChats(env: Env): Promise<string[]> {
   return getSetting<string[]>(env, 'tg_admins', []);
@@ -151,13 +151,15 @@ export async function indexPost(env: Env, chatId: string, messageId: number, m: 
   const text = String(m.text || m.caption || '');
   const fname = String(m.document?.file_name || m.video?.file_name || m.audio?.title || m.audio?.file_name || '');
   const full = [text, fname].filter(Boolean).join('\n').slice(0, 4000);
-  if (!full.trim()) return false;
+  const grp = m.media_group_id ? String(m.media_group_id) : null;
+  // Album parts without a caption are kept (unsearchable) so the whole album can be sent.
+  if (!full.trim() && !grp) return false;
   const kind = postKind(m);
   await env.DB.prepare(
-    `INSERT INTO channel_posts (chat_id, message_id, title, text, norm, kind, date) VALUES (?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT (chat_id, message_id) DO UPDATE SET title = excluded.title, text = excluded.text, norm = excluded.norm, kind = excluded.kind`
-  ).bind(chatId, messageId, postTitle(full) || `#${messageId}`, full, normText(full), kind, (m.date ? m.date * 1000 : now())).run();
-  return true;
+    `INSERT INTO channel_posts (chat_id, message_id, title, text, norm, kind, date, grp) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (chat_id, message_id) DO UPDATE SET title = excluded.title, text = excluded.text, norm = excluded.norm, kind = excluded.kind, grp = excluded.grp`
+  ).bind(chatId, messageId, postTitle(full) || `#${messageId}`, full, normText(full), kind, (m.date ? m.date * 1000 : now()), grp).run();
+  return !!full.trim();
 }
 
 const likeEsc = (s: string) => s.replace(/[\\%_]/g, c => '\\' + c);
@@ -175,20 +177,18 @@ async function searchPosts(env: Env, ch: Channel, q: string, offset: number) {
 
 async function latestPosts(env: Env, ch: Channel, offset: number) {
   if (!ch.id) return { rows: [] as any[], total: 0 };
-  const total = await env.DB.prepare('SELECT COUNT(*) AS n FROM channel_posts WHERE chat_id = ?').bind(ch.id).first<{ n: number }>();
-  const rows = await env.DB.prepare('SELECT message_id, title, kind FROM channel_posts WHERE chat_id = ? ORDER BY message_id DESC LIMIT ? OFFSET ?')
+  const total = await env.DB.prepare("SELECT COUNT(*) AS n FROM channel_posts WHERE chat_id = ? AND norm != ''").bind(ch.id).first<{ n: number }>();
+  const rows = await env.DB.prepare("SELECT message_id, title, kind FROM channel_posts WHERE chat_id = ? AND norm != '' ORDER BY message_id DESC LIMIT ? OFFSET ?")
     .bind(ch.id, PAGE, offset).all<any>();
   return { rows: rows.results, total: total?.n ?? 0 };
 }
 
-function resultsKeyboard(ch: Channel, rows: any[], total: number, offset: number, prefix: 's' | 't') {
-  const kb: any[][] = rows.map(r => [{ text: `${KIND_ICON[r.kind] || '📝'} ${r.title}`, url: postLink(ch, r.message_id) }]);
+function resultsKeyboard(rows: any[], total: number, offset: number, prefix: 's' | 't') {
+  const kb: any[][] = rows.map(r => [{ text: `${KIND_ICON[r.kind] || '📝'} ${r.title}`, callback_data: `p:${r.message_id}` }]);
   const nav: any[] = [];
   if (offset > 0) nav.push({ text: '→ السابق', callback_data: `${prefix}:${Math.max(0, offset - PAGE)}` });
   if (offset + PAGE < total) nav.push({ text: 'التالي ←', callback_data: `${prefix}:${offset + PAGE}` });
   if (nav.length) kb.push(nav);
-  const cu = channelUrl(ch);
-  if (cu) kb.push([{ text: '📚 افتح القناة', url: cu }]);
   return { inline_keyboard: kb };
 }
 
@@ -203,21 +203,43 @@ async function sendSearch(env: Env, chatId: string, q: string, offset: number, e
   let markup: any;
   if (!total) {
     text = `ملقتش حاجة عن «${esc(q)}» 😕\nجرّب كلمة تانية أو اسم أقصر، أو شوف /latest`;
-    const cu = channelUrl(ch);
-    markup = cu ? { inline_keyboard: [[{ text: '📚 افتح القناة', url: cu }]] } : undefined;
+    markup = undefined;
   } else {
-    text = `🔎 لقيت <b>${total}</b> نتيجة عن «${esc(q)}»${pageNote(total, offset)}`;
-    markup = resultsKeyboard(ch, rows, total, offset, 's');
+    text = `🔎 لقيت <b>${total}</b> نتيجة عن «${esc(q)}»${pageNote(total, offset)}\nاختار المحاضرة وأنا أبعتهالك هنا 👇`;
+    markup = resultsKeyboard(rows, total, offset, 's');
   }
   if (editId) await tg(env, 'editMessageText', { chat_id: chatId, message_id: editId, text, parse_mode: 'HTML', reply_markup: markup });
   else await tg(env, 'sendMessage', { chat_id: chatId, text, parse_mode: 'HTML', reply_markup: markup });
+}
+
+/** Copies a lecture (the whole album if it is one) from the channel into the user's chat. */
+async function deliverPost(env: Env, chatId: string, messageId: number): Promise<string> {
+  const ch = await getChannel(env);
+  if (!ch.id) return 'المكتبة مش متظبطة لسه';
+  const row = await env.DB.prepare('SELECT grp FROM channel_posts WHERE chat_id = ? AND message_id = ?').bind(ch.id, messageId).first<{ grp: string | null }>();
+  if (!row) return 'المحاضرة دي مش موجودة';
+  let ids = [messageId];
+  if (row.grp) {
+    const g = await env.DB.prepare('SELECT message_id FROM channel_posts WHERE chat_id = ? AND grp = ? ORDER BY message_id LIMIT 10').bind(ch.id, row.grp).all<{ message_id: number }>();
+    if (g.results.length) ids = g.results.map(r => r.message_id);
+  }
+  const protect = await getSetting<boolean>(env, 'tg_protect', false);
+  const r = ids.length > 1
+    ? await tg(env, 'copyMessages', { chat_id: chatId, from_chat_id: ch.id, message_ids: ids, protect_content: protect })
+    : await tg(env, 'copyMessage', { chat_id: chatId, from_chat_id: ch.id, message_id: messageId, protect_content: protect });
+  if (r.ok) return 'اتبعتت ✓';
+  if (/not found|MESSAGE_ID_INVALID|message to copy/i.test(r.description || '')) {
+    await env.DB.prepare('DELETE FROM channel_posts WHERE chat_id = ? AND message_id IN (' + ids.map(() => '?').join(',') + ')').bind(ch.id, ...ids).run();
+    return 'المحاضرة دي اتشالت من المكتبة';
+  }
+  return 'مقدرتش أبعتها دلوقتي، جرّب تاني';
 }
 
 async function sendLatest(env: Env, chatId: string, offset: number, editId?: number) {
   const ch = await getChannel(env);
   const { rows, total } = await latestPosts(env, ch, offset);
   const text = total ? `🆕 آخر المحاضرات${pageNote(total, offset)}` : 'لسه مفيش محاضرات متسجلة عندي. أول ما يتنشر جديد في القناة هيظهر هنا.';
-  const markup = total ? resultsKeyboard(ch, rows, total, offset, 't') : undefined;
+  const markup = total ? resultsKeyboard(rows, total, offset, 't') : undefined;
   if (editId) await tg(env, 'editMessageText', { chat_id: chatId, message_id: editId, text, parse_mode: 'HTML', reply_markup: markup });
   else await tg(env, 'sendMessage', { chat_id: chatId, text, parse_mode: 'HTML', reply_markup: markup });
 }
@@ -284,17 +306,15 @@ async function rememberUser(env: Env, from: any, chatId: string): Promise<void> 
 
 async function welcome(env: Env, chatId: string, firstName: string) {
   const tpl = await getSetting<string>(env, 'tg_welcome', DEFAULT_WELCOME);
-  const ch = await getChannel(env);
-  const cu = channelUrl(ch);
-  await sendText(env, chatId, esc(tpl).replace(/\{name\}/g, esc(firstName || '')), cu ? { reply_markup: { inline_keyboard: [[{ text: '📚 افتح القناة', url: cu }]] } } : {});
+  await sendText(env, chatId, esc(tpl).replace(/\{name\}/g, esc(firstName || '')));
 }
 
 async function onChannelPost(env: Env, post: any): Promise<void> {
   const ch = await getChannel(env);
   if (!isOurChannel(ch, post.chat)) return;
   const id = String(post.chat.id);
-  if (ch.id !== id || ch.title !== post.chat.title || (post.chat.username && ch.username !== post.chat.username)) {
-    await putSetting(env, 'tg_channel', { username: post.chat.username || ch.username || '', id, title: post.chat.title || ch.title });
+  if (ch.id !== id || ch.title !== post.chat.title || (post.chat.username || '') !== (ch.username || '')) {
+    await putSetting(env, 'tg_channel', { username: post.chat.username || '', id, title: post.chat.title || ch.title });
   }
   await indexPost(env, id, post.message_id, post);
 }
@@ -411,6 +431,13 @@ export async function handleWebhook(env: Env, req: Request): Promise<Response> {
   if (cq?.data && cq.message?.chat?.id) {
     const chatId = String(cq.message.chat.id);
     let answer: string | undefined;
+
+    const dm = /^p:(\d{1,9})$/.exec(cq.data);
+    if (dm) {
+      answer = await deliverPost(env, chatId, Number(dm[1]));
+      await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: answer });
+      return json({ ok: true });
+    }
 
     const pm = /^([st]):(\d{1,5})$/.exec(cq.data);
     if (pm) {
