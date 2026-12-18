@@ -1,0 +1,46 @@
+/* Shared look for the small site pages (About, Services). Same colors as the video page. */
+:root{--bg:#0A1237;--panel:#111B47;--line:rgba(238,241,255,.14);--ink:#EEF1FF;--mute:#A9B2D6;--accent:#7658F5;--cyan:#22B8D6;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Inter,sans-serif;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.wrap{width:min(960px,100%);margin:0 auto;padding:0 calc(20px + var(--sar)) 0 calc(20px + var(--sal))}
+.top{position:sticky;top:0;z-index:5;background:rgba(10,18,55,.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding-top:var(--sat)}
+.brand{font-weight:700;font-size:19px;text-decoration:none}
+.brand span{color:var(--cyan)}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{padding:10px 12px;border-radius:999px;text-decoration:none;color:var(--mute);font-size:15px}
+.nav a[aria-current]{color:var(--ink);background:rgba(118,88,245,.3)}
+.nav a:hover{color:var(--ink)}
+body.in-sheet .top .wrap{padding-right:72px}  /* room for the sheet's close button */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--accent);color:var(--ink);font-weight:600;text-decoration:none;border:0;cursor:pointer;font-size:16px}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.hero{padding:clamp(56px,10vw,110px) 0 clamp(40px,6vw,64px)}
+.eyebrow{color:var(--cyan);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+h1{font-size:clamp(32px,6vw,58px);line-height:1.05;letter-spacing:-.025em;max-width:16ch}
+.lede{color:var(--mute);font-size:clamp(17px,2.2vw,20px);max-width:56ch;margin-top:18px}
+section{padding:clamp(40px,7vw,72px) 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(24px,3.6vw,34px);letter-spacing:-.015em;margin-bottom:16px}
+p+p{margin-top:12px}
+.mute{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:24px}
+.card{padding:24px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.card h3{font-size:18px;margin-bottom:6px}
+.card p{color:var(--mute);font-size:15px}
+.card .price{font-size:28px;font-weight:700;margin:10px 0 4px}
+.card ul{padding-left:18px;color:var(--mute);font-size:15px;margin:12px 0 18px}
+.card.pick{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:24px}
+.stats b{display:block;font-size:clamp(30px,5vw,44px);letter-spacing:-.02em}
+.stats span{color:var(--mute);font-size:14px}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin-top:24px}
+.team .av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--cyan));margin-bottom:12px}
+.steps{counter-reset:s;display:grid;gap:12px;margin-top:20px;padding:0;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:16px;align-items:flex-start;padding:18px;border:1px solid var(--line);border-radius:16px}
+.steps li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent);font-weight:700}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+footer{border-top:1px solid var(--line);padding:32px 0 calc(40px + var(--sab));color:var(--mute);font-size:14px}
+@media (max-width:420px){.nav{flex-wrap:nowrap;gap:2px}.nav a{padding:9px 9px;font-size:14px}.nav a[lang]{opacity:.85}}
+body.in-sheet .nav a[lang]{display:none}

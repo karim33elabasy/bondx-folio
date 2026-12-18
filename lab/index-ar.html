@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A1237">
+<title>سمايل لاب لطب الأسنان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A1237;--panel:#111B47;--line:rgba(238,241,255,.14);--ink:#EEF1FF;--mute:#A9B2D6;--accent:#7658F5;--cyan:#22B8D6;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+  --edge:clamp(12px,2.5vw,24px)}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Inter,sans-serif;-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+.hidden{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--accent);color:var(--ink);font-weight:600;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.btn.ghost{background:rgba(10,18,55,.55);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.btn:hover{filter:brightness(1.12)}
+.btn:focus-visible,.seg label:has(input:focus-visible){outline:2px solid var(--cyan);outline-offset:2px}
+
+/* ---------- Upload screen ---------- */
+#intro{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:calc(24px + var(--sat)) calc(16px + var(--sar)) calc(24px + var(--sab)) calc(16px + var(--sal))}
+.card{width:min(640px,100%);display:grid;gap:20px}
+.drop{border:1.5px dashed rgba(238,241,255,.28);border-radius:20px;padding:clamp(32px,7vw,56px) clamp(18px,5vw,32px);text-align:center;cursor:pointer;transition:border-color .2s,background .2s;background:rgba(17,27,71,.5)}
+.drop:hover,.drop:focus-visible,body.dragging .drop{border-color:var(--cyan);background:rgba(34,184,214,.08);outline:none}
+.drop h1{font-size:clamp(26px,6vw,44px);line-height:1.1;letter-spacing:-.02em;margin-bottom:12px}
+.drop p{color:var(--mute)}
+.drop .btn{margin-top:24px}
+.err{color:#FF9DA8;min-height:1.5em;text-align:center}
+.opts{display:grid;gap:10px}
+.opts .lbl{display:flex;justify-content:space-between;gap:12px;color:var(--mute);font-size:14px;flex-wrap:wrap}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border:1px solid var(--line);border-radius:14px;background:rgba(17,27,71,.5)}
+.seg label{position:relative;display:grid;place-items:center;min-height:52px;padding:6px 4px;border-radius:10px;cursor:pointer;text-align:center;line-height:1.2}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg b{font-size:15px}
+.seg small{display:block;color:var(--mute);font-size:12px}
+.seg label:has(input:checked){background:var(--accent)}
+.seg label:has(input:checked) small{color:var(--ink);opacity:.85}
+.tip{font-size:13px;color:var(--mute);text-align:center}
+
+/* ---------- Processing ---------- */
+#work{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:30;padding:24px}
+.ring{width:clamp(96px,24vw,120px);height:auto;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}
+.ring .track{stroke:var(--line)}
+.ring .bar{stroke:var(--cyan);stroke-linecap:round;stroke-dasharray:339.3;stroke-dashoffset:339.3;transition:stroke-dashoffset .15s}
+.work-in{text-align:center;display:grid;justify-items:center;gap:6px}
+.work-in b{font-size:clamp(17px,4.5vw,20px);margin-top:14px}
+.work-in span{color:var(--mute);font-variant-numeric:tabular-nums}
+.work-in .btn{margin-top:18px}
+
+/* ---------- Scroll stage ---------- */
+#scrub{position:relative}
+.sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,18,55,.45),transparent 22%,transparent 68%,rgba(10,18,55,.6));pointer-events:none}
+.cap{position:absolute;left:50%;top:50%;width:min(900px,calc(100% - 40px));transform:translate(-50%,-50%);text-align:center;
+  font-size:clamp(24px,min(6.5vw,9vh),72px);font-weight:700;line-height:1.08;letter-spacing:-.02em;text-shadow:0 4px 40px rgba(10,18,55,.75);opacity:0;pointer-events:none;will-change:opacity,transform;overflow-wrap:anywhere}
+
+/* top bar: Start again on the left, HUD on the right */
+.topbar{position:fixed;top:calc(var(--edge) + var(--sat));left:calc(var(--edge) + var(--sal));right:calc(var(--edge) + var(--sar));display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:15;pointer-events:none}
+.topbar>*{pointer-events:auto}
+.hud{font:12px/1.4 ui-monospace,"JetBrains Mono",monospace;color:var(--mute);letter-spacing:.06em;padding:6px 10px;border-radius:8px;background:rgba(10,18,55,.45);font-variant-numeric:tabular-nums}
+.prog{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--accent),var(--cyan))}
+.hint{position:absolute;left:50%;bottom:calc(28px + var(--sab));transform:translateX(-50%);color:var(--mute);font-size:14px;transition:opacity .4s;white-space:nowrap}
+/* ---------- Side rail: small icons to jump around while the video plays ---------- */
+.rail{position:fixed;right:calc(var(--edge) + var(--sar));top:50%;transform:translateY(-50%);transition:opacity .3s;display:grid;gap:6px;z-index:14;padding:5px;border-radius:999px;background:rgba(10,18,55,.5);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.rail a{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.rail a:hover,.rail a:focus-visible{background:rgba(118,88,245,.4);outline:none}
+.rail a.on{background:var(--accent)}
+.rail a.wa{color:#25D366}
+.rail a::after{content:attr(aria-label);position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);padding:5px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+.rail a:hover::after,.rail a:focus-visible::after{opacity:1}
+@media (hover:none){.rail a::after{display:none}}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- Landing page after the video ---------- */
+.landing{position:relative;z-index:1;background:var(--bg)}
+.wrap{width:min(1120px,100%);margin:0 auto;padding:0 calc(20px + var(--sar)) 0 calc(20px + var(--sal))}
+.sec{padding:clamp(64px,10vw,120px) 0}
+.sec+.sec{border-top:1px solid var(--line)}
+.eyebrow{color:var(--cyan);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.h2{font-size:clamp(30px,5.5vw,56px);line-height:1.05;letter-spacing:-.025em;max-width:17ch}
+.sub{color:var(--mute);font-size:clamp(16px,2vw,19px);max-width:56ch;margin-top:16px}
+.price{display:flex;align-items:baseline;gap:12px;margin:28px 0 24px;flex-wrap:wrap}
+.price b{font-size:clamp(34px,5vw,48px);letter-spacing:-.02em}
+.price s{color:var(--mute)}
+.tag{background:rgba(34,184,214,.15);color:var(--cyan);padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:48px}
+.cardx{padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.cardx .ico{width:26px;height:26px;color:var(--cyan);margin-bottom:14px}
+.cardx h3{font-size:18px;margin-bottom:6px}
+.cardx p{color:var(--mute);font-size:15px}
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:40px}
+.quotes figure{margin:0;padding:24px;border-radius:18px;border:1px solid var(--line)}
+.quotes blockquote{margin:0 0 14px;font-size:17px}
+.quotes figcaption{color:var(--mute);font-size:14px}
+.stars{color:#FFC857;letter-spacing:2px;margin-bottom:10px}
+.split{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(28px,5vw,72px);align-items:start}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.lead{display:grid;gap:14px;padding:clamp(20px,4vw,32px);border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+.f{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.f input,.f select,.f textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(10,18,55,.6);font-size:16px;color:var(--ink);appearance:none;-webkit-appearance:none}
+.f select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(-45deg,transparent 50%,var(--mute) 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:40px}
+.f textarea{min-height:90px}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.f [aria-invalid=true]{border-color:#FF9DA8}
+.f em{font-style:normal;color:#FF9DA8;font-size:13px;min-height:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute);cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--accent);margin-top:2px;flex:none}
+.lead .btn{width:100%;min-height:52px;font-size:17px}
+.fine{font-size:12px;color:var(--mute);text-align:center}
+.done{display:grid;gap:12px;justify-items:start}
+.done h3{font-size:24px}
+.done p{color:var(--mute)}
+.ch-title{margin-top:36px;font-weight:600}
+.channels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px;margin-top:14px}
+.ch{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:rgba(17,27,71,.6);color:var(--ink);text-decoration:none;font-weight:600;transition:border-color .2s,transform .2s}
+.ch .ico{color:var(--c);width:22px;height:22px}
+.ch:hover,.ch:focus-visible{border-color:var(--c);transform:translateY(-2px);outline:none}
+.foot{border-top:1px solid var(--line);padding:48px 0 calc(110px + var(--sab))}
+.frow{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.01em}
+.brand span{color:var(--cyan)}
+.flinks{display:flex;gap:6px 20px;flex-wrap:wrap}
+.flinks a,.flinks button{color:var(--mute);text-decoration:none;background:none;border:0;padding:8px 0;cursor:pointer;font-size:15px}
+.flinks a:hover,.flinks button:hover{color:var(--ink)}
+.socials{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.socials a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);color:var(--ink);transition:background .2s,border-color .2s}
+.socials a:hover,.socials a:focus-visible{background:var(--accent);border-color:var(--accent);outline:none}
+.copy{color:var(--mute);font-size:13px;margin-top:28px}
+
+/* ---------- Other pages open in a sheet, so the video stays loaded ---------- */
+#sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;background:rgba(5,9,30,.65);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+#sheet.open{opacity:1;visibility:visible}
+.sheet-in{position:relative;height:calc(100% - 20px - var(--sat));width:min(1000px,100%);margin:0 auto;background:var(--bg);border-radius:20px 20px 0 0;border:1px solid var(--line);border-bottom:0;overflow:hidden;transform:translateY(40px);transition:transform .3s}
+#sheet.open .sheet-in{transform:none}
+#sheet iframe{width:100%;height:100%;border:0;display:block}
+.sheet-x{position:absolute;top:12px;right:12px;z-index:2;width:44px;padding:0}
+html.locked{overflow:hidden}
+
+/* ---------- Settings panel ---------- */
+#panel{position:fixed;right:calc(16px + var(--sar));bottom:calc(16px + var(--sab));width:min(340px,calc(100vw - 32px));background:rgba(17,27,71,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;z-index:20;font-size:14px}
+#panel summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:600}
+#panel summary::-webkit-details-marker{display:none}
+#panel summary::after{content:"+";font-size:20px;color:var(--mute)}
+#panel[open] summary::after{content:"−"}
+.pbody{padding:4px 16px 16px;display:grid;gap:14px;max-height:min(70vh,560px);overflow:auto;overscroll-behavior:contain}
+.pbody label{display:grid;gap:6px;color:var(--mute)}
+.pbody label span{display:flex;justify-content:space-between}
+.pbody output{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--cyan);min-height:32px}
+textarea{background:rgba(10,18,55,.6);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical;min-height:84px;font-size:16px}
+.pbody .seg label{min-height:40px;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn{flex:1;padding:0 12px;font-size:14px}
+.meta{font:12px/1.5 ui-monospace,monospace;color:var(--mute);white-space:pre-line;overflow-wrap:anywhere}
+
+/* Phones: settings become a bottom sheet across the width */
+/* Over the landing the rail would cover the cards; the landing has its own links */
+@media (max-width:1279px){ .past-video .rail{opacity:0;pointer-events:none} }
+@media (max-width:600px){
+  #panel{left:calc(10px + var(--sal));right:calc(10px + var(--sar));bottom:calc(10px + var(--sab));width:auto}
+  .hint{bottom:calc(76px + var(--sab))}
+  .topbar .btn{min-height:40px;padding:0 14px;font-size:14px}
+  .hud{font-size:11px}
+  .cap{width:calc(100% - 120px)}
+  .rail{gap:4px;padding:4px}
+  .rail a{width:38px;height:38px}
+}
+/* Short screens (phone turned sideways): tighter everything */
+@media (max-height:500px){
+  .pbody{max-height:calc(100vh - 90px)}
+  .hint{bottom:calc(64px + var(--sab))}
+  .end{min-height:100vh}
+}
+@media (prefers-reduced-motion:reduce){.ring .bar,.drop,.hint{transition:none}}
+/* ---------- Arabic, right to left ---------- */
+html,body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;line-height:1.7}
+.drop h1,.cap,.h2,.price b,.brand,.btn,.cardx h3,.done h3,.work-in b,.seg b,#panel summary{font-family:Alexandria,"IBM Plex Sans Arabic",sans-serif}
+.drop h1,.cap,.h2,.price b,.brand,.eyebrow,.hud{letter-spacing:0}
+.drop h1{line-height:1.35;font-weight:700}
+.cap{line-height:1.3;font-weight:700}
+.h2{line-height:1.3;font-weight:700;max-width:20ch}
+.eyebrow{text-transform:none;font-size:14px}
+.sub,.cardx p,.quotes blockquote{line-height:1.8}
+.hud,.meta{direction:ltr}
+.f input[type=tel],.f input[type=email]{direction:ltr;text-align:right}
+.prog{transform-origin:right;background:linear-gradient(270deg,var(--accent),var(--cyan))}
+.rail{right:auto;left:calc(var(--edge) + var(--sal))}
+.rail a::after{right:auto;left:calc(100% + 10px)}
+.sheet-x{right:auto;left:12px}
+#panel{right:auto;left:calc(16px + var(--sal))}
+@media (max-width:600px){#panel{left:calc(10px + var(--sal));right:calc(10px + var(--sar))}}
+.f select{background-position:20px 50%,15px 50%;padding-right:14px;padding-left:40px}
+.check input{margin-top:6px}
+.stars{direction:ltr;text-align:right}
+</style>
+</head>
+<body>
+
+<section id="intro">
+  <div class="card">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="اختار ملف الفيديو">
+      <h1>ارفع فيديو الحالة،<br>وخد موقع عيادتك جاهز.</h1>
+      <p id="dropText">المريض بيسكرول ويتفرج على رحلة العلاج خطوة بخطوة، وفي الآخر يحجز معاك على طول.</p>
+      <span class="btn">اختار الفيديو</span>
+    </div>
+    <div class="opts" role="radiogroup" aria-label="جودة الصورة">
+      <div class="lbl"><span>جودة الصورة</span><span id="qNote"></span></div>
+      <div class="seg" id="quality">
+        <label><input type="radio" name="q" value="10" checked><span><b>المقترح</b><small>جودة حلوة وسريع</small></span></label>
+        <label><input type="radio" name="q" value="6"><span><b>سريع</b><small>الأخف</small></span></label>
+        <label><input type="radio" name="q" value="15"><span><b>أعلى جودة</b><small>بياخد وقت أكتر</small></span></label>
+      </div>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <p class="tip">اختار الفيديو واستنى ثواني بس. أنسب حاجة أنيميشن العلاج لحد دقيقة تقريبًا. تقدر تغيّر أي حاجة بعدين من الإعدادات، والفيديو مش بيخرج من جهازك.</p>
+  </div>
+  <input type="file" id="file" accept="video/*" hidden>
+</section>
+
+<div id="work" class="hidden" aria-live="polite">
+  <div class="work-in">
+    <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="54"/><circle class="bar" id="ringBar" cx="60" cy="60" r="54"/></svg>
+    <b>بنجهّز الفيديو بتاعك</b>
+    <span id="workSub">بنبدأ…</span>
+    <button class="btn ghost" data-act="restart">إلغاء</button>
+  </div>
+</div>
+
+<main id="view" class="hidden">
+  <div class="topbar">
+    <button class="btn ghost" data-act="restart" aria-label="ابدأ من جديد بفيديو تاني">↺ ابدأ من جديد</button>
+    <div class="hud" id="hud">000% · FR 001 / 001</div>
+  </div>
+  <section id="scrub">
+    <div class="sticky">
+      <canvas id="cv"></canvas>
+      <div class="shade"></div>
+      <div id="caps"></div>
+      <div class="hint" id="hint">اسحب لتحت</div>
+      <div class="prog" id="prog"></div>
+    </div>
+  </section>
+  <nav class="rail" aria-label="الموقع">
+    <a href="#" data-act="top" aria-label="ارجع للفيديو"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></a>
+    <a href="about-ar.html" data-sheet aria-label="عن العيادة"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+    <a href="services-ar.html" data-sheet aria-label="العلاجات"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></a>
+    <a href="#offer" aria-label="العرض والأسعار"><svg class="ico" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></a>
+    <a href="#contact" aria-label="تواصل معانا"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></a>
+    <a class="wa" href="https://wa.me/201000000000?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%B3%D9%85%D8%A7%D9%8A%D9%84%20%D9%84%D8%A7%D8%A8%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%A7%D9%84%D9%81%D9%8A%D8%AF%D9%8A%D9%88" target="_blank" rel="noopener" aria-label="واتساب"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/></svg></a>
+  </nav>
+
+  <div class="landing">
+    <section class="sec" id="offer">
+      <div class="wrap">
+        <p class="eyebrow">سمايل لاب لطب الأسنان · عرض الشهر ده</p>
+        <h2 class="h2">أول زيارة والأشعة ثلاثية الأبعاد علينا.</h2>
+        <p class="sub">اللي اتفرجت عليه ده هو بالظبط إزاي بنخطط كل حالة: سكان ديجيتال، وخطة ثلاثية الأبعاد، وبعدين زراعة دقيقة. تعالى شوف خطتك انت قبل ما تاخد أي قرار.</p>
+        <div class="price"><b>مجانًا</b><s>١٬٥٠٠ جنيه</s><span class="tag">كشف + أشعة ثلاثية الأبعاد</span></div>
+        <p class="sub" style="margin-top:6px">الزرعة من ١٨٬٠٠٠ جنيه · All-on-4 من ١٤٠٬٠٠٠ جنيه · متاح التقسيط (أسعار تجريبية)</p>
+        <div class="row">
+          <a class="btn" href="#contact">احجز زيارتك المجانية</a>
+          <a class="btn ghost" href="https://wa.me/201000000000?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%B3%D9%85%D8%A7%D9%8A%D9%84%20%D9%84%D8%A7%D8%A8%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A7%D9%84%D9%83%D8%B4%D9%81%20%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D9%86%D9%8A" target="_blank" rel="noopener">اسأل على واتساب</a>
+        </div>
+
+        <div class="cards">
+          <div class="cardx"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16M12 4v16"/></svg><h3>تخطيط ديجيتال بالكامل</h3><p>أشعة ثلاثية الأبعاد وجراحة موجّهة بالكمبيوتر. بتشوف النتيجة قبل ما نبدأ.</p></div>
+          <div class="cardx"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><h3>أسنان في أيام</h3><p>مع All-on-4 ممكن تخرج بأسنان ثابتة في ٧٢ ساعة بس.</p></div>
+          <div class="cardx"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><h3>ضمان مكتوب</h3><p>زرعات أصلية من ماركات عالمية وضمان مكتوب على كل حالة.</p></div>
+          <div class="cardx"><svg class="ico" viewBox="0 0 24 24"><path d="M3 7h18v12H3z"/><path d="M3 11h18M7 15h3"/></svg><h3>تقسيط مريح</h3><p>قسّط التكلفة لحد ١٢ شهر من غير فوايد (بيانات تجريبية).</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap">
+        <p class="eyebrow">مرضانا</p>
+        <h2 class="h2">ابتسامات بنفتخر بيها.</h2>
+        <div class="quotes">
+          <figure><div class="stars" aria-label="٥ نجوم">★★★★★</div><blockquote>«جيت بطقم متحرك وخرجت بعد تلات أيام بأسنان ثابتة. رجعت آكل كل حاجة.»</blockquote><figcaption>حسن م. · All-on-4 فك علوي (بيانات تجريبية)</figcaption></figure>
+          <figure><div class="stars" aria-label="٥ نجوم">★★★★★</div><blockquote>«ورّوني الخطة الثلاثية الأبعاد على الشاشة الأول، فعرفت بالظبط أنا بدفع في إيه.»</blockquote><figcaption>رانيا س. · زرعتين (بيانات تجريبية)</figcaption></figure>
+          <figure><div class="stars" aria-label="٥ نجوم">★★★★★</div><blockquote>«كنت بخاف من دكتور الأسنان من سنين. مفيش وجع، والعيادة هادية جدًا، وابتسامتي بقت تجنن.»</blockquote><figcaption>منى أ. · فينير (بيانات تجريبية)</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="contact">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">احجز زيارتك</p>
+          <h2 class="h2">سيب رقمك، وإحنا نكلمك نحدد المعاد.</h2>
+          <p class="sub">أو ابعتلنا على طول. د. يوسف كمال (تجريبي) والفريق بيردّوا خلال ساعة في مواعيد العمل.</p>
+          <p class="ch-title">كلّم العيادة على</p>
+          <div class="channels">
+            <a class="ch" style="--c:#25D366" href="https://wa.me/201000000000?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%B3%D9%85%D8%A7%D9%8A%D9%84%20%D9%84%D8%A7%D8%A8%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AD%D8%AC%D8%B2%20%D8%B2%D9%8A%D8%A7%D8%B1%D8%A9" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/></svg>واتساب</a>
+            <a class="ch" style="--c:#22B8D6" href="tel:+201000000000"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>اتصل بالعيادة</a>
+            <a class="ch" style="--c:#7CE0C3" href="#lead"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>احجز زيارة</a>
+            <a class="ch" style="--c:#0084FF" href="https://m.me/smilelab.test" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3C7 3 3 6.7 3 11.3c0 2.6 1.3 4.9 3.3 6.4V21l3-1.7c.9.3 1.8.4 2.7.4 5 0 9-3.7 9-8.4S17 3 12 3z"/><path d="M7 13l3-3 2.5 2L16 9l-3 3-2.5-2z"/></svg>ماسنجر</a>
+            <a class="ch" style="--c:#E1306C" href="https://ig.me/m/smilelab.test" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>إنستجرام</a>
+            <a class="ch" style="--c:#FE2C55" href="https://tiktok.com/@smilelab.test" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24"><path d="M14 3v12a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 3 2.5 5 5.5 5"/></svg>تيك توك</a>
+          </div>
+          <p class="sub" style="margin-top:18px;font-size:14px">📍 ١٢ شارع التجربة، مدينة نصر، القاهرة · من السبت للخميس، من ١٢ الضهر لـ ١٠ بالليل</p>
+        </div>
+
+        <div>
+          <form class="lead" id="lead" novalidate>
+            <label class="f">الاسم بالكامل<input name="name" autocomplete="name" required placeholder="مثلًا: أحمد حسن"><em></em></label>
+            <div class="two">
+              <label class="f">الموبايل / واتساب<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="01x xxxx xxxx"><em></em></label>
+              <label class="f">الإيميل (اختياري)<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@mail.com"><em></em></label>
+            </div>
+            <label class="f">العلاج اللي بتسأل عنه
+              <select name="interest">
+                <option>زراعة الأسنان</option>
+                <option>All-on-4 / All-on-X (فك كامل)</option>
+                <option>فينير / ابتسامة هوليوود</option>
+                <option>تبييض الأسنان</option>
+                <option>تقويم / تقويم شفاف</option>
+                <option>كشف / لسه مش متأكد</option>
+              </select>
+            </label>
+            <label class="f">أنسب وقت نكلمك فيه
+              <select name="via">
+                <option>الصبح</option><option>بعد الضهر</option><option>بالليل</option><option>أي وقت</option>
+              </select>
+            </label>
+            <label class="f">في حاجة عايز الدكتور يعرفها؟ (اختياري)<textarea name="note" placeholder="أسنان ناقصة، وجع، طقم قديم، علاج قبل كده…"></textarea></label>
+            <label class="check"><input type="checkbox" name="ok" required> موافق إن العيادة تتواصل معايا علشان تحجزلي الزيارة.</label>
+            <em id="okErr" style="font-style:normal;color:#FF9DA8;font-size:13px"></em>
+            <button class="btn" type="submit">احجز زيارتك المجانية</button>
+            <p class="fine">فورم تجريبي: بياناتك بتفضل على الجهاز ده بس.</p>
+          </form>
+          <div class="lead done hidden" id="leadDone" role="status" tabindex="-1">
+            <h3>شكرًا يا <span id="doneName"></span>، طلبك وصل.</h3>
+            <p>العيادة هتكلمك تأكد المعاد. عايز تحجز أسرع؟</p>
+            <div class="row">
+              <a class="btn" id="doneWa" href="https://wa.me/201000000000" target="_blank" rel="noopener">كمّل على واتساب</a>
+              <button class="btn ghost" type="button" id="leadAgain">احجز لحد تاني</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="frow">
+          <div class="brand">سمايل<span>.</span>لاب</div>
+          <nav class="flinks" aria-label="روابط">
+            <a href="about-ar.html" data-sheet>عن العيادة</a>
+            <a href="services-ar.html" data-sheet>العلاجات</a>
+            <a href="#offer">العرض</a>
+            <a href="#contact">احجز</a>
+            <button type="button" data-act="top">ارجع للفيديو</button>
+            <button type="button" data-act="restart">ارفع فيديو تاني</button>
+            <a href="index.html" lang="en" dir="ltr">English</a>
+          </nav>
+        </div>
+        <div class="socials" aria-label="السوشيال ميديا">
+          <a href="https://facebook.com/smilelab.test" target="_blank" rel="noopener" aria-label="فيسبوك"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6v4h3v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2z"/></svg></a>
+          <a href="https://instagram.com/smilelab.test" target="_blank" rel="noopener" aria-label="إنستجرام"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></a>
+          <a href="https://tiktok.com/@smilelab.test" target="_blank" rel="noopener" aria-label="تيك توك"><svg class="ico" viewBox="0 0 24 24"><path d="M14 3v12a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 3 2.5 5 5.5 5"/></svg></a>
+          <a href="https://youtube.com/@smilelab.test" target="_blank" rel="noopener" aria-label="يوتيوب"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg></a>
+          <a href="https://wa.me/201000000000" target="_blank" rel="noopener" aria-label="واتساب"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/></svg></a>
+          <a href="tel:+201000000000" aria-label="تليفون"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
+        </div>
+        <p class="copy">© ٢٠٢٦ سمايل لاب لطب الأسنان · مدينة نصر، القاهرة · كل الأسماء والأسعار والحسابات هنا بيانات تجريبية.</p>
+      </div>
+    </footer>
+  </div>
+</main>
+
+<div id="sheet" aria-hidden="true">
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-label="صفحة">
+    <button class="btn ghost sheet-x" type="button" id="sheetX" aria-label="إغلاق">✕</button>
+    <iframe id="sheetFrame" title="صفحة"></iframe>
+  </div>
+</div>
+
+<details id="panel" class="hidden">
+  <summary>الإعدادات</summary>
+  <div class="pbody">
+    <div class="opts">
+      <div class="lbl"><span>سرعة الفيديو مع السكرول</span><span id="lenOut"></span></div>
+      <div class="seg" id="spd">
+        <label><input type="radio" name="spd" value="45"><span><b>بطيء</b></span></label>
+        <label><input type="radio" name="spd" value="30" checked><span><b>عادي</b></span></label>
+        <label><input type="radio" name="spd" value="20"><span><b>سريع</b></span></label>
+      </div>
+    </div>
+    <div class="opts">
+      <div class="lbl"><span>إحساس الحركة</span></div>
+      <div class="seg" id="sm">
+        <label><input type="radio" name="sm" value="3"><span><b>سريعة</b></span></label>
+        <label><input type="radio" name="sm" value="6" checked><span><b>ناعمة</b></span></label>
+        <label><input type="radio" name="sm" value="8"><span><b>ناعمة جدًا</b></span></label>
+      </div>
+    </div>
+    <div class="opts">
+      <div class="lbl"><span>مقاس الصورة</span><span id="fitNote"></span></div>
+      <div class="seg" id="fit">
+        <label><input type="radio" name="fit" value="auto" checked><span><b>تلقائي</b></span></label>
+        <label><input type="radio" name="fit" value="fill"><span><b>ملء الشاشة</b></span></label>
+        <label><input type="radio" name="fit" value="whole"><span><b>الفيديو كامل</b></span></label>
+      </div>
+    </div>
+    <label><span>الجمل اللي بتظهر، كل جملة في سطر</span>
+      <textarea id="capText" placeholder="السطر الأول&#10;السطر التاني&#10;السطر الأخير">ابتسامتك الجديدة تبدأ من هنا
+تخطيط ديجيتال وزراعة بدقة
+ابتسامة كاملة في أيام مش شهور
+احجز كشفك المجاني تحت</textarea></label>
+    <div class="meta" id="meta"></div>
+    <div class="row">
+      <button class="btn ghost" data-act="reset">المقترح</button>
+      <button class="btn ghost" data-act="top">لفوق</button>
+      <button class="btn" data-act="restart">ابدأ من جديد</button>
+    </div>
+  </div>
+</details>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+
+  // Phones get smaller frames and fewer of them, so memory stays safe.
+  const isPhone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820;
+  const MAX_FRAMES = isPhone ? 220 : 360;   // hard cap, whatever the clip length
+  const MAX_EDGE = isPhone ? 1080 : 1600;   // longest side of a stored frame
+  const CACHE_MAX = isPhone ? 24 : 40;      // decoded frames kept ready
+  const AHEAD = isPhone ? 6 : 10;
+
+  let frames = [], N = 0, fw = 0, fh = 0, srcName = '', srcDur = 0;
+  const cache = new Map(), pending = new Set();
+  let cur = 0, shown = -1, lastBmp = null, lastT = 0, dirty = true, running = false;
+  let job = 0;   // bumps on every load or restart, so an old job knows to stop
+
+  const cv = $('#cv'), ctx = cv.getContext('2d');
+  const blurC = document.createElement('canvas'), blurX = blurC.getContext('2d');
+  blurC.width = 48; blurC.height = 27;
+  const scrub = $('#scrub'), sticky = $('.sticky');
+
+  if (matchMedia('(pointer:coarse)').matches) $('#dropText').textContent = 'اختار فيديو الحالة من موبايلك. المريض بيسكرول فيه وبعدين يحجز.';
+
+  // ---------- picking a file ----------
+  const fileInput = $('#file');
+  $('#drop').addEventListener('click', () => fileInput.click());
+  $('#drop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+  fileInput.addEventListener('change', () => { const f = fileInput.files[0]; fileInput.value = ''; if (f) loadFile(f); });
+  addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('dragging'); });
+  addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dragging'); });
+  addEventListener('drop', e => {
+    e.preventDefault(); document.body.classList.remove('dragging');
+    const f = e.dataTransfer.files[0]; if (f) loadFile(f);
+  });
+
+  const quality = () => +document.querySelector('input[name=q]:checked').value;
+  const updateQNote = () => { const q = quality(); $('#qNote').textContent = q <= 6 ? 'حوالي ١٠ لـ ٢٠ ثانية' : q <= 10 ? 'حوالي ٢٠ لـ ٤٠ ثانية' : 'حوالي ٤٠ لـ ٦٠ ثانية'; };
+  $('#quality').addEventListener('change', () => { updateQNote(); saveSettings(); });
+  updateQNote();
+
+  const once = (el, ev, ms = 8000) => new Promise((res, rej) => {
+    const t = setTimeout(() => { cleanup(); rej(new Error('timeout')); }, ms);
+    const ok = () => { cleanup(); res(); };
+    const bad = () => { cleanup(); rej(new Error('video error')); };
+    const cleanup = () => { clearTimeout(t); el.removeEventListener(ev, ok); el.removeEventListener('error', bad); };
+    el.addEventListener(ev, ok); el.addEventListener('error', bad);
+  });
+
+  function screenTo(name) {
+    $('#intro').classList.toggle('hidden', name !== 'intro');
+    $('#work').classList.toggle('hidden', name !== 'work');
+    $('#view').classList.toggle('hidden', name !== 'view');
+    $('#panel').classList.toggle('hidden', name !== 'view');
+  }
+
+  function setRing(p, sub) {
+    $('#ringBar').style.strokeDashoffset = 339.3 * (1 - p);
+    if (sub) $('#workSub').textContent = sub;
+  }
+
+  // ---------- turning the video into frames ----------
+  async function loadFile(file) {
+    if (!file.type.startsWith('video/') && !/\.(mp4|mov|webm|m4v)$/i.test(file.name)) {
+      $('#err').textContent = 'الملف ده مش فيديو. جرّب MP4 أو MOV أو WebM.'; return;
+    }
+    const my = ++job;
+    clearFrames();
+    $('#err').textContent = '';
+    screenTo('work');
+    setRing(0, 'بنقرا الفيديو…');
+
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    const done = () => { URL.revokeObjectURL(url); v.removeAttribute('src'); v.load(); };
+    try {
+      await once(v, 'loadeddata', 20000);
+      const dur = v.duration;
+      if (!isFinite(dur) || dur <= 0 || !v.videoWidth) throw new Error('bad');
+
+      // Keep only as many frames as the chosen rate needs, never every frame.
+      const n = Math.max(2, Math.min(MAX_FRAMES, Math.round(dur * quality())));
+      // Frame size: big enough for this screen, never bigger than the source or the cap.
+      const need = Math.max(screen.width, screen.height) * Math.min(2, devicePixelRatio || 1);
+      const s = Math.min(1, MAX_EDGE / Math.max(v.videoWidth, v.videoHeight), need / Math.max(v.videoWidth, v.videoHeight));
+      const w = Math.max(2, Math.round(v.videoWidth * s)), h = Math.max(2, Math.round(v.videoHeight * s));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const cx = c.getContext('2d');
+      const t0 = performance.now(), end = Math.max(0, dur - 0.04), out = [];
+
+      for (let i = 0; i < n; i++) {
+        if (my !== job) { done(); return; }               // Start again was pressed
+        v.currentTime = end * i / (n - 1);
+        await once(v, 'seeked');
+        if (my !== job) { done(); return; }
+        cx.drawImage(v, 0, 0, w, h);
+        out.push(await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82)));
+        const p = (i + 1) / n, left = (performance.now() - t0) / p * (1 - p) / 1000;
+        setRing(p, `فريم ${i + 1} من ${n}` + (i > 4 ? ` · فاضل حوالي ${Math.ceil(left)} ثانية` : ''));
+      }
+      done();
+      if (my !== job) return;
+      frames = out; N = n; fw = w; fh = h; srcName = file.name; srcDur = dur;
+      openView();
+    } catch (e) {
+      done();
+      if (my !== job) return;
+      screenTo('intro');
+      $('#err').textContent = 'مقدرناش نقرا الفيديو ده هنا. جرّب MP4 (H.264)، بيشتغل على كل المتصفحات.';
+    }
+  }
+
+  function clearFrames() {
+    cache.forEach(b => b.close()); cache.clear(); pending.clear();
+    frames = []; N = 0; cur = 0; shown = -1; lastBmp = null;
+  }
+
+  function restart() {
+    job++;                        // stops any frame picking in progress
+    clearFrames();
+    $('#panel').open = false;
+    screenTo('intro');
+    scrollTo(0, 0);
+    $('#err').textContent = '';
+    setRing(0, 'بنبدأ…');
+    $('#drop').focus({ preventScroll: true });
+  }
+
+  // ---------- the scroll page ----------
+  function openView() {
+    screenTo('view');
+    applyLength(); buildCaptions(); sizeCanvas(); updateMeta();
+    scrollTo(0, 0);
+    request(0);
+    if (!running) { running = true; lastT = performance.now(); requestAnimationFrame(loop); }
+  }
+
+  function updateMeta() {
+    const kb = frames.reduce((a, b) => a + b.size, 0) / 1024;
+    $('#meta').textContent = `${srcName}\n${srcDur.toFixed(1)}s · ${N} frames kept · ${fw}×${fh}\n${kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.round(kb) + ' KB'} in memory`;
+  }
+
+  // Scroll length follows the video length: each second of video gets a fixed amount of scrolling.
+  const pick = n => +document.querySelector(`input[name=${n}]:checked`).value;
+  function applyLength() {
+    const per = pick('spd');
+    const vh = srcDur ? Math.round(Math.min(2400, Math.max(300, srcDur * per))) : 400;
+    const screens = Math.round(vh / 100);
+    $('#lenOut').textContent = srcDur ? `حوالي ${screens} سحبة` : '';
+    scrub.style.height = `calc(${vh} * 1svh)`;
+    if (!CSS.supports('height', '1svh')) scrub.style.height = vh + 'vh';
+    dirty = true;
+  }
+  $('#spd').addEventListener('change', () => { applyLength(); saveSettings(); });
+
+  const smFactor = () => 0.55 * Math.pow(0.72, pick('sm') - 1);
+  $('#sm').addEventListener('change', saveSettings);
+
+  $('#fit').addEventListener('change', () => { dirty = true; saveSettings(); });
+
+  // The doctor's choices are remembered on this device.
+  const DEFAULTS = { q: '10', spd: '30', sm: '6', fit: 'auto', cap: $('#capText').value };
+  const KEY = 'clinic-settings-ar';
+  function setRadio(n, v) { const r = document.querySelector(`input[name=${n}][value="${v}"]`); if (r) r.checked = true; }
+  function saveSettings() {
+    try { localStorage.setItem(KEY, JSON.stringify({ q: String(pick('q')), spd: String(pick('spd')), sm: String(pick('sm')), fit: document.querySelector('input[name=fit]:checked').value, cap: $('#capText').value })); } catch (e) {}
+  }
+  function loadSettings(o) { ['q', 'spd', 'sm', 'fit'].forEach(k => setRadio(k, o[k])); if (typeof o.cap === 'string') $('#capText').value = o.cap; }
+  try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) loadSettings(saved); } catch (e) {}
+  updateQNote();
+  function resetSettings() {
+    loadSettings(DEFAULTS); saveSettings(); applyLength(); buildCaptions(); dirty = true;
+  }
+
+  let caps = [];
+  function buildCaptions() {
+    const box = $('#caps'); box.innerHTML = '';
+    caps = $('#capText').value.split('\n').map(s => s.trim()).filter(Boolean).map(text => {
+      const d = document.createElement('div'); d.className = 'cap'; d.textContent = text; box.appendChild(d); return d;
+    });
+    dirty = true;
+  }
+  $('#capText').addEventListener('input', () => { buildCaptions(); saveSettings(); });
+
+  // Canvas follows the real size of the stage (handles phone bars, rotation, split screen).
+  function sizeCanvas() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const W = Math.max(1, Math.round(sticky.clientWidth * dpr)), H = Math.max(1, Math.round(sticky.clientHeight * dpr));
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    dirty = true;
+  }
+  new ResizeObserver(sizeCanvas).observe(sticky);
+  addEventListener('orientationchange', () => setTimeout(sizeCanvas, 250));
+
+  document.addEventListener('click', e => {
+    const s = e.target.closest('a[data-sheet]');
+    if (s) { e.preventDefault(); openSheet(s.getAttribute('href')); return; }
+    const h = e.target.closest('a[href^="#"]:not([data-act])');
+    if (h && h.getAttribute('href').length > 1) {
+      const t = document.querySelector(h.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+      return;
+    }
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    e.preventDefault();
+    if (a.dataset.act === 'top') scrollTo({ top: 0, behavior: 'smooth' });
+    if (a.dataset.act === 'restart') { closeSheet(); restart(); }
+    if (a.dataset.act === 'reset') resetSettings();
+  });
+
+  // ---------- other pages open in a sheet, so the frames stay in memory ----------
+  const sheet = $('#sheet'), sheetFrame = $('#sheetFrame');
+  let sheetFrom = null;
+  function openSheet(url) {
+    sheetFrom = document.activeElement;
+    sheetFrame.src = url;
+    sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('locked');
+    $('#sheetX').focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    if (!sheet.classList.contains('open')) return;
+    sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('locked');
+    setTimeout(() => { if (!sheet.classList.contains('open')) sheetFrame.src = 'about:blank'; }, 300);
+    sheetFrom?.focus?.({ preventScroll: true });
+  }
+  $('#sheetX').addEventListener('click', closeSheet);
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  // Messages from the page inside the sheet: close it, or jump to a section here.
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
+    if (e.data.type === 'close') closeSheet();
+    if (e.data.type === 'goto') {
+      closeSheet();
+      const t = document.getElementById(String(e.data.id));
+      if (t) setTimeout(() => t.scrollIntoView({ behavior: 'smooth' }), 320);
+    }
+  });
+
+  // ---------- rail: mark where you are ----------
+  const railLinks = [...document.querySelectorAll('.rail a')];
+  function markRail() {
+    const line = innerHeight * 0.4;   // a section counts as "here" once its top passes 40% of the screen
+    const past = el => el.offsetParent !== null && el.getBoundingClientRect().top <= line;
+    let on = railLinks[0];
+    if (past($('#contact'))) on = railLinks[4];
+    else if (past($('#offer'))) on = railLinks[3];
+    railLinks.forEach(l => l.classList.toggle('on', l === on));
+    document.documentElement.classList.toggle('past-video', past($('.landing')));
+  }
+  addEventListener('scroll', markRail, { passive: true });
+  markRail();
+
+  // ---------- lead form (demo: saved on this device only) ----------
+  const lead = $('#lead');
+  const fieldErr = (el, msg) => {
+    el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    const em = el.parentElement.querySelector('em'); if (em) em.textContent = msg || '';
+  };
+  function checkLead() {
+    const f = lead.elements; let first = null;
+    const name = f.name.value.trim(), phone = f.phone.value.replace(/[\s\-()]/g, ''), email = f.email.value.trim();
+    const nOk = name.length >= 2, pOk = /^\+?\d{8,15}$/.test(phone), eOk = !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    fieldErr(f.name, nOk ? '' : 'اكتب اسمك لو سمحت.'); if (!nOk) first ??= f.name;
+    fieldErr(f.phone, pOk ? '' : 'اكتب رقم الموبايل أرقام بس، مثلًا 01012345678.'); if (!pOk) first ??= f.phone;
+    fieldErr(f.email, eOk ? '' : 'الإيميل ده شكله ناقص.'); if (!eOk) first ??= f.email;
+    $('#okErr').textContent = f.ok.checked ? '' : 'علّم على المربع علشان نقدر نكلمك.'; if (!f.ok.checked) first ??= f.ok;
+    return first;
+  }
+  lead.addEventListener('submit', e => {
+    e.preventDefault();
+    const bad = checkLead(); if (bad) { bad.focus(); return; }
+    const f = lead.elements;
+    const entry = { name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(),
+      interest: f.interest.value, via: f.via.value, note: f.note.value.trim(), at: new Date().toISOString() };
+    try { const all = JSON.parse(localStorage.getItem('clinic-leads') || '[]'); all.push(entry); localStorage.setItem('clinic-leads', JSON.stringify(all)); } catch {}
+    $('#doneName').textContent = entry.name.split(' ')[0];
+    $('#doneWa').href = 'https://wa.me/201000000000?text=' + encodeURIComponent(`أهلًا سمايل لاب، أنا ${entry.name}. لسه حاجز بخصوص: ${entry.interest} (أنسب وقت: ${entry.via}).`);
+    lead.classList.add('hidden'); $('#leadDone').classList.remove('hidden'); $('#leadDone').focus();
+  });
+  lead.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid') === 'true') checkLead(); });
+  $('#leadAgain').addEventListener('click', () => {
+    lead.reset(); [...lead.elements].forEach(el => el.removeAttribute?.('aria-invalid'));
+    lead.querySelectorAll('em').forEach(x => x.textContent = ''); $('#okErr').textContent = '';
+    $('#leadDone').classList.add('hidden'); lead.classList.remove('hidden'); lead.elements.name.focus();
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#work').classList.contains('hidden')) restart(); });
+
+  // ---------- frame cache ----------
+  function request(i) {
+    if (i < 0 || i >= N || cache.has(i) || pending.has(i)) return;
+    pending.add(i);
+    const gen = frames;
+    createImageBitmap(frames[i]).then(b => {
+      pending.delete(i);
+      if (gen !== frames) { b.close(); return; }
+      cache.set(i, b); dirty = true; evict();
+    }).catch(() => pending.delete(i));
+  }
+  function evict() {
+    if (cache.size <= CACHE_MAX) return;
+    const ks = [...cache.keys()].sort((a, b) => Math.abs(b - cur) - Math.abs(a - cur));
+    for (const k of ks) {
+      if (cache.size <= CACHE_MAX) break;
+      const b = cache.get(k); if (b === lastBmp) continue;
+      b.close(); cache.delete(k);
+    }
+  }
+
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+  function progress() {
+    const r = scrub.getBoundingClientRect();
+    const span = scrub.offsetHeight - sticky.clientHeight;
+    if (span <= 0) return 0;
+    const q = clamp(-r.top / span, 0, 1);
+    return q > 0.995 ? 1 : q < 0.005 ? 0 : q;
+  }
+
+  let lastP = -1, dir = 1;
+  function loop(now) {
+    if ($('#view').classList.contains('hidden') || !N) { running = false; return; }
+    const dt = Math.min(64, now - lastT); lastT = now;
+    const p = progress();
+    if (p !== lastP) { dir = p >= lastP ? 1 : -1; lastP = p; dirty = true; }
+
+    const target = p * (N - 1);
+    const k = 1 - Math.pow(1 - smFactor(), dt / 16.67);
+    cur += (target - cur) * k;
+    if (Math.abs(target - cur) < 0.02) cur = target;
+    const idx = clamp(Math.round(cur), 0, N - 1);
+
+    request(idx);
+    for (let d = 1; d <= AHEAD; d++) request(idx + d * dir);
+    for (let d = 1; d <= 3; d++) request(idx - d * dir);
+
+    const changed = dirty || idx !== shown;
+    const bmp = cache.get(idx);
+    if (bmp && changed) { draw(bmp); shown = idx; lastBmp = bmp; }
+    else if (!bmp && dirty && lastBmp) draw(lastBmp);
+
+    if (changed) {
+      $('#hud').textContent = `${String(Math.round(p * 100)).padStart(3, '0')}% · FR ${String(idx + 1).padStart(3, '0')} / ${String(N).padStart(3, '0')}`;
+      $('#prog').style.transform = `scaleX(${p})`;
+      $('#hint').style.opacity = p > 0.02 ? 0 : 1;
+      const n = caps.length;
+      caps.forEach((el, i) => {
+        const a = i / n, b = (i + 1) / n, f = (b - a) * 0.22;
+        const o = smooth(a, a + f, p) * (1 - smooth(b - f, b, p));
+        const first = i === 0 && p < a + f ? 1 : o;
+        const last = i === n - 1 && p > b - f ? 1 : first;
+        el.style.opacity = last;
+        el.style.transform = `translate(-50%, calc(-50% + ${(1 - last) * 24}px))`;
+      });
+    }
+    dirty = false;
+    requestAnimationFrame(loop);
+  }
+
+  // Auto: fill the screen when the shapes are close, show the whole video when they are far apart
+  // (for example a wide video on a tall phone), with a soft blurred copy behind it.
+  function fitMode(W, H, bw, bh) {
+    const m = document.querySelector('input[name=fit]:checked').value;
+    if (m !== 'auto') return m;
+    const r = (W / H) / (bw / bh);
+    return r > 0.72 && r < 1.4 ? 'fill' : 'whole';
+  }
+
+  function draw(bmp) {
+    const W = cv.width, H = cv.height, bw = bmp.width, bh = bmp.height;
+    const mode = fitMode(W, H, bw, bh);
+    $('#fitNote').textContent = mode === 'fill' ? 'مالي الشاشة' : 'بيعرض الفيديو كامل';
+    if (mode === 'fill') {
+      const s = Math.max(W / bw, H / bh), w = bw * s, h = bh * s;
+      ctx.drawImage(bmp, (W - w) / 2, (H - h) / 2, w, h);
+      return;
+    }
+    // blurred backdrop: shrink to a tiny canvas, then stretch it back up
+    blurX.drawImage(bmp, 0, 0, blurC.width, blurC.height);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    const sc = Math.max(W / bw, H / bh) * 1.1, cw = bw * sc, ch = bh * sc;
+    ctx.drawImage(blurC, (W - cw) / 2, (H - ch) / 2, cw, ch);
+    ctx.fillStyle = 'rgba(10,18,55,.45)'; ctx.fillRect(0, 0, W, H);
+    const s = Math.min(W / bw, H / bh), w = bw * s, h = bh * s;
+    ctx.drawImage(bmp, (W - w) / 2, (H - h) / 2, w, h);
+  }
+
+  window.loadFile = loadFile;   // handy for testing from the console
+  window.restart = restart;
+})();
+</script>
+</body>
+</html>
