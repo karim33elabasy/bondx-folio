@@ -10,6 +10,7 @@ Free scroll-video websites for dental clinics, built and hosted on Cloudflare.
 
 ## Layout
 
+- `SPEC.md` the full Phase 1 spec
 - `lab/` the original scroll-video prototype (English and Arabic RTL), deployed as a test Worker
 - The production Worker (API, editor, public sites, admin, Telegram bot) is added next
 
