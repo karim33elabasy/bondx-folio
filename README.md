@@ -12,7 +12,10 @@ Free scroll-video websites for dental clinics, built and hosted on Cloudflare.
 
 - `SPEC.md` the full Phase 1 spec
 - `lab/` the original scroll-video prototype (English and Arabic RTL), deployed as a test Worker
-- The production Worker (API, editor, public sites, admin, Telegram bot) is added next
+- `src/` the production Worker (router, Google OAuth, API, rendering, Telegram bot, media store)
+- `public/` the start page, editor, dashboard, admin and the clinic template (`public/t/`)
+- `migrations/` the D1 schema
+- `DEPLOY.md` how to redeploy
 
 ## Lab
 

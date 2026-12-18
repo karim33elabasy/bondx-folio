@@ -14,18 +14,19 @@
     "not_found_handling": "none"
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "bondx", "database_id": "PENDING", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "bondx", "database_id": "bec1ce04-096f-419e-8aa4-fca0dc27c74c", "migrations_dir": "migrations" }
   ],
   "kv_namespaces": [
-    { "binding": "MEDIA_KV", "id": "PENDING" }
+    { "binding": "MEDIA_KV", "id": "300a589428514813a56fdabc31cde66d" }
   ],
   "vars": {
     "GOOGLE_CLIENT_ID": "346572308724-1n108tje34f39113j7v8pikuj2p231c8.apps.googleusercontent.com",
     "APP_HOST": "app.bondxtech.net",
     "ROOT_DOMAIN": "bondxtech.net",
-    "SITE_MODE": "path"
+    "SITE_MODE": "host"
   },
   "routes": [
-    { "pattern": "app.bondxtech.net", "custom_domain": true }
+    { "pattern": "app.bondxtech.net", "custom_domain": true },
+    { "pattern": "*.bondxtech.net/*", "zone_id": "ef105c895d0c2441096a0fef27d3955f" }
   ]
 }
