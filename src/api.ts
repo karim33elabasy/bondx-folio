@@ -1,6 +1,6 @@
 // JSON API for the editor, the dashboard, the public sites and the admin panel.
 import type { Env, SiteRow, User } from './env';
-import { currentUser } from './auth';
+import { currentUser, sitesPerUser } from './auth';
 import { DEFAULT_LIMITS, IMAGE_SLACK, INSTRUCTIONS, MAX_PROMO_BYTES, MAX_SEGMENT_BYTES, PALETTES, demoConfig, type Limits } from './defaults';
 import {
   LIMIT_MESSAGES, LimitError, configMediaKeys, effectiveLimits, getSiteBySlug, globalLimits, sanitizeConfig, siteMode, siteUrl, siteUsage,
@@ -252,6 +252,42 @@ export async function handleApi(env: Env, req: Request, url: URL, exec: Executio
     return handleAdmin(c, u);
   }
 
+  // ---------- the signed-in user's own profile ----------
+  if (p === '/api/me' && m === 'GET') {
+    return json({ user: { id: u.id, email: u.email, name: u.name, picture: u.picture, phone: u.phone ?? '', clinic: u.clinic ?? '' } });
+  }
+  if (p === '/api/me' && m === 'PUT') {
+    const b = await readJson<any>(req, 8 * 1024);
+    const name = String(b?.name ?? '').trim().slice(0, 80);
+    const phone = String(b?.phone ?? '').replace(/[^\d+ ]/g, '').trim().slice(0, 20);
+    const clinic = String(b?.clinic ?? '').trim().slice(0, 100);
+    if (name.length < 2) return err(400, 'bad_name', 'اكتب اسمك (حرفين على الأقل).');
+    if (phone && !/^\+?\d[\d ]{7,18}$/.test(phone)) return err(400, 'bad_phone', 'رقم الموبايل مش مظبوط.');
+    await env.DB.prepare('UPDATE users SET name = ?, phone = ?, clinic = ? WHERE id = ?').bind(name, phone || null, clinic || null, u.id).run();
+    return json({ ok: true });
+  }
+  if (p === '/api/me/avatar' && (m === 'POST' || m === 'DELETE')) {
+    const old = u.picture && u.picture.startsWith('/m/u/') ? u.picture.slice(3) : null;
+    let pic: string | null = null;
+    if (m === 'POST') {
+      const type = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      const ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' } as Record<string, string>)[type];
+      if (!ext) return err(415, 'bad_type', 'الصورة لازم تكون JPG أو PNG أو WebP.');
+      const data = await req.arrayBuffer();
+      if (!data.byteLength || data.byteLength > 400 * 1024) return err(413, 'too_big', 'الصورة كبيرة، جرّب صورة أصغر.');
+      const key = `u/${u.id}/${randomId(10)}.${ext}`;
+      await store(env).put(key, data, type);
+      await env.DB.prepare('INSERT INTO media (key, site_id, user_id, kind, type, size, created_at) VALUES (?, NULL, ?, ?, ?, ?, ?)').bind(key, u.id, 'avatar', type, data.byteLength, now()).run();
+      pic = '/m/' + key;
+    }
+    await env.DB.prepare('UPDATE users SET picture = ? WHERE id = ?').bind(pic, u.id).run();
+    if (old) {
+      await store(env).delete([old]).catch(() => undefined);
+      await env.DB.prepare('DELETE FROM media WHERE key = ?').bind(old).run();
+    }
+    return json({ picture: pic });
+  }
+
   if (p === '/api/sites' && m === 'GET') {
     const rows = await env.DB.prepare('SELECT * FROM sites WHERE user_id = ? ORDER BY created_at DESC').bind(u.id).all<SiteRow>();
     return json({ sites: await Promise.all(rows.results.map(s => siteSummary(c, s))) });
@@ -263,7 +299,12 @@ export async function handleApi(env: Env, req: Request, url: URL, exec: Executio
     const problem = slugProblem(slug);
     if (problem) return err(400, 'bad_slug', problem);
     const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM sites WHERE user_id = ?').bind(u.id).first<{ n: number }>();
-    if ((count?.n ?? 0) >= 5 && !isAdmin(env, u.email)) return err(403, 'too_many_sites', 'عندك 5 مواقع بالفعل. كلم BondX لو محتاج أكتر.');
+    const max = await sitesPerUser(env);
+    if ((count?.n ?? 0) >= max && !isAdmin(env, u.email)) {
+      return err(403, 'too_many_sites', max === 1
+        ? 'حسابك فيه موقع واحد، وده الحد المتاح دلوقتي. لو محتاج موقع تاني كلمنا ونظبطهولك.'
+        : `حسابك وصل للحد المتاح (${max} مواقع). لو محتاج أكتر كلمنا ونظبطهولك.`);
+    }
     let cfg;
     try { cfg = sanitizeConfig(b?.config, await globalLimits(env)); } catch (e) { return limitErr(e); }
     // Media is uploaded after the site exists, so the new site starts without the draft's local files.
@@ -450,7 +491,10 @@ async function handleAdmin(c: Ctx, u: User): Promise<Response> {
   }
 
   if (p === '/settings' && m === 'GET') {
-    return json({ limits: await globalLimits(env), defaults: DEFAULT_LIMITS, promo: await getSetting<string | null>(env, 'promo_video', null) });
+    return json({
+      limits: await globalLimits(env), defaults: DEFAULT_LIMITS, promo: await getSetting<string | null>(env, 'promo_video', null),
+      sitesPerUser: await sitesPerUser(env), contact: await getSetting(env, 'contact', { whatsapp: '', email: '', telegram: '' }),
+    });
   }
   if (p === '/settings' && m === 'PUT') {
     const b = await readJson<any>(req);
@@ -461,6 +505,19 @@ async function handleAdmin(c: Ctx, u: User): Promise<Response> {
         if (Number.isFinite(v) && v >= 0) lim[k] = v;
       }
       await putSetting(env, 'limits', lim);
+    }
+    if (b && 'sitesPerUser' in b) {
+      const n = Number(b.sitesPerUser);
+      if (Number.isInteger(n) && n >= 1 && n <= 50) await putSetting(env, 'sites_per_user', n);
+    }
+    if (b?.contact && typeof b.contact === 'object') {
+      // Shown on bondxtech.net. Plain values only; the page builds the links.
+      const wa = String(b.contact.whatsapp || '').replace(/[^\d]/g, '').slice(0, 15);
+      const email = String(b.contact.email || '').trim().slice(0, 120);
+      const telegram = String(b.contact.telegram || '').trim().replace(/^@|^https:\/\/t\.me\//, '').slice(0, 40);
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err(400, 'bad_email', 'الإيميل مش مظبوط.');
+      if (telegram && !/^[A-Za-z0-9_]{4,40}$/.test(telegram)) return err(400, 'bad_telegram', 'يوزر تليجرام مش مظبوط.');
+      await putSetting(env, 'contact', { whatsapp: wa, email, telegram });
     }
     if (b && 'promo' in b) {
       const v = b.promo;
@@ -475,6 +532,18 @@ async function handleAdmin(c: Ctx, u: User): Promise<Response> {
     const tpl = url.searchParams.get('template') || 'clinic';
     if (!/^[a-z0-9-]{2,32}$/.test(tpl)) return err(400, 'bad_template');
     return uploadMedia(c, { siteId: null, userId: u.id, prefix: kind === 'promo' ? 'admin' : `t/${tpl}`, limits: null });
+  }
+
+  if (p === '/contact' && m === 'GET') {
+    const rows = await env.DB.prepare('SELECT c.*, u.email AS user_email FROM contact_messages c LEFT JOIN users u ON u.id = c.user_id ORDER BY c.created_at DESC LIMIT 500').all();
+    return json({ messages: rows.results });
+  }
+  const cm = /^\/contact\/([A-Za-z0-9_-]{6,32})$/.exec(p);
+  if (cm && m === 'PATCH') {
+    const b = await readJson<any>(req);
+    if (!['new', 'done'].includes(b?.status)) return err(400, 'bad_status');
+    await env.DB.prepare('UPDATE contact_messages SET status = ? WHERE id = ?').bind(b.status, cm[1]).run();
+    return json({ ok: true });
   }
 
   if (p === '/bondx-leads' && m === 'GET') {

@@ -12,7 +12,8 @@ No secret values are written here or anywhere in git.
 | Worker | `bondx-folio` |
 | D1 database | `bondx` (`bec1ce04-096f-419e-8aa4-fca0dc27c74c`), binding `DB` |
 | KV namespace | `bondx-media` (`300a589428514813a56fdabc31cde66d`), binding `MEDIA_KV` |
-| Custom domain | `app.bondxtech.net` |
+| Custom domains | `app.bondxtech.net` (app), `bondxtech.net` (company site, AR at `/`, EN at `/en`) |
+| www | `www.bondxtech.net` 301 to `bondxtech.net` |
 | Route | `*.bondxtech.net/*` (sites by host, `SITE_MODE=host`) |
 | DNS | proxied `AAAA * -> 100::` (mail records MX, SPF, DKIM, DMARC are untouched) |
 
@@ -116,3 +117,11 @@ npx wrangler r2 bucket create bondx-media
 
 Add a `send_email` binding named `SEND_EMAIL` in `wrangler.jsonc` and redeploy. Magic-link sign-in and lead emails switch on by themselves.
 Sending to any address needs Workers Paid; without it only verified Email Routing addresses receive mail.
+
+## Company site (bondxtech.net)
+
+Rendered by `src/www.ts`. Account state comes from `app.bondxtech.net/api/auth/me` through CORS with credentials (same site, so the Lax cookie is sent). The contact form posts to `bondxtech.net/api/contact`, is stored in `contact_messages` (migration 0004) and pings the Telegram admins. Messages show in Admin, tab الرسائل.
+
+Set in Admin > الإعدادات: sites per account (default 1), the contact WhatsApp, email and Telegram, and the hero video (`promo_video`). Until a video is uploaded the hero shows an animated placeholder.
+
+Local preview: `npx wrangler dev --port 8787 --var SITE_MODE:path --local-upstream localhost:8787`, then open `/www` and `/www/en`.

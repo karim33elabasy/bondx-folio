@@ -127,5 +127,57 @@
     } catch { return null; }
   }
 
-  window.BXUI = { esc, api, ApiError, modal, qrModal, qrUrl, waShare, copy, compressImage, dominantColor };
+  // ---------- account menu: every app page shows who is signed in ----------
+  /** Where people reach BondX: the contact form on the company site. */
+  function contactUrl(topic) {
+    const host = location.hostname.replace(/^app\./, '');
+    const base = /^(localhost|127\.0\.0\.1)$/.test(host) ? `${location.origin}/www` : `https://${host}`;
+    return `${base}/${topic ? `?topic=${encodeURIComponent(topic)}` : ''}#contact`;
+  }
+  /** Explains the one-site limit and offers the contact form. */
+  function limitModal(message) {
+    return modal(`<h2>موقع واحد لكل حساب</h2><p>${esc(message || 'حسابك فيه موقع واحد، وده الحد المتاح دلوقتي. لو محتاج موقع تاني لعيادة أو فرع تاني كلمنا ونظبطهولك.')}</p>
+      <div class="ed-row"><a class="btn" href="${contactUrl('more_sites')}">كلمنا</a><a class="btn ghost" href="/dashboard">موقعي الحالي</a></div>`);
+  }
+  const initials = n => (String(n || '').trim().split(/\s+/).slice(0, 2).map(w => Array.from(w)[0] || '').join('') || 'B').toUpperCase();
+  const LOGIN_G = '<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>';
+  /**
+   * Fills `el` with the account chip: a sign-in button for guests; for a signed-in person their photo and name,
+   * opening a menu with their website, dashboard, profile, a new site (or the one-site note) and sign out.
+   * `onLogin` opens the sign-in dialog of the page, if it has one.
+   */
+  function accountMenu(el, user, { onLogin, compact = false } = {}) {
+    if (!el) return;
+    if (!user) {
+      el.innerHTML = `<button class="btn ghost sm acct-in" type="button">${LOGIN_G}<span>دخول</span></button>`;
+      el.querySelector('button').addEventListener('click', () => (onLogin ? onLogin() : (location.href = '/?login=1&next=' + encodeURIComponent(location.pathname))));
+      return;
+    }
+    const av = user.picture ? `<img class="av" src="${esc(user.picture)}" alt="" referrerpolicy="no-referrer">` : `<span class="av">${esc(initials(user.name || user.email))}</span>`;
+    const site = user.sites?.[0];
+    el.innerHTML = `<button class="who${compact ? ' compact' : ''}" type="button" aria-haspopup="menu" aria-expanded="false" title="${esc(user.email)}">${av}<b>${esc(user.name || user.email)}</b><i class="dot" aria-label="داخل"></i></button>
+      <div class="amenu" role="menu" hidden>
+        <div class="mh"><b>${esc(user.name || 'حسابي')}</b><span dir="ltr">${esc(user.email)}</span><span class="ok">● انت داخل بالحساب ده</span></div>
+        ${(user.sites || []).map(s => `<a role="menuitem" href="${esc(s.url)}" target="_blank" rel="noopener">موقعي: ${esc(s.name)}</a>`).join('')}
+        ${site ? `<a role="menuitem" href="/edit/${esc(site.slug)}">عدّل موقعي</a>` : ''}
+        <a role="menuitem" href="/dashboard">لوحة التحكم</a>
+        <a role="menuitem" href="/dashboard#profile">حسابي وبياناتي</a>
+        ${user.canCreate ? '<a role="menuitem" href="/">اعمل موقع جديد</a>' : `<button role="menuitem" type="button" data-limit>اعمل موقع جديد <small class="lock">موقع واحد لكل حساب</small></button>`}
+        ${user.admin ? '<a role="menuitem" href="/admin">الأدمن</a>' : ''}
+        <a role="menuitem" href="${contactUrl()}">كلم BondX</a>
+        <button role="menuitem" type="button" class="out" data-out>خروج</button>
+      </div>`;
+    const btn = el.querySelector('.who'), menu = el.querySelector('.amenu');
+    const setOpen = o => { menu.hidden = !o; btn.setAttribute('aria-expanded', String(o)); };
+    btn.addEventListener('click', e => { e.stopPropagation(); setOpen(menu.hidden); });
+    document.addEventListener('click', e => { if (!menu.hidden && !e.target.closest('.amenu')) setOpen(false); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setOpen(false); btn.focus(); } });
+    menu.querySelector('[data-limit]')?.addEventListener('click', () => { setOpen(false); limitModal(); });
+    menu.querySelector('[data-out]').addEventListener('click', async () => {
+      await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
+      location.href = '/';
+    });
+  }
+
+  window.BXUI = { esc, api, ApiError, modal, qrModal, qrUrl, waShare, copy, compressImage, dominantColor, accountMenu, limitModal, contactUrl };
 })();

@@ -12,18 +12,20 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=4">
+<link rel="stylesheet" href="/css/app.css?v=6">
+<link rel="stylesheet" href="/css/acct.css?v=1">
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="/"><img src="/brand/logo-dark.png" alt="BondX Folio" width="175" height="30"><em>Admin</em></a>
-  <nav class="nav"><a class="btn ghost sm" href="/dashboard">لوحة التحكم</a></nav>
+  <nav class="nav"><div class="acct" id="acct"></div></nav>
 </div></header>
 <main class="wrap page">
   <div class="tabs" role="tablist" id="tabs">
     <button type="button" data-tab="stats" aria-selected="true">الإحصائيات</button>
     <button type="button" data-tab="sites">المواقع</button>
     <button type="button" data-tab="leads">طلبات BondX</button>
+    <button type="button" data-tab="messages">رسايل الموقع</button>
     <button type="button" data-tab="settings">الإعدادات والحدود</button>
     <button type="button" data-tab="templates">التصميمات</button>
     <button type="button" data-tab="telegram">تليجرام</button>
@@ -31,8 +33,8 @@
   <div id="pane"><p class="mute">بنحمّل…</p></div>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="/js/common.js?v=1"></script>
+<script src="/js/common.js?v=3"></script>
 <script src="/js/encoder.js?v=1"></script>
-<script src="/js/admin.js?v=4"></script>
+<script src="/js/admin.js?v=5"></script>
 </body>
 </html>

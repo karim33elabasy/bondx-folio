@@ -1,0 +1,28 @@
+/* Account chip and menu, shared by the start page, the dashboard, the admin panel and the editor. */
+.acct{position:relative;display:flex}
+.acct-in .ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[dir=rtl] .acct-in .ico{transform:scaleX(-1)}
+.who{display:inline-flex;align-items:center;gap:8px;min-height:40px;max-width:220px;padding:3px 12px 3px 3px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,transparent);color:var(--ink);cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font:inherit}
+[dir=rtl] .who{padding:3px 3px 3px 12px}
+.who:hover{border-color:var(--accent)}
+.who .av{width:32px;height:32px}
+.av{border-radius:50%;object-fit:cover;flex:none;background:var(--accent);color:var(--on-accent,#fff);display:grid;place-items:center;font-family:var(--fh);font-weight:700;font-size:13px}
+.who b{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .dot{width:8px;height:8px;border-radius:50%;background:#4BE3A6;flex:none;box-shadow:0 0 0 3px rgba(75,227,166,.25)}
+.who.compact{padding:3px!important;gap:0}
+.who.compact b,.who.compact .dot{display:none}
+.amenu{position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:80;width:290px;padding:8px;border-radius:16px;background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.5);display:grid;gap:2px;text-align:start}
+.amenu[hidden]{display:none}
+.amenu .mh{display:grid;gap:2px;padding:10px 10px 12px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.amenu .mh b{font-family:var(--fh);font-size:15px}
+.amenu .mh span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.amenu .mh .ok{color:#4BE3A6}
+.amenu a,.amenu button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 10px;border-radius:10px;border:0;background:none;color:var(--ink);cursor:pointer;text-align:start;font:inherit;font-size:15px;text-decoration:none;width:100%}
+.amenu a:hover,.amenu button:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.amenu .lock{font-size:11px;color:var(--mute);padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.amenu .out{color:#FF7A8A}
+@media (max-width:640px){
+  .who b,.who .dot{display:none}
+  .who,[dir=rtl] .who{padding:3px}
+  .amenu{position:fixed;top:calc(68px + env(safe-area-inset-top,0px));inset-inline:12px;width:auto}
+}

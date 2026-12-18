@@ -1,6 +1,7 @@
 // Hand-written Google OAuth (authorization code flow with a state cookie) and email magic links.
 import type { Env, User } from './env';
-import { appOrigin, cookie, err, isAdmin, isSecure, json, now, randomId, readJson, redirect, setCookie, sha256 } from './util';
+import { appOrigin, cookie, err, getSetting, isAdmin, isSecure, json, now, randomId, readJson, redirect, setCookie, sha256 } from './util';
+import { siteUrl } from './sites';
 
 const SESSION_COOKIE = 'bx_s';
 const STATE_COOKIE = 'bx_st';
@@ -17,10 +18,10 @@ export async function currentUser(env: Env, req: Request): Promise<User | null> 
   if (!tok || tok.length > 100) return null;
   const h = await sha256(tok);
   const r = await env.DB.prepare(
-    'SELECT u.id, u.email, u.name, u.picture, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?'
+    'SELECT u.id, u.email, u.name, u.picture, u.phone, u.clinic, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?'
   ).bind(h).first<User & { expires_at: number }>();
   if (!r || r.expires_at < now()) return null;
-  return { id: r.id, email: r.email, name: r.name, picture: r.picture };
+  return { id: r.id, email: r.email, name: r.name, picture: r.picture, phone: r.phone ?? null, clinic: r.clinic ?? null };
 }
 
 async function startSession(env: Env, userId: string, url: URL): Promise<string> {
@@ -38,7 +39,7 @@ async function upsertUser(env: Env, email: string, name: string | null, picture:
   email = email.toLowerCase();
   const existing = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first<{ id: string }>();
   if (existing) {
-    await env.DB.prepare('UPDATE users SET name = COALESCE(?, name), picture = COALESCE(?, picture), google_sub = COALESCE(google_sub, ?) WHERE id = ?')
+    await env.DB.prepare('UPDATE users SET name = COALESCE(name, ?), picture = COALESCE(picture, ?), google_sub = COALESCE(google_sub, ?) WHERE id = ?')
       .bind(name, picture, sub, existing.id).run();
     return existing.id;
   }
@@ -52,8 +53,25 @@ function redirectUri(env: Env, url: URL): string {
   return `${appOrigin(env, url)}/api/auth/callback/google`;
 }
 
+/** Sites a normal account may have (admins have no limit). Admins change it in the panel. */
+export async function sitesPerUser(env: Env): Promise<number> {
+  const n = await getSetting<number>(env, 'sites_per_user', 1);
+  return Number.isInteger(n) && n >= 1 && n <= 50 ? n : 1;
+}
+
+/** bondxtech.net shows who is signed in and can sign out, so these two endpoints answer it with credentials. */
+function corsFor(env: Env, req: Request): Record<string, string> {
+  const o = req.headers.get('origin') || '';
+  const ok = o === `https://${env.ROOT_DOMAIN}` || o === `https://www.${env.ROOT_DOMAIN}`;
+  return ok ? { 'access-control-allow-origin': o, 'access-control-allow-credentials': 'true', 'access-control-allow-methods': 'GET, POST', 'access-control-max-age': '600', vary: 'Origin' } : { vary: 'Origin' };
+}
+
 export async function handleAuth(env: Env, req: Request, url: URL): Promise<Response | null> {
   const p = url.pathname;
+
+  if ((p === '/api/auth/me' || p === '/api/auth/logout') && req.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: corsFor(env, req) });
+  }
 
   if (p === '/api/auth/google' && req.method === 'GET') {
     if (!env.GOOGLE_CLIENT_SECRET) return err(503, 'google_not_configured', 'تسجيل الدخول بجوجل مش متظبط لسه.');
@@ -134,17 +152,30 @@ export async function handleAuth(env: Env, req: Request, url: URL): Promise<Resp
   }
 
   if (p === '/api/auth/logout' && req.method === 'POST') {
+    // Only our own pages may sign someone out.
+    const o = req.headers.get('origin');
+    if (o && o !== url.origin && !corsFor(env, req)['access-control-allow-origin']) return err(403, 'bad_origin');
     const tok = cookie(req, SESSION_COOKIE);
     if (tok) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(tok)).run();
-    return json({ ok: true }, 200, { 'set-cookie': setCookie(SESSION_COOKIE, '', { maxAge: 0, secure: isSecure(url) }) });
+    return json({ ok: true }, 200, { 'set-cookie': setCookie(SESSION_COOKIE, '', { maxAge: 0, secure: isSecure(url) }), ...corsFor(env, req) });
   }
 
   if (p === '/api/auth/me' && req.method === 'GET') {
     const u = await currentUser(env, req);
-    return json({
-      user: u ? { ...u, admin: isAdmin(env, u.email) } : null,
-      methods: { google: !!env.GOOGLE_CLIENT_SECRET, email: !!env.SEND_EMAIL },
-    });
+    let user: any = null;
+    if (u) {
+      const admin = isAdmin(env, u.email);
+      const rows = await env.DB.prepare('SELECT slug, status, config FROM sites WHERE user_id = ? ORDER BY created_at ASC LIMIT 20').bind(u.id).all<{ slug: string; status: string; config: string }>();
+      const origin = appOrigin(env, url);
+      const sites = rows.results.map(r => {
+        let name = r.slug;
+        try { name = JSON.parse(r.config)?.clinic?.name || r.slug; } catch { /* keep slug */ }
+        return { slug: r.slug, status: r.status, name, url: siteUrl(env, r.slug, origin) };
+      });
+      const max = await sitesPerUser(env);
+      user = { ...u, admin, sites, sitesMax: admin ? null : max, canCreate: admin || sites.length < max };
+    }
+    return json({ user, methods: { google: !!env.GOOGLE_CLIENT_SECRET, email: !!env.SEND_EMAIL } }, 200, { 'cache-control': 'no-store', ...corsFor(env, req) });
   }
 
   return null;

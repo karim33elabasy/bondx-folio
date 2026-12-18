@@ -138,9 +138,17 @@
         <button type="button" data-preview="phone" aria-label="معاينة موبايل" title="معاينة موبايل"><svg viewBox="0 0 24 24" class="ico"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></button>
         <button type="button" data-preview="desktop" aria-label="معاينة كمبيوتر" title="معاينة كمبيوتر"><svg viewBox="0 0 24 24" class="ico"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 20.5h8M12 17v3.5"/></svg></button>
       </div>
-      <a class="ed-link" href="${me ? '/dashboard' : '/'}" aria-label="${me ? 'لوحة التحكم' : 'الرئيسية'}" title="${me ? 'لوحة التحكم' : 'الرئيسية'}"><svg viewBox="0 0 24 24" class="ico"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></a>
+      <div class="acct" id="edAcct"></div>
       <button class="ed-pub" type="button" id="pubBtn"><span class="lg">${editSlug ? 'انشر التعديلات' : 'انشر موقعي'}</span><span class="sm">انشر</span></button>`;
     $('#pubBtn').addEventListener('click', publish);
+    window.BXUI.accountMenu($('#edAcct'), me, { compact: true, onLogin: loginStep });
+    // A new site from an account that already has one: say so now, not after all the work.
+    if (me && !editSlug && me.canCreate === false) {
+      const s0 = me.sites?.[0];
+      const m = modal(`<h2>انت عندك موقع بالفعل</h2><p>كل حساب ليه موقع واحد دلوقتي. تقدر تعدّل موقعك، أو تكلمنا لو محتاج موقع تاني لعيادة أو فرع تاني.</p>
+        <div class="ed-row">${s0 ? `<a class="btn" href="/edit/${esc(s0.slug)}">عدّل موقعي</a>` : ''}<a class="btn ghost" href="${window.BXUI.contactUrl('more_sites')}">كلمنا</a><button class="btn ghost" type="button" data-x>جرّب التصميم بس</button></div>`);
+      m.el.querySelector('[data-x]').addEventListener('click', m.close);
+    }
     $('#tbActs').addEventListener('click', e => { const b = e.target.closest('[data-preview]'); if (b) openPreview(b.dataset.preview); });
     const ed = document.createElement('aside');
     ed.id = 'ed'; ed.className = 'closed'; ed.setAttribute('aria-label', 'تعديل الموقع');
@@ -626,6 +634,7 @@
     }
     if (!me) return loginStep();
     if (editSlug) return doPublish(editSlug);
+    if (me.canCreate === false) return window.BXUI.limitModal();
     slugStep();
   }
 
@@ -682,6 +691,7 @@
         m.close();
         await doPublish(input.value.trim(), true);
       } catch (err) {
+        if (err.body?.error === 'too_many_sites') { m.close(); window.BXUI.limitModal(err.message); return; }
         msg.className = 'warn'; msg.textContent = err.message; go.disabled = false;
       }
     });

@@ -1,4 +1,5 @@
 // BondX Folio: one Worker for the app (app.bondxtech.net), the doctor sites and the API.
+import { handleContact, renderWww } from './www';
 import type { Env, SiteRow } from './env';
 import { currentUser, handleAuth } from './auth';
 import { handleApi } from './api';
@@ -65,18 +66,33 @@ async function siteRoutes(env: Env, req: Request, url: URL, exec: ExecutionConte
   return notFoundPage(JSON.parse(site.config));
 }
 
+const WWW_ASSET = /^\/(css\/www\.css|js\/www\.js|brand\/[a-z0-9-]+\.png|favicon\.ico|favicon-32\.png|apple-touch-icon\.png|site\.webmanifest|robots\.txt)$/;
+
+async function wwwRoutes(env: Env, req: Request, url: URL, app: string, prefix = ''): Promise<Response> {
+  const p = url.pathname;
+  if (p === '/' || p === '/en' || p === '/en/') return renderWww(env, url, p === '/' ? 'ar' : 'en', app, prefix);
+  if (p === '/api/contact') return handleContact(env, req, url);
+  if (WWW_ASSET.test(p)) return prefix ? redirect(p) : env.ASSETS.fetch(req);
+  // Anything else belongs to the app (old links, /edit, /dashboard ...).
+  return redirect(`${app}${p}${url.search}`, 302);
+}
+
 async function route(req: Request, env: Env, exec: ExecutionContext): Promise<Response> {
   const url = new URL(req.url);
   const p = url.pathname;
 
-  // The bare domain and www lead to the app, where the home page and everything else live
-  // (one origin, so sign-in and the video waiting in the browser keep working).
-  if (url.hostname === env.ROOT_DOMAIN || url.hostname === 'www.' + env.ROOT_DOMAIN) {
-    return redirect(`https://${env.APP_HOST}${p}${url.search}`, 302);
-  }
-
   // Shared by every host
   if (p.startsWith('/m/') && (req.method === 'GET' || req.method === 'HEAD')) return serveMedia(env, p.slice(3), req);
+
+  // bondxtech.net is the company site; www goes there. The app itself stays on APP_HOST, one origin, so
+  // sign-in and the video waiting in the browser keep working.
+  if (url.hostname === 'www.' + env.ROOT_DOMAIN) return redirect(`https://${env.ROOT_DOMAIN}${p}${url.search}`, 301);
+  if (url.hostname === env.ROOT_DOMAIN) return wwwRoutes(env, req, url, `https://${env.APP_HOST}`);
+  // While developing, the company site is at /www on localhost.
+  if (isLocal(url) && (p === '/www' || p.startsWith('/www/'))) {
+    const u2 = new URL(url); u2.pathname = p.slice(4) || '/';
+    return wwwRoutes(env, req, u2, url.origin, '/www');
+  }
   if (p === '/api/lead') return handleApi(env, req, url, exec);
 
   const slug = !isAppHost(env, url) ? hostSlug(env, url) : null;

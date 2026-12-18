@@ -54,12 +54,35 @@
       </tbody></table></div>`;
     },
 
+    async messages() {
+      const { messages } = await api('/api/admin/contact');
+      if (!messages.length) return '<p class="mute">لسه مفيش رسايل من bondxtech.net.</p>';
+      const TOP = { site: 'موقع على Folio', more_sites: 'أكتر من موقع', services: 'إعلانات وسوشيال وأنظمة', other: 'حاجة تانية' };
+      return `<div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الموضوع</th><th>الموبايل</th><th>الإيميل</th><th>الرسالة</th><th>اللغة</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody>
+        ${messages.map(x => `<tr><td>${esc(x.name)}</td><td>${TOP[x.topic] || esc(x.topic)}</td>
+          <td>${x.phone ? `<a class="ltr" href="tel:${esc(x.phone)}">${esc(x.phone)}</a> <a class="ed-btn sm" href="https://wa.me/${esc(String(x.phone).replace(/[^\d]/g, '').replace(/^0/, '20'))}" target="_blank" rel="noopener">واتساب</a>` : ''}</td>
+          <td>${x.email ? `<a class="ltr" href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : ''}</td><td style="white-space:pre-wrap;max-width:320px">${esc(x.message || '')}</td><td>${x.lang === 'en' ? 'EN' : 'ع'}</td><td>${fmt(x.created_at)}</td>
+          <td><select class="in" data-cm="${esc(x.id)}">${[['new', 'جديد'], ['done', 'اترد عليه']].map(([k, v]) => `<option value="${k}" ${x.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td></tr>`).join('')}
+      </tbody></table></div>`;
+    },
+
     async settings() {
       const s = await api('/api/admin/settings');
-      return `<form class="card" id="limForm" style="display:grid;gap:14px"><h2 style="font-size:20px">الحدود لكل المواقع</h2>
+      const c = s.contact || {};
+      return `<form class="card" id="siteForm" style="display:grid;gap:14px"><h2 style="font-size:20px">الحسابات وbondxtech.net</h2>
+        <div class="form-grid">
+          <label>عدد المواقع لكل حساب<input class="in" type="number" min="1" max="50" name="sitesPerUser" value="${s.sitesPerUser}"></label>
+          <label>واتساب BondX (بكود الدولة، مثلًا 2010…)<input class="in ltr" name="whatsapp" inputmode="tel" value="${esc(c.whatsapp || '')}"></label>
+          <label>إيميل BondX<input class="in ltr" type="email" name="email" value="${esc(c.email || '')}"></label>
+          <label>يوزر تليجرام للتواصل (من غير @)<input class="in ltr" name="telegram" value="${esc(c.telegram || '')}"></label>
+        </div>
+        <p class="mute">الحسابات اللي وصلت للحد بيظهرلها "كلمنا". التواصل ده بيظهر في قسم "كلمنا" في bondxtech.net، والفاضي مش بيظهر.</p>
+        <div class="row"><button class="btn sm" type="submit">احفظ</button></div></form>
+      <form class="card" id="limForm" style="display:grid;gap:14px"><h2 style="font-size:20px">الحدود لكل المواقع</h2>
         <div class="form-grid">${Object.keys(s.defaults).map(k => `<label>${LIMIT_NAMES[k] || k}<input class="in" type="number" min="0" name="${k}" value="${s.limits[k]}"></label>`).join('')}</div>
         <div class="row"><button class="btn sm" type="submit">احفظ الحدود</button><button class="ed-btn sm" type="button" id="limReset">رجّع الافتراضي</button></div></form>
-      <div class="card" style="display:grid;gap:12px"><h2 style="font-size:20px">فيديو البرومو في الصفحة الرئيسية</h2>
+      <div class="card" style="display:grid;gap:12px"><h2 style="font-size:20px">فيديو bondxtech.net (البرومو)</h2>
+        <p class="mute">بيظهر في أول bondxtech.net شغال لوحده من غير صوت، وفي صفحة البداية في التطبيق. لحد ما ترفعه، الصفحة بتعرض أنيميشن بداله.</p>
         <p class="mute">${s.promo ? `الحالي: <a class="ltr" href="${esc(s.promo)}" target="_blank" rel="noopener">${esc(s.promo)}</a>` : 'لسه مفيش، شغال بخلفية متحركة.'}</p>
         <div class="row"><button class="btn sm" type="button" id="promoUp">ارفع فيديو MP4 (لحد 24MB)</button>${s.promo ? '<button class="ed-btn sm" type="button" id="promoDel">شيله</button>' : ''}</div>
         <div class="pbar hidden" id="promoBar"><i></i></div></div>`;
@@ -136,6 +159,7 @@
     catch (err) { $('#pane').innerHTML = `<p class="mute">${esc(err.message)}</p>`; }
   }
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab); });
+  api('/api/auth/me').then(r => window.BXUI.accountMenu($('#acct'), r.user)).catch(() => {});
 
   const pickFile = accept => new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.onchange = () => res(i.files[0]); i.click(); });
 
@@ -236,6 +260,15 @@
     }
     if (e.target.id === 'tgBackfill') { e.preventDefault(); return runBackfill(e.target); }
     if (e.target.id === 'tgBroadcast') { e.preventDefault(); return runBroadcast(); }
+    if (e.target.id === 'siteForm') {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target));
+      try {
+        await api('/api/admin/settings', { method: 'PUT', body: { sitesPerUser: Number(fd.sitesPerUser), contact: { whatsapp: fd.whatsapp, email: fd.email, telegram: fd.telegram } } });
+        toast('اتحفظ ✓');
+      } catch (err) { toast(err.message); }
+      return;
+    }
     if (e.target.id !== 'limForm') return;
     e.preventDefault();
     const limits = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, Number(v)]));
@@ -243,6 +276,10 @@
   });
 
   document.addEventListener('change', async e => {
+    if (e.target.dataset.cm) {
+      try { await api(`/api/admin/contact/${e.target.dataset.cm}`, { method: 'PATCH', body: { status: e.target.value } }); toast('اتحدث ✓'); } catch (err) { toast(err.message); }
+      return;
+    }
     if (!e.target.dataset.bl) return;
     try { await api(`/api/admin/bondx-leads/${e.target.dataset.bl}`, { method: 'PATCH', body: { status: e.target.value } }); toast('اتحدث ✓'); } catch (err) { toast(err.message); }
   });

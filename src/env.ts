@@ -22,6 +22,8 @@ export interface User {
   email: string;
   name: string | null;
   picture: string | null;
+  phone?: string | null;
+  clinic?: string | null;
 }
 
 export interface SiteRow {

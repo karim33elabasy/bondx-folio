@@ -7,8 +7,11 @@
 
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 4000); }
 
+  // An account that already has its one site gets told before it starts a second one.
+  let blocked = null;
   async function useFile(f) {
     if (!f) return;
+    if (blocked) { window.BXUI.limitModal(); return; }
     if (!f.type.startsWith('video/') && !/\.(mp4|mov|webm|m4v)$/i.test(f.name)) { $('#err').textContent = 'الملف ده مش فيديو. جرّب MP4 أو MOV أو WebM.'; return; }
     $('#err').textContent = '';
     try {
@@ -55,12 +58,22 @@
 
   api('/api/auth/me').then(r => {
     methods = r.methods || methods;
+    window.BXUI.accountMenu($('#acct'), r.user, { onLogin: () => login() });
     if (r.user) {
-      $('#nav').innerHTML = `${r.user.admin ? '<a class="btn ghost sm" href="/admin">الأدمن</a>' : ''}<a class="btn sm" href="/dashboard">لوحة التحكم</a>`;
+      const s0 = r.user.sites?.[0];
+      if (!r.user.canCreate) {
+        blocked = true;
+        $('#hasSite').innerHTML = `<b>أهلًا ${esc(r.user.name || '')}، انت عندك موقع بالفعل${s0 ? `: ${esc(s0.name)}` : ''}.</b>
+          <span class="mute">كل حساب ليه موقع واحد دلوقتي. لو محتاج موقع تاني كلمنا.</span>
+          <span class="row">${s0 ? `<a class="btn sm" href="/edit/${esc(s0.slug)}">عدّل موقعي</a><a class="btn ghost sm" href="${esc(s0.url)}" target="_blank" rel="noopener">افتح موقعي</a>` : ''}<a class="btn ghost sm" href="${window.BXUI.contactUrl('more_sites')}">كلمنا</a></span>`;
+        $('#hasSite').classList.remove('hidden');
+      }
     } else if (params.get('login') === '1') {
       login(params.get('next') || '/dashboard');
     }
   }).catch(() => {});
+  // Templates also start a new site.
+  document.addEventListener('click', e => { if (blocked && e.target.closest('.tpl')) { e.preventDefault(); window.BXUI.limitModal(); } });
 
   if (params.get('login') === 'failed') toast('الدخول مكملش. جرّب تاني.');
   if (params.get('login') === 'expired') toast('الرابط ده انتهى. اطلب رابط جديد.');

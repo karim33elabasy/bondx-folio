@@ -15,12 +15,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=4">
+<link rel="stylesheet" href="/css/app.css?v=6">
+<link rel="stylesheet" href="/css/acct.css?v=1">
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="/"><img src="/brand/logo-dark.png" alt="BondX Folio" width="175" height="30"></a>
-  <nav class="nav" id="nav"><button class="btn ghost sm" type="button" id="loginBtn">دخول</button></nav>
+  <nav class="nav" id="nav"><a class="btn ghost sm about-link" href="https://bondxtech.net">عن BondX</a><div class="acct" id="acct"><button class="btn ghost sm" type="button" id="loginBtn">دخول</button></div></nav>
 </div></header>
 
 <main>
@@ -31,6 +32,7 @@
       <span class="btn">ارفع فيديو عيادتك</span>
     </div>
     <p class="err" id="err" role="alert"></p>
+    <div class="has-site hidden" id="hasSite" role="status"></div>
     <div class="resume hidden" id="resume"><span>عندك موقع لسه بتعمله.</span><a class="btn sm" href="/edit">كمّل من مكان ما وقفت</a></div>
     <div class="or-line">أو ابدأ بتصميم جاهز</div>
     <div class="tpls" id="tpls"></div>
@@ -72,8 +74,8 @@
 <footer class="foot"><div class="wrap"><span>© BondX</span><a href="https://bondxtech.com" target="_blank" rel="noopener">bondxtech.com</a></div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="file" accept="video/*" hidden>
-<script src="/js/common.js?v=1"></script>
+<script src="/js/common.js?v=3"></script>
 <script src="/js/idb.js?v=1"></script>
-<script src="/js/start.js?v=1"></script>
+<script src="/js/start.js?v=2"></script>
 </body>
 </html>

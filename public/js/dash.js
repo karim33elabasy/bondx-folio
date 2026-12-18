@@ -2,9 +2,9 @@
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
-  const { esc, api, qrModal, copy, modal } = window.BXUI;
+  const { esc, api, qrModal, copy, modal, accountMenu, limitModal, contactUrl, compressImage } = window.BXUI;
   const STATUS = { new: 'جديد', called: 'اتصلت بيه', booked: 'اتحجز', cancelled: 'ملغي' };
-  let sites = [], cur = null, leads = [];
+  let sites = [], cur = null, leads = [], meUser = null;
 
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3500); }
   const fmtDate = ms => new Date(ms).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
@@ -13,11 +13,12 @@
   async function load() {
     const me = await api('/api/auth/me');
     if (!me.user) { location.href = '/?login=1&next=/dashboard'; return; }
-    $('#who').textContent = me.user.email;
-    if (me.user.admin) $('#adminLink').classList.remove('hidden');
+    meUser = me.user;
+    accountMenu($('#acct'), me.user);
     sites = (await api('/api/sites')).sites;
     if (!sites.length) {
-      $('#main').innerHTML = `<div class="card empty"><h1>لسه معندكش موقع</h1><p class="mute">ارفع فيديو عيادتك وخد موقعك في 5 دقايق.</p><a class="btn" href="/">ابدأ موقعك</a></div>`;
+      $('#main').innerHTML = `${hello()}<div class="card empty"><h1>لسه معندكش موقع</h1><p class="mute">ارفع فيديو عيادتك وخد موقعك في 5 دقايق.</p><a class="btn" href="/">ابدأ موقعك</a></div>${profileHtml()}`;
+      afterRender();
       return;
     }
     const want = new URLSearchParams(location.search).get('site');
@@ -29,7 +30,7 @@
     leads = (await api(`/api/sites/${cur.slug}/leads`)).leads;
     const s = cur, c = s.config, l = s.limits;
     const pct = Math.min(100, (s.usage.bytes / 1048576 / l.storageMB) * 100);
-    $('#main').innerHTML = `
+    $('#main').innerHTML = `${hello()}
       ${sites.length > 1 ? `<div class="tabs">${sites.map(x => `<button type="button" data-site="${esc(x.slug)}" aria-selected="${x.slug === s.slug}">${esc(x.config.clinic.name || x.slug)}</button>`).join('')}</div>` : ''}
       <section class="card site-card">
         <div class="site-head"><h2>${esc(c.clinic.name)}</h2><span class="badge ${s.status}">${{ live: 'منشور', draft: 'مسودة', disabled: 'متوقف' }[s.status]}</span></div>
@@ -64,7 +65,7 @@
         <div class="sw-row"><div><b>تليجرام</b><p class="mute" style="font-size:14px">${s.telegram.linked ? 'مربوط ✓' : s.telegram.available ? 'مش مربوط' : 'تليجرام لسه مش متاح، قريب.'}</p></div>
           <div class="row">${s.telegram.linked ? '<button class="ed-btn sm" type="button" data-tg-off>افصل</button>' : s.telegram.available ? '<button class="ed-btn sm" type="button" data-tg-on>اربط تليجرام</button>' : ''}
           <label class="switch"><input type="checkbox" data-n="telegram" ${s.notify.telegram !== false ? 'checked' : ''} aria-label="تليجرام"><i></i></label></div></div>
-        <div class="sw-row"><div><b>الإيميل</b><p class="mute" style="font-size:14px">${s.email.available ? 'هيوصلك على ' + esc($('#who').textContent) : 'الإيميل مش متاح دلوقتي.'}</p></div>
+        <div class="sw-row"><div><b>الإيميل</b><p class="mute" style="font-size:14px">${s.email.available ? 'هيوصلك على ' + esc(meUser.email) : 'الإيميل مش متاح دلوقتي.'}</p></div>
           <label class="switch"><input type="checkbox" data-n="email" ${s.notify.email ? 'checked' : ''} ${s.email.available ? '' : 'disabled'} aria-label="الإيميل"><i></i></label></div>
         <div class="sw-row"><div><b>حجز جديد</b><p class="mute" style="font-size:14px">ابعتلي لما حد يحجز من الموقع.</p></div>
           <label class="switch"><input type="checkbox" data-n="lead" ${s.notify.events?.lead !== false ? 'checked' : ''} aria-label="حجز جديد"><i></i></label></div>
@@ -80,8 +81,61 @@
         <h2 style="font-size:22px">عايز عيادتك تكبر أكتر؟</h2>
         <p class="mute" style="margin:6px 0 14px">BondX بتعمل إعلانات، وسوشيال ميديا، وأنظمة حجز وإدارة للعيادات. سيب طلبك ونكلمك.</p>
         <button class="btn" type="button" data-upsell>كلموني</button>
-      </section>`;
+      </section>
+      ${profileHtml()}`;
+    afterRender();
   }
+
+  /** Greeting with who is signed in, and the new-site button (or the one-site note). */
+  function hello() {
+    const u = meUser;
+    const av = u.picture ? `<img class="av" src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">` : `<span class="av">${esc((u.name || u.email).trim().slice(0, 1).toUpperCase())}</span>`;
+    return `<section class="hello">
+      <div class="hello-who">${av}<div><h1>أهلًا${u.name ? '، ' + esc(u.name) : ''}</h1><p class="mute">داخل بـ <span dir="ltr">${esc(u.email)}</span> · <a href="#profile">عدّل بياناتك</a></p></div></div>
+      <div class="row">${u.canCreate ? '<a class="btn ghost sm" href="/">+ موقع جديد</a>' : `<button class="btn ghost sm" type="button" data-newsite>+ موقع جديد</button><span class="mute small">موقع واحد لكل حساب</span>`}</div>
+    </section>`;
+  }
+
+  function profileHtml() {
+    const u = meUser;
+    return `<section class="card" id="profile">
+      <h2 style="font-size:20px;margin-bottom:4px">حسابي وبياناتي</h2>
+      <p class="mute" style="margin-bottom:16px">البيانات دي بتساعد فريق BondX يكلمك، ومش بتظهر في موقعك.</p>
+      <form class="profile" id="profileForm">
+        <div class="pf-photo">${u.picture ? `<img class="av big" src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">` : `<span class="av big">${esc((u.name || u.email).trim().slice(0, 1).toUpperCase())}</span>`}
+          <div class="row"><button class="ed-btn sm" type="button" data-avatar>${u.picture ? 'غيّر الصورة' : 'ضيف صورة'}</button>${u.picture ? '<button class="ed-btn sm" type="button" data-avatar-del>شيلها</button>' : ''}</div></div>
+        <div class="pf-fields">
+          <label class="fld"><span>اسمك</span><input class="in" name="name" maxlength="80" required value="${esc(u.name || '')}" autocomplete="name"></label>
+          <label class="fld"><span>رقم الموبايل</span><input class="in ltr" name="phone" type="tel" inputmode="tel" maxlength="20" value="${esc(u.phone || '')}" autocomplete="tel"></label>
+          <label class="fld"><span>اسم العيادة أو المكان</span><input class="in" name="clinic" maxlength="100" value="${esc(u.clinic || '')}"></label>
+          <label class="fld"><span>الإيميل</span><input class="in ltr" value="${esc(u.email)}" disabled></label>
+          <div class="row"><button class="btn sm" type="submit">احفظ</button><span class="mute small" id="pfMsg" role="status"></span></div>
+        </div>
+      </form>
+      <div class="pf-foot"><a href="${contactUrl()}">كلم BondX</a><button class="ed-btn sm danger-t" type="button" data-signout>خروج من الحساب</button></div>
+    </section>`;
+  }
+
+  async function afterRender() {
+    // Profile fields that /api/auth/me does not carry.
+    if (meUser.phone === undefined) {
+      const r = await api('/api/me').catch(() => null);
+      if (r) { Object.assign(meUser, r.user); const f = $('#profileForm'); if (f) { f.phone.value = r.user.phone || ''; f.clinic.value = r.user.clinic || ''; } }
+    }
+    if (location.hash === '#profile') $('#profile')?.scrollIntoView();
+  }
+
+  document.addEventListener('submit', async e => {
+    if (e.target.id !== 'profileForm') return;
+    e.preventDefault();
+    const f = e.target, msg = $('#pfMsg');
+    try {
+      await api('/api/me', { method: 'PUT', body: { name: f.name.value, phone: f.phone.value, clinic: f.clinic.value } });
+      Object.assign(meUser, { name: f.name.value.trim(), phone: f.phone.value.trim(), clinic: f.clinic.value.trim() });
+      accountMenu($('#acct'), meUser);
+      msg.textContent = 'اتحفظ ✓';
+    } catch (err) { msg.textContent = err.message; }
+  });
 
   const statusSel = x => `<select class="in" data-lead="${esc(x.id)}" aria-label="الحالة">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${x.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
 
@@ -104,6 +158,23 @@
     const t = e.target.closest('button,a'); if (!t) return;
     const d = t.dataset;
     try {
+      if ('newsite' in d) { limitModal(); return; }
+      if ('signout' in d) { await api('/api/auth/logout', { method: 'POST' }).catch(() => {}); location.href = '/'; return; }
+      if ('avatar' in d || 'avatarDel' in d) {
+        let r;
+        if ('avatarDel' in d) r = await api('/api/me/avatar', { method: 'DELETE' });
+        else {
+          const file = await new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = () => res(i.files[0]); i.click(); });
+          if (!file) return;
+          const blob = await compressImage(file, { maxEdge: 400, targetKB: 120, type: 'image/jpeg' });
+          r = await api('/api/me/avatar', { method: 'POST', raw: blob, type: blob.type || 'image/jpeg' });
+        }
+        meUser.picture = r.picture;
+        accountMenu($('#acct'), meUser);
+        if (cur) await render(); else location.reload();
+        toast('اتحفظت ✓');
+        return;
+      }
       if (d.site) { cur = sites.find(s => s.slug === d.site); history.replaceState(null, '', `?site=${cur.slug}`); await render(); }
       if ('copy' in d) copy(cur.url, t);
       if ('qrSite' in d) qrModal({ link: cur.url, title: cur.config.clinic.name });
@@ -125,6 +196,5 @@
     } catch (err) { toast(err.message); }
   });
 
-  $('#logout').addEventListener('click', async () => { await api('/api/auth/logout', { method: 'POST' }).catch(() => {}); location.href = '/'; });
   load().catch(err => { $('#main').innerHTML = `<p class="mute">${esc(err.message)}</p>`; });
 })();
