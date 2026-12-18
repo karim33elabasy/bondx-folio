@@ -69,6 +69,12 @@ async function route(req: Request, env: Env, exec: ExecutionContext): Promise<Re
   const url = new URL(req.url);
   const p = url.pathname;
 
+  // The bare domain and www lead to the app, where the home page and everything else live
+  // (one origin, so sign-in and the video waiting in the browser keep working).
+  if (url.hostname === env.ROOT_DOMAIN || url.hostname === 'www.' + env.ROOT_DOMAIN) {
+    return redirect(`https://${env.APP_HOST}${p}${url.search}`, 302);
+  }
+
   // Shared by every host
   if (p.startsWith('/m/') && (req.method === 'GET' || req.method === 'HEAD')) return serveMedia(env, p.slice(3), req);
   if (p === '/api/lead') return handleApi(env, req, url, exec);

@@ -27,6 +27,7 @@
   },
   "routes": [
     { "pattern": "app.bondxtech.net", "custom_domain": true },
+    { "pattern": "bondxtech.net", "custom_domain": true },
     { "pattern": "*.bondxtech.net/*", "zone_id": "ef105c895d0c2441096a0fef27d3955f" }
   ]
 }
