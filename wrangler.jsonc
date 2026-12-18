@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bondx-folio",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "bondx", "database_id": "PENDING", "migrations_dir": "migrations" }
+  ],
+  "kv_namespaces": [
+    { "binding": "MEDIA_KV", "id": "PENDING" }
+  ],
+  "vars": {
+    "GOOGLE_CLIENT_ID": "346572308724-1n108tje34f39113j7v8pikuj2p231c8.apps.googleusercontent.com",
+    "APP_HOST": "app.bondxtech.net",
+    "ROOT_DOMAIN": "bondxtech.net",
+    "SITE_MODE": "path"
+  },
+  "routes": [
+    { "pattern": "app.bondxtech.net", "custom_domain": true }
+  ]
+}

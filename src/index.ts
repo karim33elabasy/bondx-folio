@@ -1,0 +1,135 @@
+// BondX Folio: one Worker for the app (app.bondxtech.net), the doctor sites and the API.
+import type { Env, SiteRow } from './env';
+import { currentUser, handleAuth } from './auth';
+import { handleApi } from './api';
+import { qrSvg, safeColor } from './qr';
+import { disabledPage, notFoundPage, renderCard, renderInstruction, renderSite } from './render';
+import { getSiteBySlug, siteMode, siteUrl } from './sites';
+import { serveMedia } from './store';
+import { handleWebhook } from './telegram';
+import { appOrigin, err, isAdmin, isLocal, redirect } from './util';
+
+function isAppHost(env: Env, url: URL): boolean {
+  return url.hostname === env.APP_HOST || isLocal(url) || url.hostname.endsWith('.workers.dev');
+}
+
+/** <slug>.bondxtech.net -> slug */
+function hostSlug(env: Env, url: URL): string | null {
+  const suffix = '.' + env.ROOT_DOMAIN;
+  if (!url.hostname.endsWith(suffix)) return null;
+  const s = url.hostname.slice(0, -suffix.length);
+  return /^[a-z0-9-]{3,32}$/.test(s) ? s : null;
+}
+
+async function serveAsset(env: Env, req: Request, path: string): Promise<Response> {
+  const u = new URL(req.url);
+  u.pathname = path;
+  u.search = '';
+  return env.ASSETS.fetch(new Request(u.toString(), { headers: req.headers }));
+}
+
+function qr(env: Env, url: URL): Response {
+  const d = url.searchParams.get('d') || '';
+  let ok = false;
+  try {
+    const t = new URL(d);
+    ok = t.protocol === 'https:' && (t.hostname === env.APP_HOST || t.hostname.endsWith('.' + env.ROOT_DOMAIN))
+      || (isLocal(url) && t.origin === url.origin);
+  } catch { /* not a URL */ }
+  if (!ok || d.length > 300) return err(400, 'bad_qr');
+  return new Response(qrSvg(d, { fg: safeColor(url.searchParams.get('fg'), '#000000'), bg: safeColor(url.searchParams.get('bg'), '#ffffff') }), {
+    headers: { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' },
+  });
+}
+
+/** Routes inside one doctor site. `rest` is the path after the site root, starting with '/' or empty. */
+async function siteRoutes(env: Env, req: Request, url: URL, exec: ExecutionContext, site: SiteRow | null, base: string, rest: string): Promise<Response> {
+  if (!site) return notFoundPage();
+  if (site.status === 'disabled') return disabledPage();
+  if (site.status !== 'live') {
+    // Drafts are visible only to their owner (and admins).
+    const u = await currentUser(env, req);
+    if (!u || (u.id !== site.user_id && !isAdmin(env, u.email))) return notFoundPage();
+  }
+  const canonical = siteUrl(env, site.slug, appOrigin(env, url));
+  if (rest === '' || rest === '/') return renderSite(env, req, site, { base, mode: 'live', url: canonical }, exec);
+  const q = /^\/q\/([a-z0-9-]{1,40})(\/card)?\/?$/.exec(rest);
+  if (q) return q[2] ? renderCard(env, site, q[1], { url: canonical }) : renderInstruction(env, site, q[1], { base, url: canonical });
+  return notFoundPage(JSON.parse(site.config));
+}
+
+async function route(req: Request, env: Env, exec: ExecutionContext): Promise<Response> {
+  const url = new URL(req.url);
+  const p = url.pathname;
+
+  // Shared by every host
+  if (p.startsWith('/m/') && (req.method === 'GET' || req.method === 'HEAD')) return serveMedia(env, p.slice(3), req);
+  if (p === '/api/lead') return handleApi(env, req, url, exec);
+
+  const slug = !isAppHost(env, url) ? hostSlug(env, url) : null;
+  if (slug) {
+    // A doctor site on its own subdomain. Static files (/js, /css, /t ...) come from the assets.
+    if (p === '/' || p.startsWith('/q/')) return siteRoutes(env, req, url, exec, await getSiteBySlug(env, slug), '', p);
+    if (p.startsWith('/api/') || p.startsWith('/s/') || p === '/edit' || p.startsWith('/admin') || p.startsWith('/dashboard')) {
+      return redirect(`https://${env.APP_HOST}${p}${url.search}`);
+    }
+    return env.ASSETS.fetch(req);
+  }
+  if (!isAppHost(env, url)) return env.ASSETS.fetch(req);
+
+  // ---------- app host ----------
+  if (p.startsWith('/api/auth/')) {
+    const r = await handleAuth(env, req, url);
+    if (r) return r;
+  }
+  if (p.startsWith('/api/')) return handleApi(env, req, url, exec);
+  if (p === '/tg/webhook' && req.method === 'POST') return handleWebhook(env, req);
+  if (p === '/qr.svg') return qr(env, url);
+
+  const s = /^\/s\/([a-z0-9-]{3,32})(\/.*)?$/.exec(p);
+  if (s) {
+    if (siteMode(env) === 'host' && !isLocal(url) && url.hostname === env.APP_HOST) {
+      return redirect(`https://${s[1]}.${env.ROOT_DOMAIN}${s[2] || '/'}`, 301);
+    }
+    return siteRoutes(env, req, url, exec, await getSiteBySlug(env, s[1]), `/s/${s[1]}`, s[2] || '');
+  }
+
+  if (p === '/edit' || /^\/edit\/[a-z0-9-]{3,32}$/.test(p)) {
+    const editSlug = p.split('/')[2];
+    if (editSlug) {
+      const u = await currentUser(env, req);
+      if (!u) return redirect(`/api/auth/google?next=${encodeURIComponent(p)}`);
+      const site = await getSiteBySlug(env, editSlug);
+      if (!site || (site.user_id !== u.id && !isAdmin(env, u.email))) return notFoundPage();
+    }
+    return renderSite(env, req, null, { base: '', mode: 'edit', url: '' });
+  }
+
+  if (p === '/dashboard') {
+    const u = await currentUser(env, req);
+    if (!u) return redirect('/?login=1&next=/dashboard');
+    return serveAsset(env, req, '/dashboard.html');
+  }
+  if (p === '/admin') {
+    const u = await currentUser(env, req);
+    if (!u) return redirect('/api/auth/google?next=/admin');
+    if (!isAdmin(env, u.email)) return new Response('Forbidden', { status: 403 });
+    return serveAsset(env, req, '/admin.html');
+  }
+  if (p === '/') return serveAsset(env, req, '/index.html');
+  if (p === '/index.html' || p === '/dashboard.html' || p === '/admin.html' || p.startsWith('/t/')) return notFoundPage();
+
+  const r = await env.ASSETS.fetch(req);
+  return r.status === 404 ? notFoundPage() : r;
+}
+
+export default {
+  async fetch(req: Request, env: Env, exec: ExecutionContext): Promise<Response> {
+    try {
+      return await route(req, env, exec);
+    } catch (e) {
+      console.error('unhandled', (e as Error)?.stack || e);
+      return err(500, 'server_error', 'حصلت مشكلة عندنا، جرّب تاني.');
+    }
+  },
+} satisfies ExportedHandler<Env>;
