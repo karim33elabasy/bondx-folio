@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta name="robots" content="noindex,nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BondX Folio — تسجيل الدخول</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../system/tokens.css">
+  <link rel="stylesheet" href="../../system/components.css">
+</head>
+<body style="min-height:100dvh;display:flex;flex-direction:column;">
+  <div class="bx-ambient" aria-hidden="true"></div>
+  <header class="bx-nav">
+    <div class="bx-container bx-container--xl bx-nav__inner">
+      <a href="../www/index.html" class="bx-brand"><img src="/brand/logo-dark.png" alt="BondX Folio" class="bx-logo-img" style="height:28px;width:auto;display:block"></a>
+      <button class="bx-lang-btn" type="button" data-lang-toggle>EN</button>
+    </div>
+  </header>
+
+  <main class="bx-container bx-container--sm" style="flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:var(--space-8);">
+    <div class="bx-row bx-row--center" style="margin-bottom:var(--space-5);">
+      <div class="bx-tabs">
+        <button class="bx-tab is-active" type="button" data-tab-group="si" data-tab-target="si-main" data-ar="تسجيل الدخول" data-en="Sign in">تسجيل الدخول</button>
+        <button class="bx-tab" type="button" data-tab-group="si" data-tab-target="si-check" data-ar="راجع إيميلك" data-en="Check email">راجع إيميلك</button>
+        <button class="bx-tab" type="button" data-tab-group="si" data-tab-target="si-err" data-ar="خطأ" data-en="Error">خطأ</button>
+      </div>
+    </div>
+
+    <section id="si-main" data-tab-panel="si" class="bx-card bx-stack bx-stack--lg">
+      <div class="bx-stack bx-stack--sm" style="text-align:center;">
+        <h1 style="font-size:var(--text-3xl);" data-ar="أهلًا بيك تاني" data-en="Welcome back">أهلًا بيك تاني</h1>
+        <p class="bx-small bx-muted" data-ar="سجّل دخولك علشان تدير موقع عيادتك والحجوزات." data-en="Sign in to manage your clinic site and bookings.">سجّل دخولك علشان تدير موقع عيادتك والحجوزات.</p>
+      </div>
+      <a href="../dashboard/dashboard.html" class="bx-btn bx-btn--secondary bx-btn--lg bx-btn--block">
+        <svg class="bx-ico bx-ico--sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12h9"/></svg>
+        <span data-ar="المتابعة بحساب Google" data-en="Continue with Google">المتابعة بحساب Google</span>
+      </a>
+      <div class="bx-row bx-row--center bx-xs bx-dim" data-ar="أو رابط دخول عبر البريد الإلكتروني" data-en="or email magic link">أو رابط دخول عبر البريد الإلكتروني</div>
+      <div class="bx-field">
+        <label class="bx-label" for="si-email" data-ar="البريد الإلكتروني" data-en="Email address">البريد الإلكتروني</label>
+        <input id="si-email" class="bx-input bidi-ltr" type="email" placeholder="doctor@example.com">
+      </div>
+      <button type="button" class="bx-btn bx-btn--primary bx-btn--lg bx-btn--block" data-toast="تم إرسال رابط الدخول (معاينة)" data-toast-variant="success" data-ar="إرسال رابط الدخول" data-en="Send magic link">إرسال رابط الدخول</button>
+    </section>
+
+    <section id="si-check" data-tab-panel="si" hidden class="bx-card bx-stack bx-stack--lg" style="text-align:center;">
+      <div class="bx-empty__icon" style="margin-inline:auto;background:var(--bx-success-soft);color:var(--bx-success);">
+        <svg class="bx-ico bx-ico--lg" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <h2 data-ar="راجع بريدك الإلكتروني" data-en="Check your inbox">راجع بريدك الإلكتروني</h2>
+      <p class="bx-small bx-muted" data-ar="بعتنالك رابط دخول آمن إلى doctor@example.com. اضغط عليه وهتفتح لوحة التحكم فورًا." data-en="We sent a secure sign-in link to doctor@example.com. Tap it to continue.">بعتنالك رابط دخول آمن إلى <span class="bidi-ltr bx-mono">doctor@example.com</span>. اضغط عليه وهتفتح لوحة التحكم فورًا.</p>
+      <button type="button" class="bx-btn bx-btn--ghost bx-btn--sm" data-ar="إعادة الإرسال بعد 30 ثانية" data-en="Resend available in 30s" disabled>إعادة الإرسال بعد 30 ثانية</button>
+    </section>
+
+    <section id="si-err" data-tab-panel="si" hidden class="bx-card bx-stack bx-stack--lg" style="text-align:center;">
+      <div class="bx-alert bx-alert--danger" style="text-align:start;">
+        <div>
+          <div class="bx-alert__title" data-ar="تعذّر تسجيل الدخول" data-en="Sign-in failed">تعذّر تسجيل الدخول</div>
+          <p class="bx-xs bx-secondary" data-ar="الرابط انتهت صلاحيته أو تم استخدامه قبل كده. اطلب رابط جديد أو جرّب Google." data-en="This link expired or was already used. Request a new link or continue with Google.">الرابط انتهت صلاحيته أو تم استخدامه قبل كده. اطلب رابط جديد أو جرّب Google.</p>
+        </div>
+      </div>
+      <button type="button" class="bx-btn bx-btn--primary bx-btn--block" data-tab-group="si" data-tab-target="si-main" data-ar="المحاولة مرة أخرى" data-en="Try again">المحاولة مرة أخرى</button>
+    </section>
+  </main>
+  <script src="../../system/ui.js"></script>
+</body>
+</html>

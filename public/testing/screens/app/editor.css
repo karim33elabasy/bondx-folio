@@ -1,0 +1,328 @@
+/* BondX Folio — Adaptive Studio Editor Layout */
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #040716;
+}
+
+.ed-shell {
+  position: relative;
+  height: 100dvh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Floating Top Island Bar */
+.ed-topbar {
+  position: relative;
+  z-index: var(--z-header);
+  height: 60px;
+  padding-inline: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: rgba(8, 13, 36, 0.88);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+.ed-topbar__group { display: flex; align-items: center; gap: 0.45rem; min-width: 0; }
+.ed-save-pill {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--text-xs);
+  color: var(--bx-success);
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-full);
+  background: var(--bx-success-soft);
+  white-space: nowrap;
+}
+@media (min-width: 768px) { .ed-save-pill { display: inline-flex; } }
+
+.ed-viewport-toggle {
+  display: none;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-strong);
+  background: rgba(255,255,255,0.04);
+}
+@media (min-width: 1024px) { .ed-viewport-toggle { display: inline-flex; } }
+.ed-viewport-btn {
+  width: 34px; height: 30px; border-radius: var(--radius-full);
+  border: 0; background: transparent; color: var(--text-muted);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.ed-viewport-btn.is-active { background: var(--surface-2); color: var(--text); }
+
+/* Workspace Area */
+.ed-workspace {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Live Preview Stage */
+.ed-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 1rem 1rem 6rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgba(118,88,245,0.12), transparent 65%),
+    #040716;
+}
+@media (min-width: 1024px) {
+  .ed-stage { padding: 1.25rem; }
+}
+
+.ed-canvas-frame {
+  position: relative;
+  width: 100%;
+  max-width: 1120px;
+  min-height: calc(100dvh - 104px);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+  transition: max-width var(--dur-normal) var(--ease-out-expo), background var(--dur-normal);
+}
+.ed-canvas-frame.is-mobile {
+  max-width: 390px;
+  border-width: 8px;
+  border-color: #1c2238;
+  border-radius: 36px;
+}
+
+/* Simulated live scroll-video backdrop inside editor canvas */
+.ed-site-hero {
+  position: relative;
+  padding: 2rem 1.5rem 2.5rem;
+  background:
+    linear-gradient(180deg, rgba(6,10,28,0.45) 0%, var(--bg) 96%),
+    url('../../assets/placeholders/scene-reception.svg') center/cover no-repeat;
+}
+[data-palette="coral-light"] .ed-site-hero {
+  background:
+    linear-gradient(180deg, rgba(255,246,241,0.58) 0%, var(--bg) 96%),
+    url('../../assets/placeholders/scene-reception.svg') center/cover no-repeat;
+}
+
+/* Selectable Section & Element Highlight Rings */
+.ed-selectable {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 2px solid transparent;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  cursor: pointer;
+}
+.ed-selectable:hover { border-color: rgba(145, 120, 255, 0.45); }
+.ed-selectable.is-selected {
+  border-color: var(--bx-violet-bright);
+  box-shadow: 0 0 0 4px rgba(118, 88, 245, 0.18);
+}
+
+/* Inline Micro-Toolbar on selected section/element */
+.ed-microbar {
+  display: none;
+  position: absolute;
+  top: -16px;
+  inset-inline-start: 12px;
+  z-index: 6;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  border-radius: var(--radius-full);
+  background: var(--bx-violet);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-md);
+}
+.ed-selectable.is-selected > .ed-microbar { display: inline-flex; }
+.ed-microbar button {
+  width: 24px; height: 24px; border: 0; border-radius: 50%;
+  background: transparent; color: #fff; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ed-microbar button:hover { background: rgba(255,255,255,0.22); }
+
+/* Drop Zone between sections */
+.ed-insert-line {
+  display: flex; align-items: center; justify-content: center;
+  margin-block: 0.25rem 0.75rem;
+  opacity: 0.55; transition: opacity var(--dur-fast);
+}
+.ed-insert-line:hover { opacity: 1; }
+.ed-insert-btn {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.2rem 0.7rem; border-radius: var(--radius-full);
+  border: 1px dashed var(--border-strong); background: rgba(118,88,245,0.1);
+  color: var(--text-secondary); font-size: 0.7rem; cursor: pointer;
+}
+
+/* Desktop Floating Inspector Drawer */
+.ed-inspector {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 64px;
+  z-index: var(--z-drawer);
+  max-height: 52dvh;
+  background: rgba(11, 17, 46, 0.96);
+  backdrop-filter: var(--blur-lg);
+  -webkit-backdrop-filter: var(--blur-lg);
+  border-top: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.55);
+  transition: transform var(--dur-normal) var(--ease-out-expo), max-height var(--dur-normal);
+}
+.ed-inspector.is-collapsed { transform: translateY(calc(100% + 70px)); }
+.ed-inspector.is-expanded { max-height: 82dvh; }
+
+@media (min-width: 1024px) {
+  .ed-inspector {
+    position: relative;
+    inset-inline: auto;
+    bottom: auto;
+    width: 336px;
+    flex: 0 0 336px;
+    max-height: none;
+    border-top: 0;
+    border-inline-start: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+    transform: none !important;
+  }
+  .ed-inspector.is-collapsed { display: none; }
+}
+
+.ed-inspector__head {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.ed-inspector__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.ed-inspector__foot {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+  background: rgba(5, 9, 29, 0.65);
+}
+
+/* Contextual Tool Dock Rail (Bottom on mobile, End-side vertical on desktop) */
+.ed-dock {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: var(--z-rail);
+  height: 64px;
+  padding-inline: 0.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: rgba(7, 12, 34, 0.96);
+  border-top: 1px solid var(--border);
+}
+@media (min-width: 1024px) {
+  .ed-dock {
+    position: relative;
+    inset-inline: auto;
+    bottom: auto;
+    width: 68px;
+    flex: 0 0 68px;
+    height: auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 0.75rem 0.35rem;
+    gap: 0.35rem;
+    border-top: 0;
+    border-inline-start: 1px solid var(--border);
+  }
+}
+
+.ed-dock__btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.2rem;
+  min-width: 52px; min-height: 48px;
+  border-radius: var(--radius-md);
+  border: 0; background: transparent;
+  color: var(--text-muted); font-size: 0.62rem; font-weight: 600;
+  cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast);
+}
+.ed-dock__btn:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+.ed-dock__btn.is-active { background: var(--accent-soft); color: var(--accent-bright); }
+
+/* Reorderable List Item (Thumb-friendly 44px controls!) */
+.ed-row-item {
+  display: flex; align-items: center; gap: 0.45rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03);
+}
+.ed-row-item.is-active { border-color: var(--bx-violet-bright); background: var(--accent-soft); }
+.ed-row-item__move {
+  display: inline-flex; align-items: center; gap: 2px;
+}
+.ed-row-item__move button {
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+  color: var(--text-secondary); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ed-row-item__move button:hover { border-color: var(--accent-bright); color: var(--text); }
+
+/* Element Builder Grid */
+.ed-el-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;
+}
+.ed-el-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;
+  min-height: 68px; border-radius: var(--radius-md);
+  border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+  color: var(--text-secondary); font-size: var(--text-xs); font-weight: 600;
+  cursor: pointer; transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+.ed-el-tile:hover { border-color: var(--accent-bright); background: var(--accent-soft); color: var(--text); }
+
+/* Palette Swatch Grid */
+.ed-palettes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+.ed-pal-card {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem;
+  border-radius: var(--radius-md); border: 1px solid var(--border-strong);
+  background: rgba(255,255,255,0.03); color: var(--text);
+  font-size: 0.72rem; font-weight: 600; cursor: pointer; text-align: start;
+}
+.ed-pal-card.is-active { border-color: var(--accent-bright); background: var(--accent-soft); }
+.ed-pal-swatch { width: 22px; height: 22px; border-radius: 50%; flex: 0 0 auto; border: 1px solid rgba(255,255,255,0.3); }
+
+/* Mobile sheet grabber hidden on desktop */
+.ed-sheet-bar {
+  display: flex; justify-content: center; padding-top: 0.45rem; cursor: pointer;
+}
+@media (min-width: 1024px) { .ed-sheet-bar { display: none; } }

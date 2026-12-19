@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta name="robots" content="noindex,nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BondX Folio — نشر الموقع</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../system/tokens.css">
+  <link rel="stylesheet" href="../../system/components.css">
+</head>
+<body>
+  <div class="bx-ambient" aria-hidden="true"></div>
+  <header class="bx-nav">
+    <div class="bx-container bx-container--xl bx-nav__inner">
+      <a href="editor.html" class="bx-btn bx-btn--ghost bx-btn--sm">← <span data-ar="رجوع للمحرر" data-en="Back to Editor">رجوع للمحرر</span></a>
+      <button class="bx-lang-btn" type="button" data-lang-toggle>EN</button>
+    </div>
+  </header>
+
+  <main class="bx-container bx-container--sm" style="padding-block:var(--space-8) var(--space-16);">
+    <!-- Interactive Step Switcher -->
+    <div class="bx-row bx-row--center" style="margin-bottom:var(--space-6);">
+      <div class="bx-tabs" role="tablist">
+        <button class="bx-tab is-active" type="button" data-tab-group="pub" data-tab-target="pub-auth" aria-selected="true" data-ar="1. دخول" data-en="1. Sign in">1. دخول</button>
+        <button class="bx-tab" type="button" data-tab-group="pub" data-tab-target="pub-addr" aria-selected="false" data-ar="2. الرابط" data-en="2. Address">2. الرابط</button>
+        <button class="bx-tab" type="button" data-tab-group="pub" data-tab-target="pub-done" aria-selected="false" data-ar="3. تم النشر" data-en="3. Live!">3. تم النشر</button>
+        <button class="bx-tab" type="button" data-tab-group="pub" data-tab-target="pub-limit" aria-selected="false" data-ar="حد الموقع" data-en="Site limit">حد الموقع</button>
+      </div>
+    </div>
+
+    <!-- Step 1: Sign in (draft stays safe!) -->
+    <section id="pub-auth" data-tab-panel="pub" class="bx-card bx-stack bx-stack--lg">
+      <div>
+        <span class="bx-badge bx-badge--success" style="margin-bottom:0.6rem;" data-ar="مسودتك محفوظة بأمان على جهازك" data-en="Your draft is safely saved locally">مسودتك محفوظة بأمان على جهازك</span>
+        <h1 style="font-size:var(--text-2xl);" data-ar="سجّل دخولك علشان تنشر موقعك" data-en="Sign in to publish your site">سجّل دخولك علشان تنشر موقعك</h1>
+        <p class="bx-small bx-muted" data-ar="ثانية واحدة وبنكمل اختيار رابط عيادتك بدون ما يضيع أي تعديل." data-en="Takes one second — we will keep every single edit intact.">ثانية واحدة وبنكمل اختيار رابط عيادتك بدون ما يضيع أي تعديل.</p>
+      </div>
+      <button type="button" class="bx-btn bx-btn--secondary bx-btn--lg bx-btn--block" data-toast="متابعة بحساب Google (معاينة)">
+        <svg class="bx-ico bx-ico--sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12h9"/></svg>
+        <span data-ar="المتابعة بحساب Google" data-en="Continue with Google">المتابعة بحساب Google</span>
+      </button>
+      <div class="bx-row bx-row--center bx-xs bx-dim" data-ar="أو بالبريد الإلكتروني" data-en="or via email link">أو بالبريد الإلكتروني</div>
+      <div class="bx-field">
+        <label class="bx-label" for="p-email" data-ar="الإيميل" data-en="Email">الإيميل</label>
+        <input id="p-email" class="bx-input bidi-ltr" type="email" placeholder="doctor@example.com">
+      </div>
+      <button type="button" class="bx-btn bx-btn--primary bx-btn--block" data-toast="تم إرسال رابط الدخول (معاينة)" data-toast-variant="success" data-ar="إرسال رابط دخول سريع" data-en="Send sign-in link">إرسال رابط دخول سريع</button>
+    </section>
+
+    <!-- Step 2: Choose Subdomain -->
+    <section id="pub-addr" data-tab-panel="pub" hidden class="bx-card bx-stack bx-stack--lg">
+      <div>
+        <h1 style="font-size:var(--text-2xl);" data-ar="اختار رابط عيادتك" data-en="Claim your site address">اختار رابط عيادتك</h1>
+        <p class="bx-small bx-muted" data-ar="حروف إنجليزية صغيرة وأرقام وشرطة (-) فقط." data-en="Lowercase English letters, numbers, and hyphens only.">حروف إنجليزية صغيرة وأرقام وشرطة (-) فقط.</p>
+      </div>
+      <div class="bx-field">
+        <label class="bx-label" for="slugInput" data-ar="العنوان المطلوب" data-en="Desired address">العنوان المطلوب</label>
+        <div class="bx-input-group is-success">
+          <input id="slugInput" class="bx-input" value="dr-example">
+          <span class="bx-input-group__addon bx-input-group__addon--end">.bondxtech.net</span>
+        </div>
+        <span class="bx-xs" style="color:var(--bx-success);" data-ar="✓ متاح الآن وجاهز للحجز" data-en="✓ Available and ready to claim">✓ متاح الآن وجاهز للحجز</span>
+      </div>
+      <div class="bx-stack bx-stack--sm">
+        <span class="bx-xs bx-muted" data-ar="اقتراحات جاهزة:" data-en="Quick suggestions:">اقتراحات جاهزة:</span>
+        <div class="bx-row">
+          <button type="button" class="bx-chip bidi-ltr">dr-example-clinic</button>
+          <button type="button" class="bx-chip bidi-ltr">smile-example</button>
+          <button type="button" class="bx-chip bidi-ltr">dental-care-demo</button>
+        </div>
+      </div>
+      <div class="bx-alert bx-alert--danger" style="padding:0.75rem 0.9rem;">
+        <span class="bx-xs" data-ar="مثال لحالة خطأ: الرابط ده محجوز فعلًا، جرّب واحد من الاقتراحات فوق." data-en="Error state example: That address is taken — try one of the suggestions above.">مثال لحالة خطأ: الرابط ده محجوز فعلًا، جرّب واحد من الاقتراحات فوق.</span>
+      </div>
+      <button type="button" class="bx-btn bx-btn--primary bx-btn--lg bx-btn--block" data-toast="تم نشر الموقع بنجاح!" data-toast-variant="success" data-ar="انشر الموقع الآن" data-en="Publish my site now">انشر الموقع الآن</button>
+    </section>
+
+    <!-- Step 3: Success! -->
+    <section id="pub-done" data-tab-panel="pub" hidden class="bx-card bx-card--hero bx-stack bx-stack--lg" style="text-align:center;">
+      <span class="bx-badge bx-badge--success" style="margin-inline:auto;" data-ar="موقعك بقى لايف" data-en="Your site is live">موقعك بقى لايف</span>
+      <h1 style="font-size:var(--text-3xl);" data-ar="مبروك! موقع عيادتك جاهز" data-en="Your clinic site is ready">مبروك! موقع عيادتك جاهز</h1>
+      <div class="bx-card bx-card--tight bx-row bx-row--between" style="background:rgba(5,9,29,0.55);">
+        <span class="bx-mono bx-small bidi-ltr" style="color:var(--bx-cyan-bright);">dr-example.bondxtech.net</span>
+        <button type="button" class="bx-btn bx-btn--secondary bx-btn--sm" data-copy="https://dr-example.bondxtech.net" data-ar="نسخ" data-en="Copy">نسخ</button>
+      </div>
+      <img src="../../assets/placeholders/qr-sample.svg" alt="QR Code placeholder" style="width:176px;height:176px;margin-inline:auto;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);">
+      <div class="bx-grid bx-grid--2" style="gap:var(--space-3);">
+        <a href="../site/site.html" class="bx-btn bx-btn--primary" data-ar="فتح الموقع" data-en="Open site">فتح الموقع</a>
+        <button type="button" class="bx-btn bx-btn--whatsapp" data-toast="مشاركة على واتساب (معاينة)" data-ar="مشاركة على واتساب" data-en="Share on WhatsApp">مشاركة على واتساب</button>
+      </div>
+      <a href="../dashboard/dashboard.html" class="bx-btn bx-btn--telegram bx-btn--block" data-ar="اربط تيليجرام علشان تستقبل الحجوزات فورًا" data-en="Connect Telegram to receive bookings instantly">اربط تيليجرام علشان تستقبل الحجوزات فورًا</a>
+    </section>
+
+    <!-- Limit Reached -->
+    <section id="pub-limit" data-tab-panel="pub" hidden class="bx-card bx-stack bx-stack--lg">
+      <div class="bx-alert bx-alert--accent">
+        <div>
+          <div class="bx-alert__title" data-ar="عندك موقع مجاني شغّال بالفعل" data-en="One free site per account">عندك موقع مجاني شغّال بالفعل</div>
+          <p class="bx-small bx-secondary" data-ar="حسابك فيه موقع لايف حاليًا. تقدر تعدّله، أو تكلمنا لو محتاج موقع تاني، أو تكمل تجربة التصميم براحتك." data-en="Your account already has a live site. Edit it, reach out for extra sites, or just keep playing with this draft.">حسابك فيه موقع لايف حاليًا. تقدر تعدّله، أو تكلمنا لو محتاج موقع تاني، أو تكمل تجربة التصميم براحتك.</p>
+        </div>
+      </div>
+      <div class="bx-stack bx-stack--sm">
+        <a href="editor.html" class="bx-btn bx-btn--primary bx-btn--block" data-ar="تعديل موقعي الحالي" data-en="Edit my existing site">تعديل موقعي الحالي</a>
+        <a href="../www/index.html#contact" class="bx-btn bx-btn--outline bx-btn--block" data-ar="تواصل مع BondX لموقع إضافي" data-en="Contact BondX for another site">تواصل مع BondX لموقع إضافي</a>
+        <a href="editor.html" class="bx-btn bx-btn--ghost bx-btn--block" data-ar="أكمل تجربة التصميم فقط" data-en="Just keep playing with the design">أكمل تجربة التصميم فقط</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../system/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#071426"/><stop offset="100%" stop-color="#0E294D"/></linearGradient>
+    <radialGradient id="g1" cx="28%" cy="22%" r="55%"><stop offset="0%" stop-color="#22B8D6" stop-opacity="0.4"/><stop offset="100%" stop-color="#22B8D6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g2" cx="76%" cy="72%" r="50%"><stop offset="0%" stop-color="#7658F5" stop-opacity="0.3"/><stop offset="100%" stop-color="#7658F5" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1440" height="900" fill="url(#bg)"/>
+  <rect width="1440" height="900" fill="url(#g1)"/>
+  <rect width="1440" height="900" fill="url(#g2)"/>
+  <path d="M0 700 L1440 700 L1440 900 L0 900 Z" fill="rgba(0,0,0,0.28)"/>
+  <ellipse cx="720" cy="210" rx="260" ry="60" fill="rgba(34,184,214,0.12)" stroke="rgba(74,212,238,0.3)"/><path d="M470 590 Q540 420 710 470 L940 530 Q1000 550 960 630 L640 650 Q500 660 470 590 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(196,208,255,0.28)" stroke-width="2"/><path d="M670 300 L720 390 L610 410" stroke="rgba(74,212,238,0.5)" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="595" cy="415" r="24" fill="rgba(74,212,238,0.22)" stroke="rgba(255,255,255,0.5)" stroke-width="2"/><rect x="1080" y="340" width="180" height="320" rx="18" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.14)"/>
+  <text x="64" y="84" fill="rgba(238,241,255,0.4)" font-family="ui-monospace, monospace" font-size="18" letter-spacing="4">SCENE 02 — TREATMENT SUITE</text>
+</svg>

@@ -73,6 +73,17 @@ async function wwwRoutes(env: Env, req: Request, url: URL, app: string, prefix =
   if (p === '/' || p === '/en' || p === '/en/') return renderWww(env, url, p === '/' ? 'ar' : 'en', app, prefix);
   if (p === '/api/contact') return handleContact(env, req, url);
   if (WWW_ASSET.test(p)) return prefix ? redirect(p) : env.ASSETS.fetch(req);
+  // Static design preview (not linked anywhere, noindex).
+  if (p === '/testing') return redirect(`${prefix}/testing/`, 301);
+  if (p.startsWith('/testing/') && (req.method === 'GET' || req.method === 'HEAD')) {
+    const ap = p.endsWith('/') ? p + 'index.html' : p;
+    if (!/^\/testing\/[a-z0-9/_.-]+$/.test(ap) || ap.includes('..')) return new Response('Not found', { status: 404 });
+    const r = await env.ASSETS.fetch(new Request(new URL(ap, url.origin), req));
+    const h = new Headers(r.headers);
+    h.set('x-robots-tag', 'noindex, nofollow');
+    h.set('cache-control', 'no-cache');
+    return new Response(r.body, { status: r.status, headers: h });
+  }
   // Anything else belongs to the app (old links, /edit, /dashboard ...).
   return redirect(`${app}${p}${url.search}`, 302);
 }

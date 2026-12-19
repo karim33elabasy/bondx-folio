@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1A1A26"/><stop offset="1" stop-color="#2A2633"/></linearGradient></defs>
+  <rect width="800" height="500" fill="url(#b)"/>
+  <circle cx="400" cy="250" r="190" fill="rgba(255,196,140,0.06)"/>
+  <path d="M190 250 Q400 330 610 250 Q400 180 190 250 Z" fill="rgba(218,200,175,0.16)" stroke="rgba(218,200,175,0.32)" stroke-width="2"/>
+  <g fill="#D5C8B3" opacity="0.72">
+    <rect x="260" y="226" width="38" height="44" rx="10" transform="rotate(-6 260 226)"/>
+    <rect x="306" y="222" width="42" height="48" rx="10" transform="rotate(2 306 222)"/>
+    <rect x="355" y="220" width="44" height="52" rx="11"/>
+    <rect x="404" y="221" width="44" height="52" rx="11" transform="rotate(-2 404 221)"/>
+    <rect x="454" y="225" width="40" height="46" rx="10" transform="rotate(4 454 225)"/>
+    <rect x="502" y="228" width="38" height="42" rx="10" transform="rotate(7 502 228)"/>
+  </g>
+  <text x="40" y="458" fill="rgba(255,255,255,0.5)" font-family="ui-monospace, monospace" font-size="16" letter-spacing="3">CASE PLACEHOLDER • BEFORE</text>
+</svg>

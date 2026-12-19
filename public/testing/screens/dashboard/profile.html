@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta name="robots" content="noindex,nofollow">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BondX Folio — الملف الشخصي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../system/tokens.css"><link rel="stylesheet" href="../../system/components.css">
+</head>
+<body>
+  <div class="bx-ambient" aria-hidden="true"></div>
+  <header class="bx-nav"><div class="bx-container bx-container--lg bx-nav__inner">
+    <a href="dashboard.html" class="bx-btn bx-btn--ghost bx-btn--sm">← لوحة التحكم</a>
+    <button class="bx-lang-btn" type="button" data-lang-toggle>EN</button>
+  </div></header>
+  <main class="bx-container bx-container--sm" style="padding-block:var(--space-8) var(--space-16);">
+    <form class="bx-card bx-stack bx-stack--lg">
+      <h1 style="font-size:var(--text-2xl);">الملف الشخصي</h1>
+      <div class="bx-row" style="gap:var(--space-4);">
+        <span class="bx-avatar bx-avatar--lg">DA</span>
+        <div class="bx-stack bx-stack--sm">
+          <div class="bx-row" style="gap:0.4rem;">
+            <button type="button" class="bx-btn bx-btn--secondary bx-btn--sm" data-toast="رفع صورة شخصية (معاينة)">تغيير الصورة</button>
+            <button type="button" class="bx-btn bx-btn--ghost bx-btn--sm" data-toast="تمت إزالة الصورة">إزالة</button>
+          </div>
+          <span class="bx-xs bx-muted">PNG أو JPG حتى 2MB</span>
+        </div>
+      </div>
+      <div class="bx-field"><label class="bx-label">الاسم</label><input class="bx-input" value="د. اسم تجريبي"></div>
+      <div class="bx-field"><label class="bx-label">اسم العيادة</label><input class="bx-input" value="عيادة د. اسم تجريبي لطب الأسنان"></div>
+      <div class="bx-field"><label class="bx-label">رقم الموبايل</label><div class="bx-input-group"><span class="bx-input-group__addon">+20</span><input class="bx-input" placeholder="010xxxxxxxx"></div></div>
+      <div class="bx-field"><label class="bx-label">البريد الإلكتروني (للقراءة فقط)</label><input class="bx-input bidi-ltr" readonly value="doctor@example.com"></div>
+      <div class="bx-row bx-row--between">
+        <button type="button" class="bx-btn bx-btn--primary" data-toast="تم حفظ بيانات الحساب" data-toast-variant="success">حفظ التغييرات</button>
+        <a href="../app/signin.html" class="bx-btn bx-btn--danger">تسجيل الخروج</a>
+      </div>
+    </form>
+  </main>
+  <script src="../../system/ui.js"></script>
+</body>
+</html>
