@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BondX Folio — موقع عيادتك السينمائي في 5 دقائق مجانًا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../system/tokens.css">
+  <link rel="stylesheet" href="../../system/components.css">
+  <link rel="stylesheet" href="www.css">
+</head>
+<body>
+  <div class="bx-ambient" aria-hidden="true"></div>
+  <div class="bx-offline-banner" role="alert">أنت غير متصل بالإنترنت حاليًا</div>
+
+  <!-- Global Navigation -->
+  <header class="bx-nav">
+    <div class="bx-container bx-container--xl bx-nav__inner">
+      <a href="index.html" class="bx-brand" aria-label="BondX Folio">
+        <svg class="bx-brand__mark" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+          <defs><linearGradient id="wwwLogo" x1="0" y1="0" x2="36" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#7658F5"/><stop offset="1" stop-color="#22B8D6"/></linearGradient></defs>
+          <circle cx="13" cy="14" r="9" stroke="url(#wwwLogo)" stroke-width="3.2"/>
+          <circle cx="23" cy="14" r="9" stroke="url(#wwwLogo)" stroke-width="3.2" opacity="0.9"/>
+        </svg>
+        <span>BondX<span class="bx-brand__sub">Folio</span></span>
+      </a>
+
+      <nav class="bx-nav__links" aria-label="التنقل الرئيسي">
+        <a href="#how">إزاي بيشتغل</a>
+        <a href="#features">المميزات</a>
+        <a href="#about">عن BondX</a>
+        <a href="#faq">الأسئلة</a>
+        <a href="#contact">تواصل معنا</a>
+      </nav>
+
+      <div class="bx-nav__actions">
+        <a href="en.html" class="bx-lang-btn" aria-label="Switch to English">EN</a>
+        <!-- Unified Account Menu (Preview signed-in via click, or link to Sign in) -->
+        <div class="bx-account">
+          <button class="bx-account__trigger" type="button" data-menu-toggle="www-acct" aria-expanded="false" aria-label="قائمة الحساب">
+            <span class="bx-avatar">DA</span>
+            <span class="bx-account__name">حساب تجريبي</span>
+          </button>
+          <div class="bx-menu" id="www-acct">
+            <div class="bx-menu__head">
+              <div style="font-weight:700;font-size:var(--text-sm);">د. اسم تجريبي</div>
+              <div class="bx-xs bx-muted bidi-ltr">doctor@example.com</div>
+            </div>
+            <a class="bx-menu__item" href="../dashboard/dashboard.html">لوحة التحكم</a>
+            <a class="bx-menu__item" href="../site/site.html">موقعي</a>
+            <a class="bx-menu__item" href="../app/editor.html">تعديل موقعي</a>
+            <a class="bx-menu__item" href="../dashboard/profile.html">الملف الشخصي</a>
+            <a class="bx-menu__item" href="#contact">تواصل مع BondX</a>
+            <div class="bx-menu__sep"></div>
+            <a class="bx-menu__item bx-menu__item--danger" href="../app/signin.html">تسجيل الخروج</a>
+          </div>
+        </div>
+        <a href="../app/start.html" class="bx-btn bx-btn--primary bx-btn--sm">ابدأ موقعك مجانًا</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="www-hero bx-container bx-container--xl">
+      <div class="bx-stack bx-stack--lg" style="align-items:center;">
+        <span class="bx-badge bx-badge--accent"><span class="bx-dot bx-dot--pulse"></span>مصمم خصيصًا لأطباء الأسنان في مصر والعالم العربي</span>
+        <h1 class="www-hero__title">فيديو عيادتك يتكلم…<br><span class="www-hero__grad">وموقعك يبهر المريض</span></h1>
+        <p class="www-hero__sub">ارفع فيديو قصير وانت بتتمشى جوه العيادة، وBondX Folio يحوّله لموقع سينمائي بيتحرك مع الـ Scroll، بحجز فوري على تيليجرام وQR لتعليمات ما بعد الزيارة. في 5 دقائق ومجانًا.</p>
+        <div class="bx-row bx-row--center">
+          <a href="../app/start.html" class="bx-btn bx-btn--primary bx-btn--lg">ابدأ موقعك مجانًا <span class="dir-arrow">→</span></a>
+          <a href="../site/site.html" class="bx-btn bx-btn--outline bx-btn--lg">شوف موقع حي كمثال</a>
+        </div>
+        <p class="bx-xs bx-muted">بدون كارت بنكي • بدون تسجيل دخول للتجربة • رابط خاص: <span class="bidi-ltr bx-mono">dr-name.bondxtech.net</span></p>
+      </div>
+
+      <!-- Promo Animation Video Slot (30-60s autoplay muted + sound toggle + animated fallback) -->
+      <div class="www-promo" aria-label="معاينة فيديو تعريفي للمنتج">
+        <span class="bx-badge www-promo__label" style="background:rgba(7,13,42,0.75);backdrop-filter:blur(8px);">مكان الفيديو التعريفي (30–60 ثانية) — Autoplay Muted</span>
+        <div class="www-promo__stage">
+          <div class="www-promo__chrome">
+            <div class="www-promo__bars">
+              <span class="www-promo__dot"></span><span class="www-promo__dot"></span><span class="www-promo__dot"></span>
+              <span class="bx-xs bx-mono bx-muted bidi-ltr" style="margin-inline-start:auto;">dr-example.bondxtech.net</span>
+            </div>
+            <div class="bx-row bx-row--between" style="align-items:flex-end;">
+              <div>
+                <div class="bx-xs" style="color:var(--bx-cyan-bright);margin-bottom:0.35rem;">معاينة تفاعلية قبل رفع الفيديو</div>
+                <div style="font-family:var(--font-display);font-size:clamp(1.1rem,2.2vw,1.55rem);font-weight:700;">جولة داخل العيادة مع كل حركة Scroll</div>
+              </div>
+              <span class="bx-badge bx-badge--success">Live in 5 min</span>
+            </div>
+            <div class="www-promo__frames">
+              <div class="www-promo__frame"><img src="../../assets/placeholders/scene-reception.svg" alt="الاستقبال"></div>
+              <div class="www-promo__frame"><img src="../../assets/placeholders/scene-chair.svg" alt="غرفة الكشف"></div>
+              <div class="www-promo__frame"><img src="../../assets/placeholders/scene-imaging.svg" alt="التصوير الرقمي"></div>
+              <div class="www-promo__frame"><img src="../../assets/placeholders/scene-lounge.svg" alt="الاستشارة"></div>
+            </div>
+          </div>
+        </div>
+        <div class="www-promo__controls">
+          <button class="bx-btn bx-btn--secondary bx-btn--icon bx-btn--sm" type="button" id="soundToggle" aria-label="تشغيل الصوت" aria-pressed="false" data-toast="زر الصوت جاهز للفيديو النهائي">
+            <svg class="bx-ico bx-ico--sm" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- The Problem -->
+    <section class="www-section bx-container">
+      <div class="www-section__head">
+        <span class="bx-badge">المشكلة</span>
+        <h2>مواقع العيادات كلها شبه بعض… والمريض بيقفلها في ثواني</h2>
+        <p class="bx-muted">أغلب الدكاترة يا إما معندهمش موقع أصلًا، يا إما دفعوا مبلغ كبير في قالب بطيء مبيعبرش عن مستوى العيادة.</p>
+      </div>
+      <div class="bx-grid bx-grid--3">
+        <article class="bx-card">
+          <div class="www-step-num">01 / COST &amp; TIME</div>
+          <h3 style="margin-bottom:0.5rem;">تكلفة عالية ووقت طويل</h3>
+          <p class="bx-small bx-muted">شهور من المراجعات وتعديلات مالهاش آخر علشان موقع بسيط في الآخر.</p>
+        </article>
+        <article class="bx-card">
+          <div class="www-step-num">02 / GENERIC</div>
+          <h3 style="margin-bottom:0.5rem;">نفس القالب عند كل الناس</h3>
+          <p class="bx-small bx-muted">صور ستوك مكررة مبتوصلش المريض إحساس النظافة والفخامة اللي جوه عيادتك.</p>
+        </article>
+        <article class="bx-card">
+          <div class="www-step-num">03 / LOST LEADS</div>
+          <h3 style="margin-bottom:0.5rem;">حجوزات بتضيع وسط الرسائل</h3>
+          <p class="bx-small bx-muted">المريض مش لاقي زرار واضح للحجز أو رقم واتساب سريع، فيمشي لدكتور تاني.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="www-section bx-container" id="how">
+      <div class="www-section__head">
+        <span class="bx-badge bx-badge--accent">3 خطوات بس</span>
+        <h2>من موبايلك لرابط شغّال في 5 دقائق</h2>
+      </div>
+      <div class="bx-grid bx-grid--3">
+        <article class="bx-card bx-card--hero">
+          <div class="www-step-num">STEP 01</div>
+          <h3 style="margin-bottom:0.5rem;">ارفع فيديو عيادتك</h3>
+          <p class="bx-small bx-secondary">جولة سريعة 15–40 ثانية بالعرض أو بالطول من موبايلك — أو اختار تصميم جاهز تبدأ بيه فورًا.</p>
+        </article>
+        <article class="bx-card">
+          <div class="www-step-num">STEP 02</div>
+          <h3 style="margin-bottom:0.5rem;">ظبّط بياناتك وألوانك</h3>
+          <p class="bx-small bx-muted">الاسم، اللوجو، الخدمات، الأسعار، وحالات قبل وبعد. شايف موقعك حي قدامك وانت بتعدل.</p>
+        </article>
+        <article class="bx-card">
+          <div class="www-step-num">STEP 03</div>
+          <h3 style="margin-bottom:0.5rem;">انشر واستقبل الحجوزات</h3>
+          <p class="bx-small bx-muted">احجز رابطك الخاص وشاركه في بايو إنستجرام وواتساب. كل طلب حجز يوصلك فورًا على تيليجرام.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="www-section bx-container" id="features">
+      <div class="www-section__head">
+        <span class="bx-badge">المميزات</span>
+        <h2>كل اللي عيادتك محتاجاه… بدون زحمة</h2>
+      </div>
+      <div class="bx-grid bx-grid--3">
+        <article class="bx-card bx-card--interactive">
+          <div class="www-feature-ico"><svg class="bx-ico" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="3"/><path d="m17 10 4-2.5v9L17 14"/></svg></div>
+          <h3 style="margin-bottom:0.4rem;">فيديو يتحرك مع الـ Scroll</h3>
+          <p class="bx-small bx-muted">المريض ينزل لتحت الكاميرا تتحرك جوه العيادة. يرجع لفوق الفيديو يرجع بسلاسة.</p>
+        </article>
+        <article class="bx-card bx-card--interactive">
+          <div class="www-feature-ico"><svg class="bx-ico" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></div>
+          <h3 style="margin-bottom:0.4rem;">حجز فوري على تيليجرام</h3>
+          <p class="bx-small bx-muted">أي مريض يحجز من الموقع يوصلك إشعار لحظي بالاسم والرقم والموعد المفضل.</p>
+        </article>
+        <article class="bx-card bx-card--interactive">
+          <div class="www-feature-ico"><svg class="bx-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/></svg></div>
+          <h3 style="margin-bottom:0.4rem;">QR لتعليمات ما بعد الزيارة</h3>
+          <p class="bx-small bx-muted">نصوص جاهزة للخلع والزراعة والتبييض والتقويم، بكارت QR جاهز للطباعة في العيادة.</p>
+        </article>
+        <article class="bx-card bx-card--interactive">
+          <div class="www-feature-ico"><svg class="bx-ico" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 2 2 0 0 1 1.4-3.4H18a3 3 0 0 0 3-3A8.2 8.2 0 0 0 12 3Z"/></svg></div>
+          <h3 style="margin-bottom:0.4rem;">6 باليتات ألوان + لوجو عيادتك</h3>
+          <p class="bx-small bx-muted">منها ثيمات غامقة سينمائية وباليتة Coral Light الدافئة، مع اقتراح لون تلقائي من اللوجو.</p>
+        </article>
+        <article class="bx-card bx-card--interactive">
+          <div class="www-feature-ico"><svg class="bx-ico" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg></div>
+          <h3 style="margin-bottom:0.4rem;">صفحات وأقسام إضافية</h3>
+          <p class="bx-small bx-muted">ضيف صفحة للزراعة أو الأسعار، أو ابنِ قسم خاص بعناصر سهلة السحب والترتيب.</p>
+        </article>
+        <article class="bx-card bx-card--interactive">
+          <div class="www-feature-ico"><svg class="bx-ico" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>
+          <h3 style="margin-bottom:0.4rem;">موبايل أولًا</h3>
+          <p class="bx-small bx-muted">سريع ومظبوط على كل الشاشات لأن أغلب المرضى بيفتحوا الرابط من واتساب وإنستجرام.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Honest Social Proof Placeholder -->
+    <section class="bx-container" style="margin-bottom:var(--space-10);">
+      <div class="www-proof-slot">
+        <span class="bx-badge bx-badge--info" style="margin-bottom:0.75rem;">Real data later</span>
+        <p class="bx-small bx-muted">مساحة مخصصة لاحقًا لآراء دكاترة حقيقيين ومواقع منشورة فعلًا — بدون أي أرقام أو تقييمات وهمية.</p>
+      </div>
+    </section>
+
+    <!-- About BondX -->
+    <section class="www-section bx-container" id="about">
+      <div class="bx-grid bx-grid--2" style="align-items:center;gap:var(--space-10);">
+        <div class="bx-stack">
+          <span class="bx-badge bx-badge--accent" style="width:fit-content;">عن BondX</span>
+          <h2 style="font-size:var(--text-3xl);">ليه عملنا BondX Folio مجانًا؟</h2>
+          <p class="bx-secondary">إحنا فريق بيبني أدوات ومنتجات رقمية حقيقية للعيادات: مواقع مخصصة، أنظمة حجز متكاملة، إدارة سوشيال ميديا وإعلانات. بنبدأ معاك بقيمة مجانية فعلية — ولو عجبتك تجربتك وحبيت تكبّر حضور عيادتك، إحنا جاهزين.</p>
+        </div>
+        <div class="bx-grid bx-grid--3" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));">
+          <div class="bx-card bx-card--tight"><div style="font-weight:700;margin-bottom:0.35rem;">السرعة</div><p class="bx-xs bx-muted">من فكرة لموقع حي في دقايق بدل شهور.</p></div>
+          <div class="bx-card bx-card--tight"><div style="font-weight:700;margin-bottom:0.35rem;">الخصوصية</div><p class="bx-xs bx-muted">الفيديو بيتحوّل جوه جهازك قبل النشر.</p></div>
+          <div class="bx-card bx-card--tight"><div style="font-weight:700;margin-bottom:0.35rem;">النمو</div><p class="bx-xs bx-muted">أدوات تساعدك تكسب ثقة المريض وتحجز أكتر.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="www-section bx-container bx-container--md" id="faq">
+      <div class="www-section__head">
+        <span class="bx-badge">الأسئلة الشائعة</span>
+        <h2>كل إجاباتك بوضوح</h2>
+      </div>
+      <div class="bx-accordion">
+        <details class="bx-faq" open>
+          <summary class="bx-faq__q"><span>هو فعلًا مجاني؟</span><span>+</span></summary>
+          <div class="bx-faq__a">أيوه، موقعك المجاني على رابط <span class="bidi-ltr bx-mono">dr-name.bondxtech.net</span> مع الحجز على تيليجرام وQR التعليمات مجاني تمامًا. ولو احتجت يومًا موقع مخصص بدومين خاص أو حملات إعلانية، تقدر تكلم فريق BondX.</div>
+        </details>
+        <details class="bx-faq">
+          <summary class="bx-faq__q"><span>هياخد وقت قد إيه؟</span><span>+</span></summary>
+          <div class="bx-faq__a">حوالي 5 دقائق: دقيقة لرفع الفيديو ومعالجته، 3 دقايق لتعديل بيانات العيادة، ودقيقة للنشر.</div>
+        </details>
+        <details class="bx-faq">
+          <summary class="bx-faq__q"><span>لازم فيديو متصور بكاميرا احترافية؟</span><span>+</span></summary>
+          <div class="bx-faq__a">لأ خالص! موبايلك في إضاءة حلوة وحركة هادية يكفي جدًا. وتقدر كمان تبدأ بتصميم جاهز وتغيّر الفيديو بعدين.</div>
+        </details>
+        <details class="bx-faq">
+          <summary class="bx-faq__q"><span>الحجوزات بتوصلني إزاي؟</span><span>+</span></summary>
+          <div class="bx-faq__a">فورًا على بوت تيليجرام الخاص بيك بمجرد ما تربطه، وكمان بتلاقي كل الحجوزات متنظمة جوه لوحة التحكم بحالاتها (جديد، اتصلنا، تم الحجز، ملغي).</div>
+        </details>
+        <details class="bx-faq">
+          <summary class="bx-faq__q"><span>أقدر أعمل أكتر من موقع؟</span><span>+</span></summary>
+          <div class="bx-faq__a">حاليًا الحساب بيشمل موقع مجاني واحد علشان نضمن جودة وسرعة لكل الدكاترة. لو عندك أكتر من فرع أو عيادة، تواصل معانا وهنظبطلك حل مخصص.</div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="www-section bx-container" id="contact">
+      <div class="bx-grid bx-grid--2" style="gap:var(--space-8);align-items:start;">
+        <div class="bx-stack bx-stack--lg">
+          <div>
+            <span class="bx-badge bx-badge--accent" style="margin-bottom:0.8rem;">تواصل مع BondX</span>
+            <h2 style="font-size:var(--text-3xl);margin-bottom:0.6rem;">عندك سؤال أو محتاج حل مخصص لعيادتك؟</h2>
+            <p class="bx-muted">ابعتلنا رسالة وهنرد عليك بسرعة. تقدر كمان تتواصل مباشرة عبر القنوات تحت (يضبطها الأدمن).</p>
+          </div>
+          <div class="bx-stack bx-stack--sm">
+            <a href="#contact" class="bx-btn bx-btn--whatsapp bx-btn--block" style="justify-content:flex-start;">
+              <svg class="bx-ico" viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-9.2 8.5L7 21.5l1-4.1A8.5 8.5 0 1 1 21 12Z"/></svg>
+              واتساب: <span class="bidi-ltr bx-mono">+20 100 000 0000 (placeholder)</span>
+            </a>
+            <a href="#contact" class="bx-btn bx-btn--telegram bx-btn--block" style="justify-content:flex-start;">
+              <svg class="bx-ico" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              تيليجرام: <span class="bidi-ltr bx-mono">@bondx_placeholder</span>
+            </a>
+            <a href="#contact" class="bx-btn bx-btn--outline bx-btn--block" style="justify-content:flex-start;">
+              <svg class="bx-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              الإيميل: <span class="bidi-ltr bx-mono">hello@example.com</span>
+            </a>
+          </div>
+        </div>
+
+        <form class="bx-card bx-stack" id="contactForm" novalidate>
+          <div class="bx-row bx-row--between">
+            <h3>ابعتلنا رسالة</h3>
+            <div class="bx-row" style="gap:0.35rem;">
+              <button type="button" class="bx-chip is-active" data-contact-state="form">النموذج</button>
+              <button type="button" class="bx-chip" data-contact-state="success">نجاح</button>
+              <button type="button" class="bx-chip" data-contact-state="error">خطأ</button>
+            </div>
+          </div>
+          <div id="contactFormFields" class="bx-stack">
+            <div class="bx-field">
+              <label class="bx-label" for="c-name">الاسم <span class="bx-label__req">*</span></label>
+              <input id="c-name" class="bx-input" placeholder="د. / الاسم">
+            </div>
+            <div class="bx-grid bx-grid--2" style="gap:var(--space-3);">
+              <div class="bx-field">
+                <label class="bx-label" for="c-phone">الموبايل <span class="bx-label__req">*</span></label>
+                <div class="bx-input-group">
+                  <span class="bx-input-group__addon">+20</span>
+                  <input id="c-phone" class="bx-input" type="tel" placeholder="010xxxxxxxx">
+                </div>
+              </div>
+              <div class="bx-field">
+                <label class="bx-label" for="c-email">الإيميل (اختياري)</label>
+                <input id="c-email" class="bx-input bidi-ltr" type="email" placeholder="name@example.com">
+              </div>
+            </div>
+            <div class="bx-field">
+              <label class="bx-label" for="c-topic">الموضوع</label>
+              <select id="c-topic" class="bx-select">
+                <option>موقعي الحالي</option>
+                <option>عايز أكتر من موقع</option>
+                <option>خدمات BondX للعيادات</option>
+                <option>استفسار تاني</option>
+              </select>
+            </div>
+            <div class="bx-field">
+              <label class="bx-label" for="c-msg">رسالتك</label>
+              <textarea id="c-msg" class="bx-textarea" placeholder="اكتبلنا محتاج إيه باختصار…"></textarea>
+            </div>
+            <button type="button" class="bx-btn bx-btn--primary bx-btn--block" data-toast="تم إرسال رسالتك (معاينة)" data-toast-variant="success">إرسال الرسالة</button>
+          </div>
+          <div id="contactSuccess" class="bx-alert bx-alert--success" hidden>
+            <div><div class="bx-alert__title">وصلتنا رسالتك بنجاح</div><p class="bx-small bx-secondary">فريق BondX هيتواصل معاك على رقمك في أقرب وقت.</p></div>
+          </div>
+          <div id="contactError" class="bx-alert bx-alert--danger" hidden>
+            <div><div class="bx-alert__title">مقدرناش نبعت الرسالة</div><p class="bx-small bx-secondary">تأكد من اتصالك بالإنترنت أو تواصل معانا مباشرة على واتساب.</p></div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="bx-container" style="padding-top:var(--space-6);">
+      <div class="www-cta-band bx-stack bx-stack--lg" style="align-items:center;">
+        <h2 style="font-size:var(--text-4xl);">جاهز تشوف عيادتك بشكل مختلف؟</h2>
+        <p class="bx-secondary" style="max-width:50ch;">ابدأ بدون تسجيل دخول، ارفع الفيديو، وخد رابطك المجاني في دقائق.</p>
+        <a href="../app/start.html" class="bx-btn bx-btn--primary bx-btn--lg">ابدأ موقعك مجانًا الآن <span class="dir-arrow">→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bx-footer">
+    <div class="bx-container bx-container--xl">
+      <div class="bx-footer__grid">
+        <div class="bx-stack bx-stack--sm">
+          <div class="bx-brand">BondX<span class="bx-brand__sub">Folio</span></div>
+          <p class="bx-xs bx-muted">مواقع سينمائية مجانية لأطباء الأسنان من فريق BondX.</p>
+        </div>
+        <div>
+          <strong style="color:var(--text);">المنتج</strong>
+          <div class="bx-footer__links">
+            <a href="../app/start.html">ابدأ موقعك</a>
+            <a href="../app/editor.html">المحرر</a>
+            <a href="../site/site.html">مثال حي</a>
+            <a href="../../system/components.html">نظام التصميم</a>
+          </div>
+        </div>
+        <div>
+          <strong style="color:var(--text);">الحساب</strong>
+          <div class="bx-footer__links">
+            <a href="../app/signin.html">تسجيل الدخول</a>
+            <a href="../dashboard/dashboard.html">لوحة التحكم</a>
+            <a href="../admin/overview.html">لوحة الأدمن</a>
+          </div>
+        </div>
+        <div>
+          <strong style="color:var(--text);">اللغة</strong>
+          <div class="bx-footer__links">
+            <a href="index.html">العربية (RTL)</a>
+            <a href="en.html">English (LTR)</a>
+          </div>
+        </div>
+      </div>
+      <div class="bx-row bx-row--between bx-xs bx-dim">
+        <span>© 2026 BondX Folio — Placeholder Showcase</span>
+        <span class="bidi-ltr">bondxtech.net</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../system/ui.js"></script>
+  <script src="www.js"></script>
+</body>
+</html>

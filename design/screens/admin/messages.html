@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BondX Admin — الرسائل والـ Leads</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../system/tokens.css"><link rel="stylesheet" href="../../system/components.css"><link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="bx-ambient" aria-hidden="true"></div>
+  <header class="bx-nav"><div class="bx-container bx-container--xl bx-nav__inner"><a href="overview.html" class="bx-brand"><span>BondX<span class="bx-brand__sub">Admin</span></span></a><button class="bx-lang-btn" type="button" data-lang-toggle>EN</button></div></header>
+  <div class="adm-layout">
+    <nav class="adm-nav">
+      <a class="adm-link" href="overview.html">نظرة عامة</a>
+      <a class="adm-link" href="sites.html">المواقع والمستخدمين</a>
+      <a class="adm-link" href="settings.html">الإعدادات والحدود</a>
+      <a class="adm-link is-active" href="messages.html">الرسائل والـ Leads</a>
+      <a class="adm-link" href="telegram.html">بوت تيليجرام والمكتبة</a>
+    </nav>
+    <main class="adm-main bx-stack bx-stack--lg">
+      <div class="bx-row bx-row--between">
+        <h1 style="font-size:var(--text-3xl);">صندوق الرسائل والـ Leads</h1>
+        <div class="bx-tabs">
+          <button class="bx-tab is-active" type="button" data-tab-group="msg" data-tab-target="m-contact">رسائل التواصل</button>
+          <button class="bx-tab" type="button" data-tab-group="msg" data-tab-target="m-leads">BondX Leads</button>
+        </div>
+      </div>
+      <section id="m-contact" data-tab-panel="msg" class="bx-stack">
+        <article class="bx-card bx-stack bx-stack--sm">
+          <div class="bx-row bx-row--between"><strong>د. مرسل تجريبي</strong><span class="bx-badge bx-badge--warning">جديد</span></div>
+          <div class="bx-xs bx-muted">الموضوع: عايز أكتر من موقع • <span class="bidi-ltr">+20 100 000 0000</span></div>
+          <p class="bx-small bx-secondary">عندي فرعين وعايز موقع موحد بتصميم مخصص.</p>
+          <div class="bx-row"><button type="button" class="bx-btn bx-btn--whatsapp bx-btn--sm" data-toast="فتح رد سريع على واتساب">رد سريع واتساب</button><button type="button" class="bx-btn bx-btn--secondary bx-btn--sm" data-toast="تم التحديد كمكتمل" data-toast-variant="success">تم الرد</button></div>
+        </article>
+      </section>
+      <section id="m-leads" data-tab-panel="msg" hidden class="bx-stack">
+        <article class="bx-card bx-stack bx-stack--sm">
+          <div class="bx-row bx-row--between"><strong>د. تجريبي — ضغط «محتاج مساحة أكبر؟»</strong><span class="bx-badge bx-badge--info">Storage Lead</span></div>
+          <div class="bx-xs bx-muted bidi-ltr">dr-demo-1.bondxtech.net • 82% used</div>
+          <button type="button" class="bx-btn bx-btn--whatsapp bx-btn--sm" style="width:fit-content;" data-toast="تواصل عبر واتساب">تواصل عبر واتساب</button>
+        </article>
+      </section>
+    </main>
+  </div>
+  <script src="../../system/ui.js"></script>
+</body>
+</html>

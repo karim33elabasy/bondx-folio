@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BondX Folio — ابدأ موقع عيادتك</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../system/tokens.css">
+  <link rel="stylesheet" href="../../system/components.css">
+  <style>
+    .dropzone {
+      position: relative;
+      border: 2px dashed rgba(145, 120, 255, 0.45);
+      border-radius: var(--radius-2xl);
+      padding: clamp(2.2rem, 6vw, 4rem) clamp(1.25rem, 4vw, 2.5rem);
+      text-align: center;
+      background:
+        radial-gradient(60% 70% at 50% 0%, rgba(118, 88, 245, 0.16), transparent 65%),
+        rgba(12, 20, 56, 0.65);
+      transition: transform var(--dur-normal) var(--ease-out-expo), border-color var(--dur-fast), background var(--dur-fast);
+      cursor: pointer;
+    }
+    .dropzone:hover, .dropzone.is-drag {
+      border-color: var(--bx-cyan-bright);
+      background:
+        radial-gradient(60% 70% at 50% 0%, rgba(34, 184, 214, 0.2), transparent 65%),
+        rgba(14, 24, 66, 0.85);
+      transform: translateY(-2px);
+    }
+    .dropzone__ico {
+      width: 72px; height: 72px; margin-inline: auto; margin-bottom: var(--space-4);
+      border-radius: var(--radius-xl);
+      background: var(--bx-grad-brand-soft);
+      border: 1px solid rgba(145, 120, 255, 0.4);
+      color: var(--accent-bright);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tpl-card {
+      padding: 0; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .tpl-card__media { aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--border); }
+    .tpl-card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-slow) var(--ease-out-expo); }
+    .tpl-card:hover .tpl-card__media img { transform: scale(1.04); }
+    .tpl-card__body { padding: var(--space-4); display: flex; flex-direction: column; gap: 0.45rem; }
+  </style>
+</head>
+<body>
+  <div class="bx-ambient" aria-hidden="true"></div>
+  <header class="bx-nav">
+    <div class="bx-container bx-container--xl bx-nav__inner">
+      <a href="../www/index.html" class="bx-brand">
+        <svg class="bx-brand__mark" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+          <defs><linearGradient id="stLogo" x1="0" y1="0" x2="36" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#7658F5"/><stop offset="1" stop-color="#22B8D6"/></linearGradient></defs>
+          <circle cx="13" cy="14" r="9" stroke="url(#stLogo)" stroke-width="3.2"/>
+          <circle cx="23" cy="14" r="9" stroke="url(#stLogo)" stroke-width="3.2" opacity="0.9"/>
+        </svg>
+        <span>BondX<span class="bx-brand__sub">Folio</span></span>
+      </a>
+      <div class="bx-nav__actions">
+        <button class="bx-lang-btn" type="button" data-lang-toggle>EN</button>
+        <div class="bx-account">
+          <button class="bx-account__trigger" type="button" data-menu-toggle="start-acct" aria-expanded="false">
+            <span class="bx-avatar">DA</span>
+            <span class="bx-account__name">حساب تجريبي</span>
+          </button>
+          <div class="bx-menu" id="start-acct">
+            <div class="bx-menu__head"><div style="font-weight:700;font-size:var(--text-sm);">د. اسم تجريبي</div><div class="bx-xs bx-muted bidi-ltr">doctor@example.com</div></div>
+            <a class="bx-menu__item" href="../dashboard/dashboard.html" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</a>
+            <a class="bx-menu__item" href="../site/site.html" data-ar="موقعي" data-en="My site">موقعي</a>
+            <a class="bx-menu__item" href="editor.html" data-ar="تعديل موقعي" data-en="Edit my site">تعديل موقعي</a>
+            <a class="bx-menu__item" href="../dashboard/profile.html" data-ar="الملف الشخصي" data-en="Profile">الملف الشخصي</a>
+            <div class="bx-menu__sep"></div>
+            <a class="bx-menu__item bx-menu__item--danger" href="signin.html" data-ar="تسجيل الخروج" data-en="Sign out">تسجيل الخروج</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="bx-container bx-container--lg" style="padding-block: var(--space-8) var(--space-16);">
+    <!-- Interactive Design State Switcher -->
+    <div class="bx-row bx-row--between" style="margin-bottom: var(--space-6);">
+      <span class="bx-badge bx-badge--info" data-ar="معاينة حالات الشاشة" data-en="Preview Screen State">معاينة حالات الشاشة</span>
+      <div class="bx-tabs" role="tablist">
+        <button class="bx-tab is-active" type="button" data-tab-group="start" data-tab-target="state-new" aria-selected="true" data-ar="جديد + مسودة" data-en="New + Draft">جديد + مسودة</button>
+        <button class="bx-tab" type="button" data-tab-group="start" data-tab-target="state-existing" aria-selected="false" data-ar="عنده موقع بالفعل" data-en="Already has a site">عنده موقع بالفعل</button>
+      </div>
+    </div>
+
+    <!-- STATE 1: New Doctor + Resume Draft Banner -->
+    <div id="state-new" data-tab-panel="start" class="bx-stack bx-stack--xl">
+      <!-- Resume Draft -->
+      <div class="bx-alert bx-alert--accent bx-row bx-row--between" style="align-items:center;">
+        <div>
+          <div class="bx-alert__title" data-ar="عندك مسودة محفوظة من قبل" data-en="You have an unfinished draft">عندك مسودة محفوظة من قبل</div>
+          <p class="bx-small bx-secondary" data-ar="تقدر تكمل تعديل عيادتك من مكان ما وقفت، أو تبدأ بفيديو جديد." data-en="Pick up right where you left off, or start fresh with a new video.">تقدر تكمل تعديل عيادتك من مكان ما وقفت، أو تبدأ بفيديو جديد.</p>
+        </div>
+        <div class="bx-row">
+          <a href="editor.html" class="bx-btn bx-btn--primary bx-btn--sm" data-ar="استكمال المسودة" data-en="Resume draft">استكمال المسودة</a>
+          <button class="bx-btn bx-btn--ghost bx-btn--sm" type="button" data-toast="تم تجاهل المسودة (معاينة)" data-ar="مسح" data-en="Discard">مسح</button>
+        </div>
+      </div>
+
+      <!-- Primary Upload Dropzone -->
+      <section class="bx-stack" style="text-align:center;">
+        <h1 style="font-size:var(--text-4xl);" data-ar="ارفع فيديو عيادتك… وابدأ السحر" data-en="Drop your clinic video to begin">ارفع فيديو عيادتك… وابدأ السحر</h1>
+        <p class="bx-muted" style="max-width:56ch;margin-inline:auto;" data-ar="مقطع قصير 15–60 ثانية وانت بتتمشى جوه العيادة. المعالجة بتتم محليًا على جهازك بدون ما الفيديو يتبعت لسيرفر خام." data-en="A steady 15–60s clip walking through your clinic. Processed locally in your browser before publishing.">مقطع قصير 15–60 ثانية وانت بتتمشى جوه العيادة. المعالجة بتتم محليًا على جهازك بدون ما الفيديو يتبعت لسيرفر خام.</p>
+
+        <label class="dropzone" for="videoInput">
+          <input id="videoInput" type="file" accept="video/*" class="sr-only">
+          <div class="dropzone__ico">
+            <svg class="bx-ico bx-ico--xl" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          </div>
+          <div style="font-family:var(--font-display);font-size:var(--text-xl);font-weight:700;margin-bottom:0.4rem;" data-ar="اسحب الفيديو هنا أو اضغط للاختيار" data-en="Drag & drop your video or tap to pick">اسحب الفيديو هنا أو اضغط للاختيار</div>
+          <p class="bx-small bx-muted" style="margin-bottom:var(--space-5);" data-ar="يدعم MP4, MOV, WebM • بدون تسجيل دخول دلوقتي" data-en="Supports MP4, MOV, WebM • No sign-in needed yet">يدعم MP4, MOV, WebM • بدون تسجيل دخول دلوقتي</p>
+          <a href="processing.html" class="bx-btn bx-btn--primary bx-btn--lg" data-ar="اختر فيديو (معاينة المعالجة)" data-en="Choose video (preview processing)">اختر فيديو (معاينة المعالجة)</a>
+        </label>
+      </section>
+
+      <!-- Secondary: Start from Ready Template -->
+      <section class="bx-stack bx-stack--lg">
+        <div class="bx-row bx-row--between">
+          <div>
+            <h2 style="font-size:var(--text-2xl);" data-ar="أو ابدأ بتصميم جاهز" data-en="Or start from a ready design">أو ابدأ بتصميم جاهز</h2>
+            <p class="bx-small bx-muted" data-ar="كل قالب معاه فيديو افتراضي تقدر تغيّره في أي وقت." data-en="Each design includes a default video you can swap anytime.">كل قالب معاه فيديو افتراضي تقدر تغيّره في أي وقت.</p>
+          </div>
+        </div>
+        <div class="bx-grid bx-grid--3">
+          <a href="editor.html" class="bx-card bx-card--interactive tpl-card">
+            <div class="tpl-card__media"><img src="../../assets/placeholders/scene-reception.svg" alt="Cinema Scroll template"></div>
+            <div class="tpl-card__body">
+              <div class="bx-row bx-row--between"><strong>Cinema Scroll</strong><span class="bx-badge bx-badge--accent" data-ar="الافتراضي" data-en="Default">الافتراضي</span></div>
+              <p class="bx-xs bx-muted" data-ar="فيديو كامل الشاشة مع بطاقات زجاجية تطفو مع السكرول." data-en="Full-bleed scroll video with floating glass chapters.">فيديو كامل الشاشة مع بطاقات زجاجية تطفو مع السكرول.</p>
+            </div>
+          </a>
+          <a href="../site/template-editorial.html" class="bx-card bx-card--interactive tpl-card">
+            <div class="tpl-card__media"><img src="../../assets/placeholders/scene-chair.svg" alt="Editorial Split template"></div>
+            <div class="tpl-card__body">
+              <div class="bx-row bx-row--between"><strong>Editorial Split</strong><span class="bx-badge">New</span></div>
+              <p class="bx-xs bx-muted" data-ar="شاشة مقسومة 50/50 — مثالي للباليتة الفاتحة Coral Light." data-en="50/50 sticky frame paired with calm magazine text.">شاشة مقسومة 50/50 — مثالي للباليتة الفاتحة Coral Light.</p>
+            </div>
+          </a>
+          <a href="../site/template-atelier.html" class="bx-card bx-card--interactive tpl-card">
+            <div class="tpl-card__media"><img src="../../assets/placeholders/scene-lounge.svg" alt="Minimal Atelier template"></div>
+            <div class="tpl-card__body">
+              <div class="bx-row bx-row--between"><strong>Minimal Atelier</strong><span class="bx-badge">Luxury</span></div>
+              <p class="bx-xs bx-muted" data-ar="تصميم هادئ وفاخر لعيادات التجميل والابتسامة." data-en="Minimal gallery aesthetic for cosmetic dental boutiques.">تصميم هادئ وفاخر لعيادات التجميل والابتسامة.</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Why BondX Folio (for direct visitors) -->
+      <section class="bx-grid bx-grid--3">
+        <div class="bx-card bx-card--tight"><div style="font-weight:700;margin-bottom:0.3rem;" data-ar="مجاني بالكامل" data-en="Free forever tier">مجاني بالكامل</div><p class="bx-xs bx-muted" data-ar="رابط خاص، حجز على تيليجرام، وQR تعليمات ما بعد الزيارة." data-en="Custom subdomain, Telegram bookings, and QR care guides.">رابط خاص، حجز على تيليجرام، وQR تعليمات ما بعد الزيارة.</p></div>
+        <div class="bx-card bx-card--tight"><div style="font-weight:700;margin-bottom:0.3rem;" data-ar="خصوصية عالية" data-en="Private processing">خصوصية عالية</div><p class="bx-xs bx-muted" data-ar="تحويل الفيديو لإطارات بيحصل جوه متصفحك مباشرة." data-en="Frames are extracted right inside your browser.">تحويل الفيديو لإطارات بيحصل جوه متصفحك مباشرة.</p></div>
+        <div class="bx-card bx-card--tight"><div style="font-weight:700;margin-bottom:0.3rem;" data-ar="مناسب للموبايل" data-en="Built for mobile">مناسب للموبايل</div><p class="bx-xs bx-muted" data-ar="عدّل موقعك بسهولة بين الحالات من موبايلك أو الكمبيوتر." data-en="Edit smoothly between patients from phone or desktop.">عدّل موقعك بسهولة بين الحالات من موبايلك أو الكمبيوتر.</p></div>
+      </section>
+    </div>
+
+    <!-- STATE 2: Signed-in doctor ALREADY HAS A SITE (blocks wasted upload!) -->
+    <div id="state-existing" data-tab-panel="start" hidden class="bx-stack bx-stack--lg" style="max-width:680px;margin-inline:auto;">
+      <div class="bx-alert bx-alert--accent">
+        <div>
+          <div class="bx-alert__title" data-ar="عندك موقع مجاني شغّال بالفعل" data-en="You already have a live free site">عندك موقع مجاني شغّال بالفعل</div>
+          <p class="bx-small bx-secondary" data-ar="علشان ما تضيعش وقتك في رفع فيديو جديد، كل حساب حاليًا ليه موقع مجاني واحد. تقدر تعدّل موقعك الحالي فورًا أو تكلمنا لو محتاج موقع لفرع تاني." data-en="To save your time, each account currently includes one free site. Edit your live site anytime, or talk to BondX if you need additional clinic sites.">علشان ما تضيعش وقتك في رفع فيديو جديد، كل حساب حاليًا ليه موقع مجاني واحد. تقدر تعدّل موقعك الحالي فورًا أو تكلمنا لو محتاج موقع لفرع تاني.</p>
+        </div>
+      </div>
+
+      <article class="bx-card bx-card--hero bx-stack">
+        <div class="bx-row bx-row--between">
+          <div>
+            <span class="bx-badge bx-badge--success" style="margin-bottom:0.5rem;"><span class="bx-dot bx-dot--pulse"></span>Live</span>
+            <h2 style="font-size:var(--text-2xl);">عيادة د. اسم تجريبي</h2>
+            <p class="bx-small bx-mono bx-muted bidi-ltr">dr-example.bondxtech.net</p>
+          </div>
+          <img src="../../assets/placeholders/scene-reception.svg" alt="" style="width:128px;height:80px;object-fit:cover;border-radius:var(--radius-md);border:1px solid var(--border-strong);">
+        </div>
+        <div class="bx-row">
+          <a href="editor.html" class="bx-btn bx-btn--primary" data-ar="تعديل موقعي" data-en="Edit my site">تعديل موقعي</a>
+          <a href="../site/site.html" class="bx-btn bx-btn--secondary" data-ar="فتح الموقع" data-en="Open live site">فتح الموقع</a>
+          <a href="../www/index.html#contact" class="bx-btn bx-btn--outline" data-ar="محتاج موقع تاني؟ تواصل مع BondX" data-en="Need another site? Contact BondX">محتاج موقع تاني؟ تواصل مع BondX</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <script src="../../system/ui.js"></script>
+</body>
+</html>

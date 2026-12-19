@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BondX Admin — الإعدادات والحدود</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../system/tokens.css"><link rel="stylesheet" href="../../system/components.css"><link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="bx-ambient" aria-hidden="true"></div>
+  <header class="bx-nav"><div class="bx-container bx-container--xl bx-nav__inner"><a href="overview.html" class="bx-brand"><span>BondX<span class="bx-brand__sub">Admin</span></span></a><button class="bx-lang-btn" type="button" data-lang-toggle>EN</button></div></header>
+  <div class="adm-layout">
+    <nav class="adm-nav">
+      <a class="adm-link" href="overview.html">نظرة عامة</a>
+      <a class="adm-link" href="sites.html">المواقع والمستخدمين</a>
+      <a class="adm-link is-active" href="settings.html">الإعدادات والحدود</a>
+      <a class="adm-link" href="messages.html">الرسائل والـ Leads</a>
+      <a class="adm-link" href="telegram.html">بوت تيليجرام والمكتبة</a>
+    </nav>
+    <main class="adm-main bx-stack bx-stack--lg" style="max-width:860px;">
+      <h1 style="font-size:var(--text-3xl);">الإعدادات العامة والحدود</h1>
+      <section class="bx-card bx-stack">
+        <h2 style="font-size:var(--text-xl);">حدود المواقع المجانية</h2>
+        <div class="bx-grid bx-grid--3">
+          <div class="bx-field"><label class="bx-label">مواقع لكل حساب</label><input class="bx-input bx-mono" type="number" value="1"></div>
+          <div class="bx-field"><label class="bx-label">عدد الصفحات</label><input class="bx-input bx-mono" type="number" value="6"></div>
+          <div class="bx-field"><label class="bx-label">الأقسام لكل صفحة</label><input class="bx-input bx-mono" type="number" value="12"></div>
+          <div class="bx-field"><label class="bx-label">العناصر لكل قسم</label><input class="bx-input bx-mono" type="number" value="20"></div>
+          <div class="bx-field"><label class="bx-label">حد الصور</label><input class="bx-input bx-mono" type="number" value="40"></div>
+          <div class="bx-field"><label class="bx-label">مساحة الموقع (MB)</label><input class="bx-input bx-mono" type="number" value="50"></div>
+        </div>
+      </section>
+      <section class="bx-card bx-stack">
+        <h2 style="font-size:var(--text-xl);">قنوات التواصل في bondxtech.net</h2>
+        <div class="bx-grid bx-grid--3">
+          <div class="bx-field"><label class="bx-label">WhatsApp</label><input class="bx-input bidi-ltr" placeholder="+20 100 000 0000"></div>
+          <div class="bx-field"><label class="bx-label">Email</label><input class="bx-input bidi-ltr" placeholder="hello@example.com"></div>
+          <div class="bx-field"><label class="bx-label">Telegram</label><input class="bx-input bidi-ltr" placeholder="@bondx_placeholder"></div>
+        </div>
+      </section>
+      <section class="bx-card bx-stack">
+        <h2 style="font-size:var(--text-xl);">الفيديو التعريفي للموقع الرئيسي (MP4 حتى 24MB)</h2>
+        <button type="button" class="bx-btn bx-btn--outline" style="width:fit-content;" data-toast="اختيار ملف MP4 (معاينة)">رفع / استبدال الفيديو التعريفي</button>
+      </section>
+      <div><button type="button" class="bx-btn bx-btn--primary bx-btn--lg" data-toast="تم حفظ الإعدادات" data-toast-variant="success">حفظ الإعدادات</button></div>
+    </main>
+  </div>
+  <script src="../../system/ui.js"></script>
+</body>
+</html>

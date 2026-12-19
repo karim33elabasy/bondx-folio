@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BondX Folio — لوحة تحكم الطبيب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../system/tokens.css"><link rel="stylesheet" href="../../system/components.css">
+</head>
+<body>
+  <div class="bx-ambient" aria-hidden="true"></div>
+  <header class="bx-nav">
+    <div class="bx-container bx-container--xl bx-nav__inner">
+      <a href="../www/index.html" class="bx-brand">
+        <svg class="bx-brand__mark" viewBox="0 0 36 28" fill="none" aria-hidden="true"><defs><linearGradient id="dbLogo" x1="0" y1="0" x2="36" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#7658F5"/><stop offset="1" stop-color="#22B8D6"/></linearGradient></defs><circle cx="13" cy="14" r="9" stroke="url(#dbLogo)" stroke-width="3.2"/><circle cx="23" cy="14" r="9" stroke="url(#dbLogo)" stroke-width="3.2" opacity="0.9"/></svg>
+        <span>BondX<span class="bx-brand__sub">Dashboard</span></span>
+      </a>
+      <div class="bx-nav__actions">
+        <button class="bx-lang-btn" type="button" data-lang-toggle>EN</button>
+        <div class="bx-account">
+          <button class="bx-account__trigger" type="button" data-menu-toggle="db-acct" aria-expanded="false">
+            <span class="bx-avatar">DA</span><span class="bx-account__name">د. اسم تجريبي</span>
+          </button>
+          <div class="bx-menu" id="db-acct">
+            <div class="bx-menu__head"><div style="font-weight:700;font-size:var(--text-sm);">د. اسم تجريبي</div><div class="bx-xs bx-muted bidi-ltr">doctor@example.com</div></div>
+            <a class="bx-menu__item" href="dashboard.html">لوحة التحكم</a>
+            <a class="bx-menu__item" href="../site/site.html">موقعي المباشر</a>
+            <a class="bx-menu__item" href="../app/editor.html">تعديل موقعي</a>
+            <a class="bx-menu__item" href="profile.html">الملف الشخصي</a>
+            <a class="bx-menu__item" href="../www/index.html#contact">تواصل مع BondX</a>
+            <div class="bx-menu__sep"></div>
+            <a class="bx-menu__item bx-menu__item--danger" href="../app/signin.html">تسجيل الخروج</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="bx-container bx-container--xl bx-stack bx-stack--xl" style="padding-block:var(--space-8) var(--space-16);">
+    <!-- Greeting -->
+    <section class="bx-row bx-row--between">
+      <div>
+        <h1 style="font-size:var(--text-3xl);" data-ar="أهلًا د. اسم تجريبي" data-en="Welcome, Dr. Placeholder">أهلًا د. اسم تجريبي</h1>
+        <p class="bx-small bx-muted" data-ar="تابع موقع عيادتك وطلبات الحجز الجديدة من مكان واحد." data-en="Track your clinic site and incoming booking requests in one calm place.">تابع موقع عيادتك وطلبات الحجز الجديدة من مكان واحد.</p>
+      </div>
+      <div class="bx-row">
+        <a href="profile.html" class="bx-btn bx-btn--outline bx-btn--sm" data-ar="الملف الشخصي" data-en="Profile">الملف الشخصي</a>
+        <button type="button" class="bx-btn bx-btn--secondary bx-btn--sm" data-modal-open="limitModal" data-ar="+ موقع جديد" data-en="+ New site">+ موقع جديد</button>
+      </div>
+    </section>
+
+    <!-- My Site Hero Card -->
+    <section class="bx-card bx-card--hero bx-stack">
+      <div class="bx-row bx-row--between" style="align-items:flex-start;">
+        <div class="bx-stack bx-stack--sm">
+          <div class="bx-row"><span class="bx-badge bx-badge--success"><span class="bx-dot bx-dot--pulse"></span>Live</span><span class="bx-xs bx-muted">Cinema Scroll • Midnight Violet</span></div>
+          <h2 style="font-size:var(--text-2xl);">عيادة د. اسم تجريبي لطب الأسنان</h2>
+          <div class="bx-row">
+            <span class="bx-mono bx-small bidi-ltr" style="color:var(--bx-cyan-bright);">dr-example.bondxtech.net</span>
+            <button type="button" class="bx-btn bx-btn--ghost bx-btn--sm" data-copy="https://dr-example.bondxtech.net" data-ar="نسخ" data-en="Copy">نسخ</button>
+          </div>
+        </div>
+        <img src="../../assets/placeholders/scene-reception.svg" alt="" style="width:168px;height:102px;object-fit:cover;border-radius:var(--radius-md);border:1px solid var(--border-strong);">
+      </div>
+      <div class="bx-row">
+        <a href="../app/editor.html" class="bx-btn bx-btn--primary" data-ar="تعديل الموقع" data-en="Edit site">تعديل الموقع</a>
+        <a href="../site/site.html" class="bx-btn bx-btn--secondary" data-ar="فتح الموقع" data-en="Open site">فتح الموقع</a>
+        <a href="../site/qr-card.html" class="bx-btn bx-btn--outline" data-ar="كارت QR" data-en="QR Card">كارت QR</a>
+        <button type="button" class="bx-btn bx-btn--whatsapp" data-toast="مشاركة الرابط على واتساب (معاينة)" data-ar="مشاركة على واتساب" data-en="Share on WhatsApp">مشاركة على واتساب</button>
+      </div>
+    </section>
+
+    <!-- Honest Placeholder Stats (no fake numbers!) -->
+    <section class="bx-grid bx-grid--4">
+      <div class="bx-stat"><span class="bx-stat__label" data-ar="الزيارات" data-en="Visits">الزيارات</span><span class="bx-stat__val">—</span><span class="bx-stat__meta">Real data when live</span></div>
+      <div class="bx-stat"><span class="bx-stat__label" data-ar="إجمالي الحجوزات" data-en="Total bookings">إجمالي الحجوزات</span><span class="bx-stat__val">—</span><span class="bx-stat__meta">All time</span></div>
+      <div class="bx-stat"><span class="bx-stat__label" data-ar="حجوزات جديدة" data-en="New bookings">حجوزات جديدة</span><span class="bx-stat__val">—</span><span class="bx-stat__meta">Needs follow-up</span></div>
+      <div class="bx-stat">
+        <div class="bx-row bx-row--between"><span class="bx-stat__label" data-ar="المساحة" data-en="Storage">المساحة</span><span class="bx-xs bx-mono" style="color:var(--bx-warning);">82%</span></div>
+        <div class="bx-progress" style="margin-block:0.5rem;"><div class="bx-progress__fill bx-progress__fill--warning" style="width:82%;"></div></div>
+        <a href="../www/index.html#contact" class="bx-xs" style="color:var(--bx-cyan-bright);" data-ar="محتاج مساحة أكبر؟" data-en="Need more space?">محتاج مساحة أكبر؟</a>
+      </div>
+    </section>
+
+    <!-- Bookings (Mobile-first Cards!) + Notifications -->
+    <section class="bx-grid bx-grid--2" style="align-items:start;gap:var(--space-6);">
+      <div class="bx-card bx-stack">
+        <div class="bx-row bx-row--between">
+          <h2 style="font-size:var(--text-xl);" data-ar="طلبات الحجز" data-en="Booking Requests">طلبات الحجز</h2>
+          <span class="bx-badge">Placeholder samples</span>
+        </div>
+        <article class="bx-card bx-card--tight bx-stack bx-stack--sm" style="background:rgba(255,255,255,0.03);">
+          <div class="bx-row bx-row--between"><strong>مريض تجريبي (1)</strong><span class="bx-badge bx-badge--warning">جديد</span></div>
+          <div class="bx-xs bx-muted bidi-ltr">+20 100 000 0000 • Today (sample)</div>
+          <p class="bx-xs bx-secondary">طلب استشارة تبييض وتنظيف — مساءً إن أمكن.</p>
+          <div class="bx-row" style="gap:0.4rem;">
+            <button type="button" class="bx-btn bx-btn--secondary bx-btn--sm" data-toast="اتصال (معاينة)">اتصال</button>
+            <button type="button" class="bx-btn bx-btn--whatsapp bx-btn--sm" data-toast="واتساب (معاينة)">واتساب</button>
+            <select class="bx-select" style="width:auto;min-height:36px;padding-block:0.25rem;font-size:var(--text-xs);" aria-label="حالة الحجز">
+              <option>جديد</option><option>تم الاتصال</option><option>تم الحجز</option><option>ملغي</option>
+            </select>
+          </div>
+        </article>
+        <article class="bx-card bx-card--tight bx-stack bx-stack--sm" style="background:rgba(255,255,255,0.03);">
+          <div class="bx-row bx-row--between"><strong>مريض تجريبي (2)</strong><span class="bx-badge bx-badge--success">تم الحجز</span></div>
+          <div class="bx-xs bx-muted bidi-ltr">+20 100 000 0001 • Yesterday (sample)</div>
+          <p class="bx-xs bx-secondary">كشف دوري وزراعة أسنان.</p>
+        </article>
+      </div>
+
+      <div class="bx-stack">
+        <!-- Notifications -->
+        <div class="bx-card bx-stack">
+          <h2 style="font-size:var(--text-xl);" data-ar="الإشعارات" data-en="Notifications">الإشعارات</h2>
+          <div class="bx-row bx-row--between">
+            <div><strong class="bx-small">Telegram</strong><div class="bx-xs bx-muted">وصول الحجوزات فورًا على الموبايل</div></div>
+            <button type="button" class="bx-btn bx-btn--telegram bx-btn--sm" data-toast="ربط بوت تيليجرام (معاينة)">ربط الآن</button>
+          </div>
+          <hr class="bx-divider">
+          <label class="bx-switch" style="justify-content:space-between;width:100%;">
+            <span><strong class="bx-small">تنبيهات البريد الإلكتروني</strong><div class="bx-xs bx-muted">قد يكون غير متاح مؤقتًا</div></span>
+            <input class="bx-switch__input" type="checkbox"><span class="bx-switch__track"><span class="bx-switch__thumb"></span></span>
+          </label>
+        </div>
+
+        <!-- Tasteful BondX Upsell Card -->
+        <div class="bx-card bx-card--hero bx-stack bx-stack--sm">
+          <span class="bx-badge bx-badge--accent" style="width:fit-content;">BondX Studio</span>
+          <h3 data-ar="عايز موقع مخصص بالكامل أو حملات إعلانات؟" data-en="Want a custom website, booking system or ads?">عايز موقع مخصص بالكامل أو حملات إعلانات؟</h3>
+          <p class="bx-small bx-secondary" data-ar="فريق BondX بيبني أنظمة كاملة للعيادات بدومين خاص وتكامل مع الاستقبال وحملات مخصصة لجلب مرضى." data-en="Talk to BondX about custom domains, full booking systems, social media, and patient acquisition campaigns.">فريق BondX بيبني أنظمة كاملة للعيادات بدومين خاص وتكامل مع الاستقبال وحملات مخصصة لجلب مرضى.</p>
+          <a href="../www/index.html#contact" class="bx-btn bx-btn--outline bx-btn--sm" style="width:fit-content;" data-ar="تواصل مع BondX" data-en="Talk to BondX">تواصل مع BondX</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- One-Site Limit Modal -->
+  <div class="bx-backdrop" id="limitModal" role="dialog" aria-modal="true">
+    <div class="bx-modal bx-stack">
+      <div class="bx-modal__head">
+        <h3 data-ar="موقع مجاني واحد لكل حساب" data-en="One free site per account">موقع مجاني واحد لكل حساب</h3>
+        <button class="bx-btn bx-btn--ghost bx-btn--icon bx-btn--sm" type="button" data-modal-close="limitModal" aria-label="Close">×</button>
+      </div>
+      <p class="bx-small bx-secondary" data-ar="عندك موقع شغّال بالفعل. لو عندك أكتر من فرع أو عيادة، كلم فريق BondX وهنظبطلك حل مخصص فورًا." data-en="You already have a live free site. Reach out to BondX if you need extra clinic branches or a custom setup.">عندك موقع شغّال بالفعل. لو عندك أكتر من فرع أو عيادة، كلم فريق BondX وهنظبطلك حل مخصص فورًا.</p>
+      <div class="bx-row" style="justify-content:flex-end;">
+        <a href="../app/editor.html" class="bx-btn bx-btn--secondary bx-btn--sm">تعديل موقعي الحالي</a>
+        <a href="../www/index.html#contact" class="bx-btn bx-btn--primary bx-btn--sm">تواصل مع BondX</a>
+      </div>
+    </div>
+  </div>
+  <script src="../../system/ui.js"></script>
+</body>
+</html>

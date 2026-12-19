@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-palette="coral-light">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editorial Split Template — Coral Light Concept</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../system/tokens.css"><link rel="stylesheet" href="../../system/components.css">
+  <style>
+    .ed-split { display: grid; grid-template-columns: 1fr; min-height: 100dvh; }
+    @media (min-width: 1024px) { .ed-split { grid-template-columns: 1fr 1fr; } }
+    .ed-split__media {
+      position: relative; min-height: 44dvh; overflow: hidden;
+      background: url('../../assets/placeholders/scene-lounge.svg') center/cover no-repeat;
+    }
+    @media (min-width: 1024px) { .ed-split__media { position: sticky; top: 0; height: 100dvh; } }
+    .ed-split__body { padding: clamp(1.5rem, 5vw, 4.5rem); display: flex; flex-direction: column; gap: var(--space-8); }
+  </style>
+</head>
+<body>
+  <main class="ed-split">
+    <aside class="ed-split__media">
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,90,71,0.18),rgba(34,22,20,0.45));"></div>
+      <div style="position:absolute;top:20px;inset-inline-start:20px;"><span class="bx-badge" style="background:#fff;color:#221614;">Template Concept 2 • Editorial Split</span></div>
+      <div style="position:absolute;bottom:24px;inset-inline:24px;color:#fff;font-family:var(--font-display);font-size:1.2rem;font-weight:700;">Scroll-video sticky pane (.scroll-video-canvas)</div>
+    </aside>
+    <section class="ed-split__body">
+      <div class="bx-row bx-row--between">
+        <strong style="font-family:var(--font-display);">عيادة د. اسم تجريبي</strong>
+        <a href="site.html" class="bx-btn bx-btn--outline bx-btn--sm">Cinema Scroll</a>
+      </div>
+      <div class="bx-stack">
+        <span class="bx-badge bx-badge--accent" style="width:fit-content;">Coral Light • Warm &amp; Editorial</span>
+        <h1 style="font-size:var(--text-4xl);color:var(--text);">ابتسامتك بهدوء وبدون قلق</h1>
+        <p class="bx-secondary">قالب مقسوم 50/50 يجمع بين فيديو العيادة الثابت على جانب وقراءة مريحة تشبه المجلات الراقية على الجانب الآخر.</p>
+        <div class="bx-row"><a href="site.html#book" class="bx-btn bx-btn--primary bx-btn--lg">احجز كشفك</a><a href="instruction.html" class="bx-btn bx-btn--outline bx-btn--lg">تعليمات الزيارة</a></div>
+      </div>
+      <div class="bx-stack bx-stack--sm">
+        <h2 style="font-size:var(--text-2xl);">أبرز الخدمات</h2>
+        <div class="bx-card bx-card--tight"><strong>تجميل الابتسامة الرقمي</strong><p class="bx-xs bx-muted">معاينة النتيجة قبل التنفيذ.</p></div>
+        <div class="bx-card bx-card--tight"><strong>العناية بلثة ووقاية دورية</strong><p class="bx-xs bx-muted">تنظيف لطيف وبدون ألم.</p></div>
+        <div class="bx-card bx-card--tight"><strong>تقويم شفاف</strong><p class="bx-xs bx-muted">مريح وشبه غير مرئي.</p></div>
+      </div>
+      <footer class="bx-xs bx-muted">Made with BondX Folio • Concept 2</footer>
+    </section>
+  </main>
+</body>
+</html>

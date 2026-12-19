@@ -1,0 +1,451 @@
+/* ==========================================================================
+   BondX Folio — Design Tokens
+   Version: 1.0
+   Zero build step. Pure CSS custom properties.
+   Supports dir="rtl" (Arabic) and dir="ltr" (English), plus 6 clinic palettes.
+   ========================================================================== */
+
+:root {
+  /* ── Brand Core (BondX Folio Surface Palette) ────────────────────────── */
+  --bx-bg-deep: #05091d;
+  --bx-bg: #070d2a;
+  --bx-bg-elevated: #0a1237;
+  --bx-surface-1: #0f1842;
+  --bx-surface-2: #141f52;
+  --bx-surface-3: #1b2866;
+  --bx-surface-glass: rgba(12, 20, 56, 0.72);
+  --bx-surface-glass-strong: rgba(9, 15, 44, 0.88);
+  --bx-surface-glass-light: rgba(255, 255, 255, 0.05);
+
+  --bx-border: rgba(196, 208, 255, 0.11);
+  --bx-border-subtle: rgba(196, 208, 255, 0.06);
+  --bx-border-strong: rgba(196, 208, 255, 0.22);
+
+  --bx-text: #eef1ff;
+  --bx-text-secondary: #c5cde9;
+  --bx-text-muted: #98a3cb;
+  --bx-text-dim: #6f7ba6;
+  --bx-text-inverse: #070d2a;
+
+  /* Signature BondX Accents */
+  --bx-violet: #7658f5;
+  --bx-violet-bright: #9178ff;
+  --bx-violet-soft: rgba(118, 88, 245, 0.16);
+  --bx-violet-glow: rgba(118, 88, 245, 0.34);
+
+  --bx-cyan: #22b8d6;
+  --bx-cyan-bright: #4ad4ee;
+  --bx-cyan-soft: rgba(34, 184, 214, 0.15);
+
+  --bx-grad-brand: linear-gradient(135deg, #7658f5 0%, #5b6cf9 48%, #22b8d6 100%);
+  --bx-grad-brand-soft: linear-gradient(135deg, rgba(118, 88, 245, 0.2) 0%, rgba(34, 184, 214, 0.16) 100%);
+  --bx-grad-hero-orb: radial-gradient(60% 60% at 50% 40%, rgba(118, 88, 245, 0.28) 0%, rgba(34, 184, 214, 0.12) 48%, transparent 78%);
+  --bx-grad-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 100%);
+
+  /* Semantic Status */
+  --bx-success: #16d39a;
+  --bx-success-soft: rgba(22, 211, 154, 0.14);
+  --bx-success-border: rgba(22, 211, 154, 0.35);
+
+  --bx-warning: #f5b942;
+  --bx-warning-soft: rgba(245, 185, 66, 0.14);
+  --bx-warning-border: rgba(245, 185, 66, 0.38);
+
+  --bx-danger: #ff5c6c;
+  --bx-danger-soft: rgba(255, 92, 108, 0.14);
+  --bx-danger-border: rgba(255, 92, 108, 0.38);
+
+  --bx-info: #38bdf8;
+  --bx-info-soft: rgba(56, 189, 248, 0.14);
+  --bx-info-border: rgba(56, 189, 248, 0.35);
+
+  /* WhatsApp & Telegram Channel Accents (subtle, authentic) */
+  --bx-whatsapp: #25d366;
+  --bx-whatsapp-soft: rgba(37, 211, 102, 0.14);
+  --bx-telegram: #2aabee;
+  --bx-telegram-soft: rgba(42, 171, 238, 0.14);
+
+  /* Active Theme Alias (overridden by [data-palette] on doctor sites) */
+  --bg: var(--bx-bg);
+  --bg-deep: var(--bx-bg-deep);
+  --surface: var(--bx-surface-1);
+  --surface-2: var(--bx-surface-2);
+  --surface-glass: var(--bx-surface-glass);
+  --surface-glass-strong: var(--bx-surface-glass-strong);
+  --border: var(--bx-border);
+  --border-strong: var(--bx-border-strong);
+  --text: var(--bx-text);
+  --text-secondary: var(--bx-text-secondary);
+  --text-muted: var(--bx-text-muted);
+  --text-dim: var(--bx-text-dim);
+  --accent: var(--bx-violet);
+  --accent-bright: var(--bx-violet-bright);
+  --accent-2: var(--bx-cyan);
+  --accent-soft: var(--bx-violet-soft);
+  --accent-glow: var(--bx-violet-glow);
+  --accent-on: #ffffff;
+  --accent-grad: var(--bx-grad-brand);
+
+  /* ── Typography ──────────────────────────────────────────────────────── */
+  --font-display: 'Alexandria', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  --font-body: 'IBM Plex Sans Arabic', 'Alexandria', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  /* Fluid Type Scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.3125rem;    /* 21px */
+  --text-2xl: clamp(1.5rem, 2.6vw, 2rem);
+  --text-3xl: clamp(1.85rem, 3.6vw, 2.75rem);
+  --text-4xl: clamp(2.2rem, 5vw, 3.75rem);
+  --text-5xl: clamp(2.6rem, 6.2vw, 4.75rem);
+
+  --leading-tight: 1.12;
+  --leading-snug: 1.3;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  /* ── Spacing Scale (4px grid) ────────────────────────────────────────── */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-20: 5rem;     /* 80px */
+  --space-24: 6rem;     /* 96px */
+  --space-32: 8rem;     /* 128px */
+
+  /* Container */
+  --container-sm: 640px;
+  --container-md: 860px;
+  --container-lg: 1120px;
+  --container-xl: 1280px;
+  --gutter: clamp(1rem, 3.5vw, 2rem);
+
+  /* Minimum Accessible Touch Target */
+  --touch-min: 44px;
+
+  /* ── Radii ───────────────────────────────────────────────────────────── */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-2xl: 36px;
+  --radius-full: 9999px;
+
+  /* ── Shadows & Elevation ─────────────────────────────────────────────── */
+  --shadow-xs: 0 1px 2px rgba(2, 6, 23, 0.28);
+  --shadow-sm: 0 4px 14px rgba(2, 6, 23, 0.34);
+  --shadow-md: 0 12px 32px rgba(2, 6, 23, 0.44);
+  --shadow-lg: 0 24px 64px rgba(2, 6, 23, 0.56);
+  --shadow-glow: 0 0 0 1px rgba(118, 88, 245, 0.28), 0 16px 40px rgba(118, 88, 245, 0.24);
+  --shadow-accent: 0 10px 28px var(--accent-glow);
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+
+  /* Focus Ring */
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent-bright);
+
+  /* ── Blur ────────────────────────────────────────────────────────────── */
+  --blur-sm: blur(10px);
+  --blur-md: blur(18px);
+  --blur-lg: blur(28px);
+
+  /* ── Motion System ───────────────────────────────────────────────────── */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  --dur-instant: 110ms;
+  --dur-fast: 180ms;
+  --dur-normal: 280ms;
+  --dur-slow: 460ms;
+  --dur-cinematic: 800ms;
+
+  /* ── Z-Index Layers ──────────────────────────────────────────────────── */
+  --z-canvas: 0;
+  --z-content: 10;
+  --z-sticky: 30;
+  --z-rail: 40;
+  --z-header: 50;
+  --z-drawer: 60;
+  --z-popover: 70;
+  --z-sheet: 80;
+  --z-modal: 90;
+  --z-toast: 100;
+}
+
+/* ==========================================================================
+   6 Ready Doctor Site Palettes
+   Switch by setting data-palette="..." on <html> or any preview container.
+   ========================================================================== */
+
+/* 1. Midnight Violet (Default Dark) */
+[data-palette="midnight-violet"] {
+  --bg: #0b0e1a;
+  --bg-deep: #060811;
+  --surface: #121629;
+  --surface-2: #191f38;
+  --surface-glass: rgba(13, 17, 34, 0.76);
+  --surface-glass-strong: rgba(11, 14, 26, 0.92);
+  --border: rgba(208, 214, 255, 0.12);
+  --border-strong: rgba(208, 214, 255, 0.24);
+  --text: #f1f2ff;
+  --text-secondary: #cfd3ee;
+  --text-muted: #989fc4;
+  --text-dim: #6f779e;
+  --accent: #7c5cff;
+  --accent-bright: #9e86ff;
+  --accent-2: #39d0ff;
+  --accent-soft: rgba(124, 92, 255, 0.18);
+  --accent-glow: rgba(124, 92, 255, 0.36);
+  --accent-on: #ffffff;
+  --accent-grad: linear-gradient(135deg, #7c5cff 0%, #5b78ff 55%, #39d0ff 100%);
+  color-scheme: dark;
+}
+
+/* 2. Emerald Noir */
+[data-palette="emerald-noir"] {
+  --bg: #06140f;
+  --bg-deep: #030b08;
+  --surface: #0b2119;
+  --surface-2: #113025;
+  --surface-glass: rgba(7, 23, 17, 0.78);
+  --surface-glass-strong: rgba(6, 20, 15, 0.92);
+  --border: rgba(154, 244, 214, 0.13);
+  --border-strong: rgba(154, 244, 214, 0.28);
+  --text: #ecfff8;
+  --text-secondary: #c1e6d8;
+  --text-muted: #84b5a3;
+  --text-dim: #5d8a79;
+  --accent: #10d9a0;
+  --accent-bright: #45ecc0;
+  --accent-2: #7ef2d4;
+  --accent-soft: rgba(16, 217, 160, 0.16);
+  --accent-glow: rgba(16, 217, 160, 0.32);
+  --accent-on: #04150f;
+  --accent-grad: linear-gradient(135deg, #10d9a0 0%, #0ec9c0 100%);
+  color-scheme: dark;
+}
+
+/* 3. Bordeaux Gold */
+[data-palette="bordeaux-gold"] {
+  --bg: #1a0a10;
+  --bg-deep: #100509;
+  --surface: #271019;
+  --surface-2: #351622;
+  --surface-glass: rgba(28, 11, 18, 0.8);
+  --surface-glass-strong: rgba(24, 9, 15, 0.93);
+  --border: rgba(244, 214, 156, 0.15);
+  --border-strong: rgba(244, 214, 156, 0.32);
+  --text: #fdf6ef;
+  --text-secondary: #e8d2cb;
+  --text-muted: #ba9b98;
+  --text-dim: #8c6f6d;
+  --accent: #d4a94f;
+  --accent-bright: #e7c270;
+  --accent-2: #f0d799;
+  --accent-soft: rgba(212, 169, 79, 0.17);
+  --accent-glow: rgba(212, 169, 79, 0.32);
+  --accent-on: #1b0d06;
+  --accent-grad: linear-gradient(135deg, #d4a94f 0%, #e9c97b 100%);
+  color-scheme: dark;
+}
+
+/* 4. Cobalt Bold */
+[data-palette="cobalt-bold"] {
+  --bg: #0a1638;
+  --bg-deep: #050c21;
+  --surface: #112252;
+  --surface-2: #18306e;
+  --surface-glass: rgba(11, 24, 60, 0.78);
+  --surface-glass-strong: rgba(8, 18, 46, 0.92);
+  --border: rgba(169, 202, 255, 0.15);
+  --border-strong: rgba(169, 202, 255, 0.3);
+  --text: #eef4ff;
+  --text-secondary: #c5d7fb;
+  --text-muted: #8ea9e0;
+  --text-dim: #6682bc;
+  --accent: #3d7bff;
+  --accent-bright: #669aff;
+  --accent-2: #48d1ff;
+  --accent-soft: rgba(61, 123, 255, 0.18);
+  --accent-glow: rgba(61, 123, 255, 0.36);
+  --accent-on: #ffffff;
+  --accent-grad: linear-gradient(135deg, #3d7bff 0%, #2ab8ff 100%);
+  color-scheme: dark;
+}
+
+/* 5. Teal Ink */
+[data-palette="teal-ink"] {
+  --bg: #062a30;
+  --bg-deep: #031a1e;
+  --surface: #0b3941;
+  --surface-2: #124952;
+  --surface-glass: rgba(7, 42, 48, 0.78);
+  --surface-glass-strong: rgba(5, 32, 37, 0.93);
+  --border: rgba(132, 240, 228, 0.14);
+  --border-strong: rgba(132, 240, 228, 0.28);
+  --text: #e9fffc;
+  --text-secondary: #bbe6e0;
+  --text-muted: #7eb8b1;
+  --text-dim: #568c86;
+  --accent: #2de0c8;
+  --accent-bright: #64eedc;
+  --accent-2: #9df7eb;
+  --accent-soft: rgba(45, 224, 200, 0.17);
+  --accent-glow: rgba(45, 224, 200, 0.32);
+  --accent-on: #042125;
+  --accent-grad: linear-gradient(135deg, #2de0c8 0%, #1db5d4 100%);
+  color-scheme: dark;
+}
+
+/* 6. Coral Light (Flagship Warm Light Palette) */
+[data-palette="coral-light"] {
+  --bg: #fff6f1;
+  --bg-deep: #f9ebe3;
+  --surface: #ffffff;
+  --surface-2: #fdece3;
+  --surface-glass: rgba(255, 248, 244, 0.82);
+  --surface-glass-strong: rgba(255, 250, 247, 0.95);
+  --border: rgba(43, 24, 20, 0.11);
+  --border-strong: rgba(43, 24, 20, 0.22);
+  --text: #221614;
+  --text-secondary: #4e3834;
+  --text-muted: #765c57;
+  --text-dim: #9a807a;
+  --accent: #ff5a47;
+  --accent-bright: #e6412e;
+  --accent-2: #ff8e70;
+  --accent-soft: rgba(255, 90, 71, 0.12);
+  --accent-glow: rgba(255, 90, 71, 0.25);
+  --accent-on: #ffffff;
+  --accent-grad: linear-gradient(135deg, #ff5a47 0%, #ff8259 100%);
+  --shadow-sm: 0 4px 16px rgba(56, 26, 18, 0.08);
+  --shadow-md: 0 12px 32px rgba(56, 26, 18, 0.12);
+  --shadow-lg: 0 24px 60px rgba(56, 26, 18, 0.16);
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   Reduced Motion Preference
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 0ms;
+    --dur-fast: 0ms;
+    --dur-normal: 0ms;
+    --dur-slow: 0ms;
+    --dur-cinematic: 0ms;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Base Reset & Logical Typography Defaults
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  margin: 0;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+  font-weight: var(--weight-bold);
+  color: var(--text);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+img, svg, video, canvas {
+  display: block;
+  max-width: 100%;
+}
+
+/* Direction-safe mixed-language utility (emails, URLs, handles, phone) */
+.bidi-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+
+.dir-arrow {
+  display: inline-block;
+  transition: transform var(--dur-fast) var(--ease-out-expo);
+}
+[dir="rtl"] .dir-arrow {
+  transform: scaleX(-1);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

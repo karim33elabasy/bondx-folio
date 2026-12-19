@@ -1,0 +1,151 @@
+/* Company Site (bondxtech.net) specific layout rules */
+.www-hero {
+  padding-block: clamp(2.5rem, 6vw, 5.5rem) clamp(3rem, 6vw, 5rem);
+  text-align: center;
+}
+.www-hero__title {
+  font-size: var(--text-5xl);
+  font-weight: 800;
+  line-height: 1.08;
+  max-width: 18ch;
+  margin-inline: auto;
+  letter-spacing: -0.03em;
+}
+.www-hero__grad {
+  background: var(--bx-grad-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.www-hero__sub {
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  color: var(--text-secondary);
+  max-width: 58ch;
+  margin-inline: auto;
+  line-height: var(--leading-relaxed);
+}
+
+/* Promo Video Showcase Frame + Animated Pre-Video Fallback */
+.www-promo {
+  position: relative;
+  margin-top: var(--space-10);
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+  border: 1px solid rgba(145, 120, 255, 0.32);
+  background: #060b24;
+  aspect-ratio: 16 / 9;
+  max-width: 1040px;
+  margin-inline: auto;
+  box-shadow: 0 36px 90px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(255,255,255,0.05) inset;
+}
+.www-promo__stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  background:
+    radial-gradient(65% 75% at 22% 20%, rgba(118, 88, 245, 0.34), transparent 62%),
+    radial-gradient(55% 65% at 82% 80%, rgba(34, 184, 214, 0.24), transparent 60%),
+    url('../../assets/placeholders/scene-reception.svg') center/cover no-repeat;
+}
+.www-promo__chrome {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 720px);
+  margin-inline: auto;
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(8, 13, 38, 0.76);
+  backdrop-filter: blur(18px);
+  padding: clamp(1rem, 2.8vw, 1.75rem);
+  box-shadow: var(--shadow-lg);
+  text-align: start;
+  animation: promoFloat 7s ease-in-out infinite;
+}
+@keyframes promoFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+.www-promo__bars {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 1rem;
+}
+.www-promo__dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.22); }
+.www-promo__frames {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.www-promo__frame {
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.14);
+  opacity: 0.72;
+  transition: transform var(--dur-normal), opacity var(--dur-normal), border-color var(--dur-normal);
+}
+.www-promo__frame:first-child { opacity: 1; border-color: var(--accent-bright); transform: scale(1.03); }
+.www-promo__controls {
+  position: absolute;
+  bottom: 14px;
+  inset-inline-end: 14px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.www-promo__label {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 14px;
+  z-index: 4;
+}
+
+.www-section { padding-block: clamp(3rem, 7vw, 5.5rem); }
+.www-section__head {
+  text-align: center;
+  max-width: 62ch;
+  margin-inline: auto;
+  margin-bottom: var(--space-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: center;
+}
+.www-section__head h2 { font-size: var(--text-3xl); }
+
+.www-feature-ico {
+  width: 46px; height: 46px;
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bx-grad-brand-soft);
+  border: 1px solid rgba(145, 120, 255, 0.28);
+  color: var(--accent-bright);
+  margin-bottom: var(--space-4);
+}
+.www-step-num {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--bx-cyan-bright);
+  letter-spacing: 0.14em;
+  margin-bottom: var(--space-3);
+}
+.www-proof-slot {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  text-align: center;
+  background: rgba(255,255,255,0.02);
+}
+.www-cta-band {
+  border-radius: var(--radius-2xl);
+  padding: clamp(2.25rem, 6vw, 4rem) clamp(1.25rem, 4vw, 3rem);
+  text-align: center;
+  background:
+    radial-gradient(70% 100% at 50% 0%, rgba(118,88,245,0.28), transparent 65%),
+    linear-gradient(160deg, #101a47 0%, #091130 100%);
+  border: 1px solid rgba(145, 120, 255, 0.34);
+  box-shadow: var(--shadow-glow);
+}

@@ -1,0 +1,159 @@
+/* BondX Folio — Doctor Public Website (Cinema Scroll Template) */
+.scroll-video-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+.scroll-video-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+  transition: opacity var(--dur-slow) var(--ease-standard);
+}
+[data-palette="coral-light"] .scroll-video-canvas { opacity: 0.24; }
+
+/* Animated Gradient Fallback when no video uploaded yet */
+.scroll-video-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 60% at 25% 20%, var(--accent-glow), transparent 65%),
+    radial-gradient(50% 55% at 80% 75%, rgba(34, 184, 214, 0.2), transparent 65%),
+    var(--bg);
+  opacity: 0.9;
+}
+.scroll-video-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 8, 17, 0.48) 0%, rgba(6, 8, 17, 0.28) 40%, var(--bg) 96%);
+}
+[data-palette="coral-light"] .scroll-video-scrim {
+  background: linear-gradient(180deg, rgba(255, 246, 241, 0.62) 0%, rgba(255, 246, 241, 0.48) 45%, var(--bg) 96%);
+}
+
+/* Sticky Glass Clinic Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background: var(--surface-glass-strong);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  border-bottom: 1px solid var(--border);
+}
+.site-header__inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.75rem; min-height: 64px;
+}
+
+/* Vertical Side Rail Navigation (Desktop) */
+.site-rail {
+  position: fixed;
+  top: 50%;
+  inset-inline-end: 16px;
+  transform: translateY(-50%);
+  z-index: var(--z-rail);
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--radius-full);
+  background: var(--surface-glass-strong);
+  backdrop-filter: var(--blur-md);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+@media (min-width: 1024px) { .site-rail { display: flex; } }
+.site-rail a {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); transition: background var(--dur-fast), color var(--dur-fast);
+}
+.site-rail a:hover, .site-rail a.is-active {
+  background: var(--accent-soft); color: var(--accent-bright);
+}
+
+/* Story Content Layer */
+.site-content {
+  position: relative;
+  z-index: var(--z-content);
+}
+.site-chapter {
+  min-height: 76dvh;
+  display: flex;
+  align-items: center;
+  padding-block: clamp(3rem, 7vw, 5.5rem);
+}
+.site-chapter--compact { min-height: auto; padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+.site-glass-panel {
+  width: min(100%, 640px);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-glass);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg), var(--inset-highlight);
+}
+.site-glass-panel--wide { width: 100%; }
+
+/* Floating Palette Preview Bar (Design Reviewer Tool) */
+.site-palette-bar {
+  position: fixed;
+  bottom: 78px;
+  inset-inline-start: 14px;
+  z-index: var(--z-popover);
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(7, 13, 42, 0.88);
+  backdrop-filter: var(--blur-md);
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: var(--shadow-lg);
+}
+@media (min-width: 1024px) { .site-palette-bar { bottom: 20px; } }
+.site-pal-dot {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.3); cursor: pointer;
+  transition: transform var(--dur-fast);
+}
+.site-pal-dot:hover, .site-pal-dot.is-active { transform: scale(1.2); border-color: #fff; }
+
+/* Mobile Always-Reachable Bottom Trust & Action Bar */
+.site-mobile-cta {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: 12px;
+  z-index: var(--z-sticky);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--radius-full);
+  background: var(--surface-glass-strong);
+  backdrop-filter: var(--blur-lg);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+}
+@media (min-width: 1024px) { .site-mobile-cta { display: none; } }
+
+/* Scroll progress hairline */
+.site-scroll-bar {
+  position: fixed; top: 0; inset-inline-start: 0; height: 3px;
+  width: var(--scroll-pct, 0%);
+  background: var(--accent-grad);
+  z-index: calc(var(--z-header) + 1);
+}
+
+/* Service price row */
+.site-price-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.9rem 1rem; border-radius: var(--radius-md);
+  border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+}
+[data-palette="coral-light"] .site-price-row { background: rgba(255,255,255,0.75); }

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BondX Admin — بوت تيليجرام ومكتبة المحاضرات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../system/tokens.css"><link rel="stylesheet" href="../../system/components.css"><link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="bx-ambient" aria-hidden="true"></div>
+  <header class="bx-nav"><div class="bx-container bx-container--xl bx-nav__inner"><a href="overview.html" class="bx-brand"><span>BondX<span class="bx-brand__sub">Admin</span></span></a><button class="bx-lang-btn" type="button" data-lang-toggle>EN</button></div></header>
+  <div class="adm-layout">
+    <nav class="adm-nav">
+      <a class="adm-link" href="overview.html">نظرة عامة</a>
+      <a class="adm-link" href="sites.html">المواقع والمستخدمين</a>
+      <a class="adm-link" href="settings.html">الإعدادات والحدود</a>
+      <a class="adm-link" href="messages.html">الرسائل والـ Leads</a>
+      <a class="adm-link is-active" href="telegram.html">بوت تيليجرام والمكتبة</a>
+    </nav>
+    <main class="adm-main bx-stack bx-stack--lg" style="max-width:900px;">
+      <div class="bx-row bx-row--between">
+        <div><h1 style="font-size:var(--text-3xl);">بوت تيليجرام والمكتبة العلمية</h1><p class="bx-small bx-muted">ربط الإشعارات الفورية وبث الرسائل وقناة المحاضرات الخاصة.</p></div>
+        <span class="bx-badge bx-badge--success"><span class="bx-dot bx-dot--pulse"></span>Webhook Ready</span>
+      </div>
+      <div class="bx-grid bx-grid--3">
+        <div class="bx-stat"><span class="bx-stat__label">مستخدمي البوت</span><span class="bx-stat__val">—</span></div>
+        <div class="bx-stat"><span class="bx-stat__label">المحاضرات المفهرسة</span><span class="bx-stat__val">—</span></div>
+        <div class="bx-stat"><span class="bx-stat__label">حالة الاتصال</span><span class="bx-stat__val" style="font-size:1.1rem;color:var(--bx-success);">Connected</span></div>
+      </div>
+      <section class="bx-card bx-stack">
+        <div class="bx-row bx-row--between">
+          <h2 style="font-size:var(--text-xl);">إدارة الـ Webhook وقناة المحاضرات</h2>
+          <button type="button" class="bx-btn bx-btn--telegram bx-btn--sm" data-toast="تم تحديث Webhook (معاينة)" data-toast-variant="success">تحديث Webhook</button>
+        </div>
+        <div class="bx-field"><label class="bx-label">معرّف قناة مكتبة المحاضرات الخاصة</label><input class="bx-input bidi-ltr bx-mono" placeholder="-1000000000000 (placeholder)"></div>
+      </section>
+      <section class="bx-card bx-stack">
+        <h2 style="font-size:var(--text-xl);">إرسال رسالة جماعية (Broadcast)</h2>
+        <textarea class="bx-textarea" placeholder="اكتب الرسالة التي ستصل لكل مستخدمي البوت…"></textarea>
+        <button type="button" class="bx-btn bx-btn--primary" style="width:fit-content;" data-toast="تم إرسال الرسالة الجماعية (معاينة)" data-toast-variant="success">إرسال لجميع المستخدمين</button>
+      </section>
+    </main>
+  </div>
+  <script src="../../system/ui.js"></script>
+</body>
+</html>

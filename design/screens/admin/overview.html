@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BondX Admin — نظرة عامة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../system/tokens.css"><link rel="stylesheet" href="../../system/components.css"><link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="bx-ambient" aria-hidden="true"></div>
+  <header class="bx-nav"><div class="bx-container bx-container--xl bx-nav__inner">
+    <a href="overview.html" class="bx-brand"><span>BondX<span class="bx-brand__sub">Admin</span></span></a>
+    <div class="bx-nav__actions">
+      <button class="bx-lang-btn" type="button" data-lang-toggle>EN</button>
+      <div class="bx-account"><button class="bx-account__trigger" type="button" data-menu-toggle="adm-acct"><span class="bx-avatar bx-avatar--admin">BX</span><span class="bx-account__name">Admin</span></button>
+        <div class="bx-menu" id="adm-acct">
+          <div class="bx-menu__head"><strong class="bx-small">BondX Team</strong><div class="bx-xs bx-muted bidi-ltr">admin@example.com</div></div>
+          <a class="bx-menu__item" href="../www/index.html">الموقع الرئيسي</a>
+          <a class="bx-menu__item" href="../dashboard/dashboard.html">لوحة الطبيب</a>
+          <div class="bx-menu__sep"></div>
+          <a class="bx-menu__item bx-menu__item--danger" href="../app/signin.html">تسجيل الخروج</a>
+        </div>
+      </div>
+    </div>
+  </div></header>
+
+  <div class="adm-layout">
+    <nav class="adm-nav" aria-label="لوحة الإدارة">
+      <a class="adm-link is-active" href="overview.html">نظرة عامة</a>
+      <a class="adm-link" href="sites.html">المواقع والمستخدمين</a>
+      <a class="adm-link" href="settings.html">الإعدادات والحدود</a>
+      <a class="adm-link" href="messages.html">الرسائل والـ Leads</a>
+      <a class="adm-link" href="telegram.html">بوت تيليجرام والمكتبة</a>
+    </nav>
+    <main class="adm-main bx-stack bx-stack--xl">
+      <div><h1 style="font-size:var(--text-3xl);">نظرة عامة على المنصة</h1><p class="bx-small bx-muted">الأرقام الحقيقية تُربط مباشرة من قاعدة البيانات (— placeholder).</p></div>
+      <div class="bx-grid bx-grid--4">
+        <div class="bx-stat"><span class="bx-stat__label">المواقع المنشورة</span><span class="bx-stat__val">—</span><span class="bx-stat__meta">Real data later</span></div>
+        <div class="bx-stat"><span class="bx-stat__label">المستخدمين</span><span class="bx-stat__val">—</span><span class="bx-stat__meta">Real data later</span></div>
+        <div class="bx-stat"><span class="bx-stat__label">إجمالي الحجوزات</span><span class="bx-stat__val">—</span><span class="bx-stat__meta">Real data later</span></div>
+        <div class="bx-stat"><span class="bx-stat__label">الزيارات / المساحة</span><span class="bx-stat__val">—</span><span class="bx-stat__meta">Real data later</span></div>
+      </div>
+      <div class="bx-grid bx-grid--2">
+        <div class="bx-card bx-stack">
+          <h2 style="font-size:var(--text-xl);">روابط سريعة</h2>
+          <div class="bx-row"><a href="sites.html" class="bx-btn bx-btn--secondary bx-btn--sm">إدارة المواقع</a><a href="settings.html" class="bx-btn bx-btn--secondary bx-btn--sm">رفع الفيديو التعريفي</a><a href="telegram.html" class="bx-btn bx-btn--telegram bx-btn--sm">حالة البوت</a></div>
+        </div>
+        <div class="bx-card bx-stack">
+          <h2 style="font-size:var(--text-xl);">القوالب المتاحة</h2>
+          <div class="bx-row"><span class="bx-badge bx-badge--accent">Cinema Scroll (Live)</span><span class="bx-badge">Editorial Split (Concept)</span><span class="bx-badge">Minimal Atelier (Concept)</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="../../system/ui.js"></script>
+</body>
+</html>

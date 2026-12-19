@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BondX Folio — جاري تجهيز الفيديو</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../system/tokens.css">
+  <link rel="stylesheet" href="../../system/components.css">
+  <style>
+    .proc-ring {
+      width: 112px; height: 112px; margin-inline: auto; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .proc-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .proc-ring__val {
+      position: absolute; font-family: var(--font-display); font-size: 1.45rem; font-weight: 800;
+    }
+    .filmstrip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.6rem;
+    }
+    .filmstrip__cell {
+      aspect-ratio: 16 / 10; border-radius: var(--radius-sm); overflow: hidden;
+      border: 1px solid var(--border-strong); position: relative;
+      background: rgba(255,255,255,0.03);
+    }
+    .filmstrip__cell img { width: 100%; height: 100%; object-fit: cover; }
+    .filmstrip__cell.is-pending {
+      display: flex; align-items: center; justify-content: center;
+      border-style: dashed; color: var(--text-dim); font-size: 0.7rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="bx-ambient" aria-hidden="true"></div>
+  <header class="bx-nav">
+    <div class="bx-container bx-container--xl bx-nav__inner">
+      <a href="start.html" class="bx-brand">
+        <svg class="bx-brand__mark" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+          <defs><linearGradient id="prLogo" x1="0" y1="0" x2="36" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#7658F5"/><stop offset="1" stop-color="#22B8D6"/></linearGradient></defs>
+          <circle cx="13" cy="14" r="9" stroke="url(#prLogo)" stroke-width="3.2"/>
+          <circle cx="23" cy="14" r="9" stroke="url(#prLogo)" stroke-width="3.2" opacity="0.9"/>
+        </svg>
+        <span>BondX<span class="bx-brand__sub">Folio</span></span>
+      </a>
+      <button class="bx-lang-btn" type="button" data-lang-toggle>EN</button>
+    </div>
+  </header>
+
+  <main class="bx-container bx-container--md" style="padding-block: var(--space-8) var(--space-16);">
+    <div class="bx-row bx-row--between" style="margin-bottom:var(--space-6);">
+      <span class="bx-badge bx-badge--info" data-ar="معاينة حالات المعالجة" data-en="Preview States">معاينة حالات المعالجة</span>
+      <div class="bx-tabs" role="tablist">
+        <button class="bx-tab is-active" type="button" data-tab-group="proc" data-tab-target="p-run" aria-selected="true" data-ar="جاري المعالجة" data-en="Processing">جاري المعالجة</button>
+        <button class="bx-tab" type="button" data-tab-group="proc" data-tab-target="p-unsupported" aria-selected="false" data-ar="صيغة غير مدعومة" data-en="Unsupported">صيغة غير مدعومة</button>
+        <button class="bx-tab" type="button" data-tab-group="proc" data-tab-target="p-long" aria-selected="false" data-ar="طويل جدًا" data-en="Too long">طويل جدًا</button>
+        <button class="bx-tab" type="button" data-tab-group="proc" data-tab-target="p-mem" aria-selected="false" data-ar="ذاكرة الجهاز" data-en="Out of memory">ذاكرة الجهاز</button>
+      </div>
+    </div>
+
+    <!-- Active Processing -->
+    <section id="p-run" data-tab-panel="proc" class="bx-card bx-card--hero bx-stack bx-stack--lg" style="text-align:center;">
+      <div class="proc-ring">
+        <svg viewBox="0 0 120 120">
+          <defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7658F5"/><stop offset="1" stop-color="#22B8D6"/></linearGradient></defs>
+          <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,0.12)" stroke-width="8" fill="none"/>
+          <circle id="procCircle" cx="60" cy="60" r="52" stroke="url(#ringG)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="104"/>
+        </svg>
+        <span class="proc-ring__val" id="procPct">68%</span>
+      </div>
+      <div class="bx-stack bx-stack--sm">
+        <h1 style="font-size:var(--text-3xl);" data-ar="بنحوّل الفيديو لموقع سينمائي…" data-en="Turning your clip into a scroll experience…">بنحوّل الفيديو لموقع سينمائي…</h1>
+        <p class="bx-small bx-secondary" data-ar="سيب الشاشة مفتوحة ثواني — بنستخرج إطارات عالية الوضوح محليًا على جهازك بدون ما نرفع الفيديو الخام." data-en="Keep this tab open for a moment — extracting crisp scroll frames right inside your browser.">سيب الشاشة مفتوحة ثواني — بنستخرج إطارات عالية الوضوح محليًا على جهازك بدون ما نرفع الفيديو الخام.</p>
+      </div>
+
+      <div class="bx-stack bx-stack--sm" style="text-align:start;">
+        <div class="bx-row bx-row--between bx-xs bx-muted">
+          <span data-ar="شريط اللقطات المستخرجة" data-en="Live extracted storyboard">شريط اللقطات المستخرجة</span>
+          <span class="bx-mono">68 / 100 frames</span>
+        </div>
+        <div class="filmstrip">
+          <div class="filmstrip__cell"><img src="../../assets/placeholders/scene-reception.svg" alt=""></div>
+          <div class="filmstrip__cell"><img src="../../assets/placeholders/scene-chair.svg" alt=""></div>
+          <div class="filmstrip__cell"><img src="../../assets/placeholders/scene-imaging.svg" alt=""></div>
+          <div class="filmstrip__cell"><img src="../../assets/placeholders/scene-lounge.svg" alt=""></div>
+          <div class="filmstrip__cell is-pending bx-skeleton"></div>
+          <div class="filmstrip__cell is-pending bx-skeleton"></div>
+        </div>
+      </div>
+
+      <div class="bx-alert bx-alert--info" style="text-align:start;">
+        <div>
+          <div class="bx-alert__title" data-ar="معلومة سريعة" data-en="Quick tip">معلومة سريعة</div>
+          <p class="bx-xs bx-secondary" data-ar="أول ما نخلص هتدخل فورًا على المحرر الحي وتقدر تغيّر الألوان واللوجو وسرعة السكرول زي ما تحب." data-en="Next, you land inside the live editor where you can customize palette, logo, and scroll speed.">أول ما نخلص هتدخل فورًا على المحرر الحي وتقدر تغيّر الألوان واللوجو وسرعة السكرول زي ما تحب.</p>
+        </div>
+      </div>
+
+      <div class="bx-row bx-row--center">
+        <a href="editor.html" class="bx-btn bx-btn--primary" data-ar="متابعة للمحرر (معاينة)" data-en="Continue to Editor (preview)">متابعة للمحرر (معاينة)</a>
+        <a href="start.html" class="bx-btn bx-btn--ghost" data-ar="إلغاء" data-en="Cancel">إلغاء</a>
+      </div>
+    </section>
+
+    <!-- Error 1: Unsupported format -->
+    <section id="p-unsupported" data-tab-panel="proc" hidden class="bx-card bx-stack bx-stack--lg" style="text-align:center;">
+      <div class="bx-empty__icon" style="margin-inline:auto;background:var(--bx-danger-soft);color:#ff8e99;">
+        <svg class="bx-ico bx-ico--lg" viewBox="0 0 24 24"><path d="M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      </div>
+      <h2 data-ar="صيغة الملف مش مدعومة" data-en="Unsupported video format">صيغة الملف مش مدعومة</h2>
+      <p class="bx-small bx-muted" style="max-width:50ch;margin-inline:auto;" data-ar="جهازك مش قادر يقرأ الملف ده. جرّب ترفع فيديو MP4 أو MOV من الموبايل، أو ابدأ بتصميم جاهز وغيّر الفيديو بعدين." data-en="Your browser could not decode this file. Try an MP4 or MOV clip from your phone, or start from a ready design.">جهازك مش قادر يقرأ الملف ده. جرّب ترفع فيديو MP4 أو MOV من الموبايل، أو ابدأ بتصميم جاهز وغيّر الفيديو بعدين.</p>
+      <div class="bx-row bx-row--center">
+        <a href="start.html" class="bx-btn bx-btn--primary" data-ar="اختيار ملف تاني" data-en="Pick another file">اختيار ملف تاني</a>
+        <a href="editor.html" class="bx-btn bx-btn--secondary" data-ar="البدء بتصميم جاهز" data-en="Start with ready template">البدء بتصميم جاهز</a>
+      </div>
+    </section>
+
+    <!-- Error 2: Video too long -->
+    <section id="p-long" data-tab-panel="proc" hidden class="bx-card bx-stack bx-stack--lg" style="text-align:center;">
+      <div class="bx-empty__icon" style="margin-inline:auto;background:var(--bx-warning-soft);color:#f8cd70;">
+        <svg class="bx-ico bx-ico--lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </div>
+      <h2 data-ar="الفيديو طويل شوية" data-en="This video is a bit too long">الفيديو طويل شوية</h2>
+      <p class="bx-small bx-muted" style="max-width:50ch;margin-inline:auto;" data-ar="علشان موقع عيادتك يفتح بسرعة مع المرضى على باقة الموبايل، يُفضّل مقطع من 15 إلى 60 ثانية. قصّه من تليفونك وارفعه تاني." data-en="For fast mobile loading for patients, aim for a 15–60 second clip. Trim it on your phone and re-upload.">علشان موقع عيادتك يفتح بسرعة مع المرضى على باقة الموبايل، يُفضّل مقطع من 15 إلى 60 ثانية. قصّه من تليفونك وارفعه تاني.</p>
+      <div class="bx-row bx-row--center">
+        <a href="start.html" class="bx-btn bx-btn--primary" data-ar="رفع مقطع أقصر" data-en="Upload shorter clip">رفع مقطع أقصر</a>
+        <a href="editor.html" class="bx-btn bx-btn--secondary" data-ar="تجربة قالب جاهز" data-en="Use ready template">تجربة قالب جاهز</a>
+      </div>
+    </section>
+
+    <!-- Error 3: Out of memory -->
+    <section id="p-mem" data-tab-panel="proc" hidden class="bx-card bx-stack bx-stack--lg" style="text-align:center;">
+      <div class="bx-empty__icon" style="margin-inline:auto;background:var(--bx-danger-soft);color:#ff8e99;">
+        <svg class="bx-ico bx-ico--lg" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
+      </div>
+      <h2 data-ar="ذاكرة المتصفح امتلأت" data-en="Device ran low on memory">ذاكرة المتصفح امتلأت</h2>
+      <p class="bx-small bx-muted" style="max-width:50ch;margin-inline:auto;" data-ar="جودة 4K أحيانًا بتكون تقيلة على الموبايل. اقفل التابات التانية أو اختار جودة متوسطة — أو جرّب من الكمبيوتر." data-en="4K clips can overwhelm mobile memory. Close other tabs, switch to Standard quality, or try from a laptop.">جودة 4K أحيانًا بتكون تقيلة على الموبايل. اقفل التابات التانية أو اختار جودة متوسطة — أو جرّب من الكمبيوتر.</p>
+      <div class="bx-row bx-row--center">
+        <a href="processing.html" class="bx-btn bx-btn--primary" data-ar="إعادة المحاولة بجودة متوسطة" data-en="Retry in standard quality">إعادة المحاولة بجودة متوسطة</a>
+        <a href="editor.html" class="bx-btn bx-btn--secondary" data-ar="ابدأ بقالب جاهز" data-en="Start with ready template">ابدأ بقالب جاهز</a>
+      </div>
+    </section>
+  </main>
+  <script src="../../system/ui.js"></script>
+</body>
+</html>

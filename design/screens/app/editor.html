@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BondX Folio — المحرر الحي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../system/tokens.css">
+  <link rel="stylesheet" href="../../system/components.css">
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <div class="ed-shell">
+    <!-- Floating Top Island Bar -->
+    <header class="ed-topbar">
+      <div class="ed-topbar__group">
+        <a href="start.html" class="bx-btn bx-btn--ghost bx-btn--icon bx-btn--sm" aria-label="العودة">
+          <svg class="bx-ico bx-ico--sm dir-arrow" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+        </a>
+        <span style="font-family:var(--font-display);font-weight:700;font-size:var(--text-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">عيادة د. اسم تجريبي</span>
+        <span class="ed-save-pill"><span class="bx-dot"></span>تم الحفظ محليًا</span>
+      </div>
+
+      <div class="ed-topbar__group">
+        <div class="ed-viewport-toggle" role="group" aria-label="معاينة الشاشة">
+          <button class="ed-viewport-btn is-active" type="button" data-viewport="desktop" aria-label="سطح المكتب">
+            <svg class="bx-ico bx-ico--sm" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+          </button>
+          <button class="ed-viewport-btn" type="button" data-viewport="mobile" aria-label="الموبايل">
+            <svg class="bx-ico bx-ico--sm" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
+          </button>
+        </div>
+        <button class="bx-btn bx-btn--ghost bx-btn--icon bx-btn--sm" type="button" aria-label="تراجع" data-toast="تراجع (Undo)">
+          <svg class="bx-ico bx-ico--sm" viewBox="0 0 24 24"><path d="M3 10h11a5 5 0 0 1 0 10H9"/><path d="m7 6-4 4 4 4"/></svg>
+        </button>
+        <button class="bx-btn bx-btn--ghost bx-btn--icon bx-btn--sm" type="button" aria-label="إعادة" data-toast="إعادة (Redo)">
+          <svg class="bx-ico bx-ico--sm" viewBox="0 0 24 24"><path d="M21 10H10a5 5 0 0 0 0 10h5"/><path d="m17 6 4 4-4 4"/></svg>
+        </button>
+        <button class="bx-lang-btn" type="button" data-lang-toggle>EN</button>
+        <a href="publish.html" class="bx-btn bx-btn--primary bx-btn--sm" data-ar="نشر موقعي" data-en="Publish">نشر موقعي</a>
+      </div>
+    </header>
+
+    <!-- Studio Workspace -->
+    <div class="ed-workspace">
+      <!-- Full-screen Live Site Preview Canvas -->
+      <main class="ed-stage">
+        <div class="ed-canvas-frame" id="edCanvasFrame" data-palette="midnight-violet">
+          <!-- Site Mini Header -->
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.85rem 1.25rem;border-bottom:1px solid var(--border);background:var(--surface-glass-strong);">
+            <strong id="edPreviewClinicName" style="font-family:var(--font-display);font-size:var(--text-sm);">عيادة د. اسم تجريبي</strong>
+            <div class="bx-row" style="gap:0.4rem;">
+              <span class="bx-badge" style="font-size:0.68rem;">اتصال</span>
+              <span class="bx-badge bx-badge--success" style="font-size:0.68rem;">واتساب</span>
+            </div>
+          </div>
+
+          <!-- Selectable Hero Section -->
+          <div class="ed-site-hero">
+            <section class="ed-selectable is-selected" data-select-kind="sections" data-select-label="قسم البداية (Hero)" data-select-crumb="الرئيسية › Hero">
+              <div class="ed-microbar">
+                <span>Hero</span>
+                <button type="button" aria-label="تحريك لأعلى" data-toast="تم التحريك لأعلى">↑</button>
+                <button type="button" aria-label="تحريك لأسفل" data-toast="تم التحريك لأسفل">↓</button>
+                <button type="button" aria-label="إخفاء" data-toast="تم إخفاء القسم">◌</button>
+              </div>
+              <span class="bx-badge bx-badge--accent" style="margin-bottom:0.8rem;">Scroll-Video Backdrop (.scroll-video-canvas)</span>
+              <h1 style="font-size:clamp(1.75rem,3.6vw,2.6rem);margin-bottom:0.65rem;">ابتسامتك تستاهل عناية هادية وحديثة</h1>
+              <p class="bx-secondary" style="max-width:52ch;margin-bottom:1.25rem;">جولة مصوّرة داخل العيادة بتتحرك مع كل حركة Scroll. احجز كشفك في ثواني.</p>
+              <div class="bx-row">
+                <span class="bx-btn bx-btn--primary bx-btn--sm">احجز موعدك الآن</span>
+                <span class="bx-btn bx-btn--outline bx-btn--sm">تعليمات ما بعد الزيارة</span>
+              </div>
+            </section>
+
+            <div class="ed-insert-line">
+              <button type="button" class="ed-insert-btn" data-toast="إضافة قسم جديد بين الأقسام">+ إضافة قسم هنا</button>
+            </div>
+
+            <!-- Selectable Element inside Services -->
+            <section class="ed-selectable" data-select-kind="element-props" data-select-label="خصائص العنصر" data-select-crumb="الرئيسية › الخدمات › عنوان">
+              <div class="ed-microbar">
+                <span>Services</span>
+                <button type="button" aria-label="تحريك لأعلى">↑</button>
+                <button type="button" aria-label="تحريك لأسفل">↓</button>
+                <button type="button" aria-label="حذف">×</button>
+              </div>
+              <h2 style="font-size:1.35rem;margin-bottom:0.85rem;">الخدمات والأسعار</h2>
+              <div class="bx-grid bx-grid--3" style="gap:0.75rem;">
+                <div class="bx-card bx-card--tight" style="background:var(--surface-glass);"><strong style="font-size:0.9rem;">تنظيف وتلميع</strong><div class="bx-xs bx-muted" style="margin-top:0.25rem;">السعر يحدده الطبيب</div></div>
+                <div class="bx-card bx-card--tight" style="background:var(--surface-glass);"><strong style="font-size:0.9rem;">زراعة الأسنان</strong><div class="bx-xs bx-muted" style="margin-top:0.25rem;">تخطيط رقمي 3D</div></div>
+                <div class="bx-card bx-card--tight" style="background:var(--surface-glass);"><strong style="font-size:0.9rem;">تبييض بالليزر</strong><div class="bx-xs bx-muted" style="margin-top:0.25rem;">جلسة واحدة</div></div>
+              </div>
+            </section>
+
+            <!-- Selectable Before/After -->
+            <section class="ed-selectable" data-select-kind="sections" data-select-label="قبل وبعد" data-select-crumb="الرئيسية › قبل وبعد">
+              <div class="ed-microbar"><span>Before / After</span></div>
+              <h2 style="font-size:1.35rem;margin-bottom:0.75rem;">نتائج الحالات (قبل / بعد)</h2>
+              <div class="bx-compare" style="max-width:520px;--split:50%;">
+                <img src="../../assets/placeholders/case-before.svg" alt="Before">
+                <img class="bx-compare__after" src="../../assets/placeholders/case-after.svg" alt="After">
+                <div class="bx-compare__handle"><div class="bx-compare__knob">⇄</div></div>
+                <input class="bx-compare__range" type="range" min="5" max="95" value="50" aria-label="Before and after slider">
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <!-- On-Demand Floating Inspector Drawer (Desktop side / Mobile bottom sheet) -->
+      <aside class="ed-inspector" id="edInspector" aria-label="لوحة التعديل">
+        <div class="ed-sheet-bar" id="edSheetToggle" aria-label="توسيع أو تصغير اللوحة">
+          <span style="width:42px;height:4px;border-radius:999px;background:rgba(255,255,255,0.28);"></span>
+        </div>
+        <div class="ed-inspector__head">
+          <div style="min-width:0;">
+            <div class="bx-xs bx-muted" id="edBreadcrumb">الرئيسية › بيانات العيادة</div>
+            <h2 style="font-size:var(--text-base);" id="edInspectorTitle">بيانات العيادة</h2>
+          </div>
+          <button class="bx-btn bx-btn--ghost bx-btn--icon bx-btn--sm" type="button" id="edCloseInspector" aria-label="إخفاء اللوحة للمعاينة الكاملة">×</button>
+        </div>
+
+        <div class="ed-inspector__body">
+          <!-- PANE 1: Info -->
+          <div data-ed-pane="info" class="bx-stack bx-stack--sm">
+            <div class="bx-field">
+              <label class="bx-label" for="edClinicName">اسم العيادة <span class="bx-label__req">*</span></label>
+              <input id="edClinicName" class="bx-input" value="عيادة د. اسم تجريبي">
+            </div>
+            <div class="bx-field">
+              <label class="bx-label" for="edPhone">الهاتف <span class="bx-label__req">*</span></label>
+              <div class="bx-input-group"><span class="bx-input-group__addon">+20</span><input id="edPhone" class="bx-input" placeholder="010xxxxxxxx"></div>
+            </div>
+            <div class="bx-field">
+              <label class="bx-label" for="edLogo">شعار العيادة (PNG / SVG)</label>
+              <button type="button" class="bx-btn bx-btn--outline bx-btn--sm bx-btn--block" data-toast="تم اختيار شعار تجريبي واقتراح باليتة مطابقة">رفع شعار + اقتراح ألوان</button>
+            </div>
+            <div class="bx-field">
+              <label class="bx-label" for="edAddr">العنوان ورابط الخريطة</label>
+              <input id="edAddr" class="bx-input" placeholder="المنطقة / الشارع (مثال فقط)">
+            </div>
+            <div class="bx-field">
+              <label class="bx-label" for="edHours">مواعيد العمل</label>
+              <input id="edHours" class="bx-input" value="السبت – الخميس • 2 م إلى 10 م">
+            </div>
+          </div>
+
+          <!-- PANE 2: Look & Palette -->
+          <div data-ed-pane="look" hidden class="bx-stack">
+            <div class="bx-field">
+              <span class="bx-label">6 باليتات جاهزة</span>
+              <div class="ed-palettes" data-palette-group>
+                <button class="ed-pal-card is-active" type="button" data-set-palette="midnight-violet" data-palette-target="#edCanvasFrame"><span class="ed-pal-swatch" style="background:linear-gradient(135deg,#0B0E1A 50%,#7C5CFF 50%);"></span>Midnight Violet</button>
+                <button class="ed-pal-card" type="button" data-set-palette="emerald-noir" data-palette-target="#edCanvasFrame"><span class="ed-pal-swatch" style="background:linear-gradient(135deg,#06140F 50%,#10D9A0 50%);"></span>Emerald Noir</button>
+                <button class="ed-pal-card" type="button" data-set-palette="bordeaux-gold" data-palette-target="#edCanvasFrame"><span class="ed-pal-swatch" style="background:linear-gradient(135deg,#1A0A10 50%,#D4A94F 50%);"></span>Bordeaux Gold</button>
+                <button class="ed-pal-card" type="button" data-set-palette="cobalt-bold" data-palette-target="#edCanvasFrame"><span class="ed-pal-swatch" style="background:linear-gradient(135deg,#0A1638 50%,#3D7BFF 50%);"></span>Cobalt Bold</button>
+                <button class="ed-pal-card" type="button" data-set-palette="teal-ink" data-palette-target="#edCanvasFrame"><span class="ed-pal-swatch" style="background:linear-gradient(135deg,#062A30 50%,#2DE0C8 50%);"></span>Teal Ink</button>
+                <button class="ed-pal-card" type="button" data-set-palette="coral-light" data-palette-target="#edCanvasFrame"><span class="ed-pal-swatch" style="background:linear-gradient(135deg,#FFF6F1 50%,#FF5A47 50%);"></span>Coral Light</button>
+              </div>
+            </div>
+            <div class="bx-field">
+              <label class="bx-label" for="edCustomAccent">لون مميز مخصص (مع فحص التباين)</label>
+              <div class="bx-row">
+                <input id="edCustomAccent" type="color" value="#7c5cff" style="width:44px;height:40px;border:0;border-radius:10px;background:transparent;cursor:pointer;">
+                <span class="bx-xs bx-muted">جرّب لون فاتح جدًا لرؤية تنبيه التباين</span>
+              </div>
+              <div id="edContrastWarn" class="bx-alert bx-alert--warning" hidden style="padding:0.6rem 0.75rem;font-size:0.75rem;">
+                تباين هذا اللون ضعيف مع النص الأبيض — اختر درجة أغمق قليلًا.
+              </div>
+            </div>
+            <div class="bx-field">
+              <label class="bx-label" for="edSpeed">سرعة الفيديو مع السكرول</label>
+              <input id="edSpeed" type="range" min="1" max="3" step="0.5" value="1.5">
+            </div>
+            <button type="button" class="bx-btn bx-btn--secondary bx-btn--sm bx-btn--block" data-toast="فتح نافذة استبدال الفيديو">استبدال الفيديو</button>
+          </div>
+
+          <!-- PANE 3: Sections -->
+          <div data-ed-pane="sections" hidden class="bx-stack bx-stack--sm">
+            <p class="bx-xs bx-muted">رتّب بأزرار ↑ ↓ المريحة للإبهام أو أوقف أي قسم.</p>
+            <div class="ed-row-item is-active">
+              <div class="ed-row-item__move"><button type="button" aria-label="لأعلى">↑</button><button type="button" aria-label="لأسفل">↓</button></div>
+              <span class="bx-grow bx-small" style="font-weight:600;">قسم البداية (Hero)</span>
+              <input type="checkbox" checked aria-label="إظهار">
+            </div>
+            <div class="ed-row-item">
+              <div class="ed-row-item__move"><button type="button" aria-label="لأعلى">↑</button><button type="button" aria-label="لأسفل">↓</button></div>
+              <span class="bx-grow bx-small">عن الطبيب والفريق</span>
+              <input type="checkbox" checked aria-label="إظهار">
+            </div>
+            <div class="ed-row-item">
+              <div class="ed-row-item__move"><button type="button" aria-label="لأعلى">↑</button><button type="button" aria-label="لأسفل">↓</button></div>
+              <span class="bx-grow bx-small">الخدمات والأسعار</span>
+              <input type="checkbox" checked aria-label="إظهار">
+            </div>
+            <div class="ed-row-item">
+              <div class="ed-row-item__move"><button type="button" aria-label="لأعلى">↑</button><button type="button" aria-label="لأسفل">↓</button></div>
+              <span class="bx-grow bx-small">قبل / بعد</span>
+              <input type="checkbox" checked aria-label="إظهار">
+            </div>
+            <div class="ed-row-item">
+              <div class="ed-row-item__move"><button type="button" aria-label="لأعلى">↑</button><button type="button" aria-label="لأسفل">↓</button></div>
+              <span class="bx-grow bx-small">معرض الحالات</span>
+              <input type="checkbox" checked aria-label="إظهار">
+            </div>
+            <div class="ed-row-item">
+              <div class="ed-row-item__move"><button type="button" aria-label="لأعلى">↑</button><button type="button" aria-label="لأسفل">↓</button></div>
+              <span class="bx-grow bx-small">نموذج الحجز</span>
+              <input type="checkbox" checked aria-label="إظهار">
+            </div>
+            <button type="button" class="bx-btn bx-btn--outline bx-btn--sm bx-btn--block" data-toast="تمت إضافة قسم مخصص">+ قسم مخصص جديد</button>
+          </div>
+
+          <!-- PANE 4: Free Builder Elements -->
+          <div data-ed-pane="elements" hidden class="bx-stack bx-stack--sm">
+            <p class="bx-xs bx-muted">اسحب أو اضغط لإضافة عنصر داخل القسم المحدد.</p>
+            <div class="ed-el-grid">
+              <button type="button" class="ed-el-tile" data-toast="إضافة عنوان">H • عنوان</button>
+              <button type="button" class="ed-el-tile" data-toast="إضافة نص">¶ • نص</button>
+              <button type="button" class="ed-el-tile" data-toast="إضافة صورة">▣ • صورة</button>
+              <button type="button" class="ed-el-tile" data-toast="إضافة زر">⬭ • زر</button>
+              <button type="button" class="ed-el-tile" data-toast="إضافة قائمة">≡ • قائمة</button>
+              <button type="button" class="ed-el-tile" data-toast="إضافة اقتباس">” • اقتباس</button>
+              <button type="button" class="ed-el-tile" data-toast="إضافة تقييم نجوم">★ • نجوم</button>
+              <button type="button" class="ed-el-tile" data-toast="إضافة فيديو مضمّن">▶ • فيديو</button>
+              <button type="button" class="ed-el-tile" data-toast="إضافة فاصل">— • فاصل</button>
+              <button type="button" class="ed-el-tile" data-toast="إضافة مسافة">↕ • مسافة</button>
+            </div>
+          </div>
+
+          <!-- PANE 5: Selected Element Properties -->
+          <div data-ed-pane="element-props" hidden class="bx-stack bx-stack--sm">
+            <span class="bx-badge bx-badge--accent" style="width:fit-content;">عنصر محدد: عنوان قسم</span>
+            <div class="bx-field">
+              <label class="bx-label">النص</label>
+              <input class="bx-input" value="الخدمات والأسعار">
+            </div>
+            <div class="bx-field">
+              <label class="bx-label">المحاذاة</label>
+              <div class="bx-tabs" style="width:100%;">
+                <button type="button" class="bx-tab is-active" style="flex:1;">بداية</button>
+                <button type="button" class="bx-tab" style="flex:1;">وسط</button>
+                <button type="button" class="bx-tab" style="flex:1;">نهاية</button>
+              </div>
+            </div>
+            <div class="bx-field">
+              <label class="bx-label">الحجم</label>
+              <select class="bx-select"><option>كبير (H2)</option><option>ضخم (H1)</option><option>متوسط (H3)</option></select>
+            </div>
+            <div class="bx-field">
+              <label class="bx-label">الرابط (اختياري)</label>
+              <input class="bx-input bidi-ltr" placeholder="https://">
+            </div>
+          </div>
+
+          <!-- PANE 6: Pages -->
+          <div data-ed-pane="pages" hidden class="bx-stack bx-stack--sm">
+            <div class="bx-row bx-row--between bx-xs bx-muted"><span>الصفحات المستخدمة</span><span class="bx-mono">3 / 6</span></div>
+            <div class="ed-row-item is-active"><span class="bx-grow bx-small" style="font-weight:600;">الرئيسية (/)</span><span class="bx-badge">Home</span></div>
+            <div class="ed-row-item"><span class="bx-grow bx-small">الزراعة (/p/implants)</span><a href="../site/page.html" class="bx-xs" style="color:var(--bx-cyan-bright);">معاينة</a></div>
+            <div class="ed-row-item"><span class="bx-grow bx-small">الأسعار (/p/prices)</span><span class="bx-xs bx-muted">مخفية</span></div>
+            <button type="button" class="bx-btn bx-btn--outline bx-btn--sm bx-btn--block" data-toast="تم إنشاء صفحة جديدة">+ صفحة جديدة</button>
+          </div>
+
+          <!-- PANE 7: Post-Visit QR Instructions -->
+          <div data-ed-pane="qr" hidden class="bx-stack bx-stack--sm">
+            <p class="bx-xs bx-muted">تعليمات جاهزة بالعربي والإنجليزي. اختر عامة أو بالـ QR فقط.</p>
+            <div class="ed-row-item"><span class="bx-grow bx-small">بعد الخلع</span><span class="bx-badge bx-badge--info">QR only</span></div>
+            <div class="ed-row-item"><span class="bx-grow bx-small">بعد الحشو</span><span class="bx-badge bx-badge--success">عام</span></div>
+            <div class="ed-row-item"><span class="bx-grow bx-small">بعد الزراعة</span><span class="bx-badge bx-badge--info">QR only</span></div>
+            <div class="ed-row-item"><span class="bx-grow bx-small">تبييض الأسنان</span><span class="bx-badge bx-badge--success">عام</span></div>
+            <div class="ed-row-item"><span class="bx-grow bx-small">التقويم / العصب</span><span class="bx-badge bx-badge--success">عام</span></div>
+            <div class="bx-row" style="gap:0.4rem;">
+              <a href="../site/instruction.html" class="bx-btn bx-btn--secondary bx-btn--sm" style="flex:1;">معاينة الصفحة</a>
+              <a href="../site/qr-card.html" class="bx-btn bx-btn--primary bx-btn--sm" style="flex:1;">كارت QR للطباعة</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pinned Storage Usage Footer -->
+        <div class="ed-inspector__foot bx-stack bx-stack--sm">
+          <div class="bx-row bx-row--between bx-xs">
+            <span class="bx-muted">المساحة المستخدمة (ضغط تلقائي للصور)</span>
+            <span class="bx-mono" style="color:var(--bx-warning);">82%</span>
+          </div>
+          <div class="bx-progress"><div class="bx-progress__fill bx-progress__fill--warning" style="width:82%;"></div></div>
+          <a href="../www/index.html#contact" class="bx-xs" style="color:var(--bx-cyan-bright);">محتاج مساحة أكبر؟ تواصل مع BondX ←</a>
+        </div>
+      </aside>
+
+      <!-- Contextual Vertical Tool Dock (Bottom Bar on Mobile) -->
+      <nav class="ed-dock" aria-label="أدوات المحرر">
+        <button class="ed-dock__btn is-active" type="button" data-panel="info" data-title="بيانات العيادة" data-crumb="الرئيسية › بيانات">
+          <svg class="bx-ico bx-ico--sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>بيانات
+        </button>
+        <button class="ed-dock__btn" type="button" data-panel="look" data-title="الشكل والألوان" data-crumb="الموقع › الثيم والفيديو">
+          <svg class="bx-ico bx-ico--sm" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 2 2 0 0 1 1.4-3.4H18a3 3 0 0 0 3-3A8.2 8.2 0 0 0 12 3Z"/></svg>الألوان
+        </button>
+        <button class="ed-dock__btn" type="button" data-panel="sections" data-title="الأقسام والترتيب" data-crumb="الرئيسية › الأقسام">
+          <svg class="bx-ico bx-ico--sm" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>الأقسام
+        </button>
+        <button class="ed-dock__btn" type="button" data-panel="elements" data-title="إضافة عناصر" data-crumb="القسم المحدد › عناصر">
+          <svg class="bx-ico bx-ico--sm" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>عناصر
+        </button>
+        <button class="ed-dock__btn" type="button" data-panel="pages" data-title="الصفحات" data-crumb="الموقع › الصفحات">
+          <svg class="bx-ico bx-ico--sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>الصفحات
+        </button>
+        <button class="ed-dock__btn" type="button" data-panel="qr" data-title="تعليمات QR" data-crumb="ما بعد الزيارة › QR">
+          <svg class="bx-ico bx-ico--sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/></svg>QR
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script src="../../system/ui.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>
