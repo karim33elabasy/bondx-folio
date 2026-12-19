@@ -21,7 +21,7 @@
   /** Opens a modal. Returns {el, close}. */
   function modal(html, { onClose, closable = true } = {}) {
     const el = document.createElement('div');
-    el.className = 'mdl';
+    el.className = 'mdl'; el.dir = 'rtl';
     el.innerHTML = `<div class="mdl-in" role="dialog" aria-modal="true">${closable ? '<button class="mdl-x" type="button" aria-label="إغلاق">✕</button>' : ''}${html}</div>`;
     document.body.appendChild(el);
     const prev = document.activeElement;

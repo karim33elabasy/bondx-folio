@@ -51,6 +51,9 @@
 
   // ---------- save / render ----------
   function changed({ rerender = true, panel = false } = {}) {
+    // The first doctor in the list stands in for the old single «doctor» field (page titles fall back to it).
+    const first = (cfg.about?.team || []).find(t => t.name);
+    if (cfg.clinic) cfg.clinic.doctor = first ? first.name : '';
     if (rerender) BX.render(cfg);
     if (panel) renderPanel();
     clearTimeout(saveT);
@@ -163,7 +166,7 @@
     }
     $('#tbActs').addEventListener('click', e => { const b = e.target.closest('[data-preview]'); if (b) openPreview(b.dataset.preview); });
     const ed = document.createElement('aside');
-    ed.id = 'ed'; ed.className = 'closed'; ed.setAttribute('aria-label', 'تعديل الموقع');
+    ed.id = 'ed'; ed.dir = 'rtl'; ed.className = 'closed'; ed.setAttribute('aria-label', 'تعديل الموقع');
     ed.innerHTML = `
       <div class="ed-grab" role="separator" aria-label="غيّر ارتفاع اللوحة"><i></i></div>
       <div class="ed-head">
@@ -178,12 +181,12 @@
     // Wide screens: the editor's sections sit in a rail at the side. Phones: one floating «عدّل» button,
     // and the same sections become tabs at the top of the sheet. The site's own rail stays for pages and sections.
     const dock = document.createElement('nav');
-    dock.className = 'ed-dock'; dock.setAttribute('role', 'tablist'); dock.setAttribute('aria-label', 'أقسام المحرر');
+    dock.className = 'ed-dock'; dock.dir = 'rtl'; dock.setAttribute('role', 'tablist'); dock.setAttribute('aria-label', 'أقسام المحرر');
     dock.innerHTML = DOCK.map(([t, label, path]) => `<button type="button" role="tab" data-tab="${t}" aria-selected="false"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true">${path}</svg><span>${label}</span></button>`).join('');
     document.body.appendChild(dock);
     document.documentElement.classList.add('ed-chrome');
     const fab = document.createElement('button');
-    fab.type = 'button'; fab.className = 'ed-fab'; fab.dataset.act = 'edit';
+    fab.type = 'button'; fab.dir = 'rtl'; fab.className = 'ed-fab'; fab.dataset.act = 'edit';
     fab.innerHTML = '<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>عدّل</span>';
     document.body.appendChild(fab);
     ed.querySelector('.ed-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderPanel(); $('#edBody').scrollTop = 0; } });
@@ -310,7 +313,10 @@
         <p class="muted">PNG أو SVG. بيظهر فوق وتحت وفي أيقونة المتصفح.</p>
       </div>
       ${fld('العنوان', inp('clinic.address', 'maxlength="200"'))}
-      ${fld('اسم الدكتور', inp('clinic.doctor', 'maxlength="100"'))}
+      <div class="grp docs"><h4>الدكاترة</h4>
+        <p class="muted">ضيف كل دكتور في العيادة بصورته وتخصصه. بيظهروا في قسم «عن العيادة».</p>
+        ${listEditor('about.team', [['name', 'اسم الدكتور'], ['role', 'التخصص']], { addLabel: 'ضيف دكتور', imgs: [['photo', 'صورة الدكتور']], max: 12 })}
+      </div>
       ${fld('المواعيد', inp('hours.text', 'maxlength="300"'))}
       <div class="grp"><h4>السوشيال ميديا (اختياري)</h4>
         ${fld('فيسبوك', inp('clinic.facebook', 'type="url" placeholder="https://facebook.com/..."'))}
@@ -397,8 +403,8 @@
     const l = limits();
     switch (id) {
       case 'hero': return fld('سطر صغير فوق العنوان', inp('hero.eyebrow')) + fld('العنوان', inp('hero.title')) + fld('الوصف', area('hero.sub')) + fld('كلمة زرار الحجز', inp('hero.cta'));
-      case 'about': return fld('العنوان', inp('about.title')) + fld('عن الدكتور', area('about.text', 'rows="5"')) + '<h4>الفريق</h4>'
-        + listEditor('about.team', [['name', 'الاسم'], ['role', 'التخصص']], { addLabel: 'ضيف حد من الفريق', imgs: [['photo', 'صورة']], max: 12 });
+      case 'about': return fld('العنوان', inp('about.title')) + fld('عن العيادة', area('about.text', 'rows="5"'))
+        + `<div class="limit"><span>الدكاترة وصورهم بتتعدل من تاب البيانات.</span><button class="ed-btn sm" type="button" data-go-data>روح للبيانات</button></div>`;
       case 'services': return listEditor('services', [['name', 'الخدمة'], ['desc', 'وصف قصير'], ['price', 'السعر']], { addLabel: 'ضيف خدمة', max: 30 });
       case 'beforeafter': return listEditor('beforeafter', [['title', 'وصف الحالة']], { addLabel: 'ضيف حالة قبل وبعد', imgs: [['before', 'صورة قبل'], ['after', 'صورة بعد']], max: l.beforeafter });
       case 'portfolio': {
@@ -455,17 +461,36 @@
     }
   });
 
+  // Changing the site language flips the page direction, so ask first. «إلغاء» leaves everything as it was.
+  function askLang(v) {
+    const en = v === 'en';
+    const m = modal(`<h2>${en ? 'تحوّل الموقع للإنجليزي؟' : 'ترجّع الموقع للعربي؟'}</h2>
+      <p>${en ? 'الموقع هيتقلب من الشمال لليمين، والكلام اللي كاتبه هيفضل زي ما هو لحد ما تكتبه بالإنجليزي. لوحة التعديل هتفضل بالعربي.' : 'الموقع هيرجع من اليمين للشمال، والكلام اللي كاتبه هيفضل زي ما هو.'}</p>
+      <div class="ed-row" style="flex-wrap:wrap">
+        <button class="btn" type="button" data-l="all">${en ? 'حوّل، وحوّل التعليمات للإنجليزي' : 'حوّل، ورجّع التعليمات للعربي'}</button>
+        <button class="btn ghost" type="button" data-l="only">حوّل اللغة بس</button>
+        <button class="btn ghost" type="button" data-l="no">إلغاء</button>
+      </div>`, { onClose: () => renderPanel() });
+    m.el.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-l]'); if (!b) return;
+      if (b.dataset.l !== 'no') {
+        cfg.lang = v;
+        if (b.dataset.l === 'all') cfg.instructions.items = clone(info.demo[v].instructions.items);
+        changed();
+      }
+      m.close();
+      // Flipping the direction moves the scroll position, which closes the panel; bring it back.
+      if (b.dataset.l !== 'no') setTimeout(() => openPanel('data'), 250);
+    });
+  }
+
   document.addEventListener('change', e => {
     const t = e.target;
     if (!t.closest('#ed')) return;
     if (window.BXBuilder.onChange(t)) return;
     if (t.type === 'radio') {
       const v = t.value;
-      if (t.name === 'lang') {
-        const fresh = info.demo[v];
-        cfg.lang = v;
-        if (confirm(v === 'en' ? 'Switch the instruction texts to English too?' : 'تحب نحوّل نصوص التعليمات للعربي كمان؟')) cfg.instructions.items = clone(fresh.instructions.items);
-      }
+      if (t.name === 'lang') { askLang(v); return; }
       else if (t.name === 'quality') cfg.look.quality = +v;
       else if (t.name === 'speed') cfg.look.speed = +v;
       else if (t.name === 'smooth') cfg.look.smooth = +v;
@@ -488,6 +513,7 @@
     if ('sug' in d && suggested) { cfg.look.palette = suggested.palette; cfg.look.accent = suggested.accent; return changed({ panel: true }); }
     if ('accentReset' in d) { cfg.look.accent = ''; return changed({ panel: true }); }
     if (d.tpl) { cfg.template = d.tpl; return changed({ panel: true }); }
+    if ('goData' in d) { tab = 'data'; renderPanel(); $('#edBody').scrollTop = 0; return; }
     if (d.pick) return pick(d.pick);
     if (d.pickItem) return pickItem(d.pickItem, d.f, +d.i);
     if (d.del === 'logo') { cfg.clinic.logo = ''; suggested = null; return changed({ panel: true }); }
