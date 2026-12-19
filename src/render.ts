@@ -114,7 +114,7 @@ export async function renderSite(env: Env, req: Request, site: SiteRow | null, o
     ? `<noscript><div style="padding:24px"><h1>${esc(name)}</h1><p>${esc(cfg.hero?.title || '')}</p><p>${esc(cfg.clinic.address || '')}</p>${cfg.clinic.phone ? `<p><a href="tel:${esc(cfg.clinic.phone)}">${esc(cfg.clinic.phone)}</a></p>` : ''}</div></noscript>`
     : '';
   let scripts = `<script id="boot" type="application/json">${scriptJson(boot)}</script>\n`;
-  scripts += '<script src="/js/player.js?v=1"></script>\n<script src="/js/site.js?v=3"></script>\n';
+  scripts += '<script src="/js/player.js?v=1"></script>\n<script src="/js/site.js?v=4"></script>\n';
   if (opts.mode === 'edit') {
     head += '<link rel="stylesheet" href="/css/editor.css?v=7">\n<link rel="stylesheet" href="/css/acct.css?v=2">\n';
     scripts += '<script src="/js/common.js?v=3"></script>\n<script src="/js/idb.js?v=1"></script>\n<script src="/js/encoder.js?v=1"></script>\n<script src="/js/builder.js?v=2"></script>\n<script src="/js/editor.js?v=6"></script>\n';
@@ -144,7 +144,7 @@ function pageShell(cfg: any, title: string, body: string, extraCss = ''): string
 ${cfg?.clinic?.logo ? `<link rel="icon" href="${esc(cfg.clinic.logo)}">` : '<link rel="icon" type="image/png" href="/favicon-32.png">'}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/q.css?v=2"><style>${cssVars(vars)}${extraCss}</style></head><body>${body}</body></html>`;
+<link rel="stylesheet" href="/css/q.css?v=3"><style>${cssVars(vars)}${extraCss}</style></head><body>${body}</body></html>`;
 }
 
 const T = (cfg: any, ar: string, en: string) => (cfg?.lang === 'en' ? en : ar);
@@ -193,12 +193,12 @@ export function renderCard(env: Env, site: SiteRow, id: string, opts: { url: str
 }
 
 export function notFoundPage(cfg?: any): Response {
-  const body = `<main class="qm" style="text-align:center"><h1>${T(cfg, 'الصفحة دي مش موجودة', 'Page not found')}</h1><p class="fine"><a href="/">${T(cfg, 'ارجع للرئيسية', 'Go home')}</a></p></main>`;
+  const body = `<main class="qm nf"><div class="nf-code" aria-hidden="true">404</div><h1>${T(cfg, 'الصفحة دي مش موجودة', 'Page not found')}</h1><p class="fine">${T(cfg, 'يمكن اللينك اتغير أو اتكتب غلط.', 'The link may have changed or been mistyped.')}</p><a class="btn" href="/">${T(cfg, 'ارجع للرئيسية', 'Go home')}</a></main>`;
   return html(pageShell(cfg, '404', body), 404);
 }
 
 export function disabledPage(): Response {
-  const body = `<main class="qm" style="text-align:center"><h1>الموقع ده متوقف مؤقتًا</h1><p class="fine"><a href="https://bondxtech.com">BondX</a></p></main>`;
+  const body = `<main class="qm nf"><div class="nf-code nf-pause" aria-hidden="true">II</div><h1>الموقع ده متوقف مؤقتًا</h1><p class="fine">لو إنت صاحب الموقع، كلّم BondX.</p><a class="btn" href="https://bondxtech.net">BondX</a></main>`;
   return html(pageShell(null, 'متوقف', body), 410);
 }
 

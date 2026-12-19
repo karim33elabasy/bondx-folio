@@ -346,6 +346,15 @@
 
   // ---------- render ----------
   let player = null;
+  // Cards rise in as they scroll into view. Public site only, and only when motion is allowed.
+  let rvObs = null;
+  function reveal() {
+    if (BX.edit || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    rvObs?.disconnect();
+    rvObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rvObs.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('#landing .cardx, #landing .quotes figure, #landing .ba, #landing .faq details, #landing .lead').forEach(el => { el.classList.add('rv'); rvObs.observe(el); });
+  }
+
   function render(c) {
     BX.cfg = c;
     applyTheme(c);
@@ -365,6 +374,7 @@
     const secs = page ? page.sections : (c.sections || []);
     $('#landing').innerHTML = (page ? `<header class="page-head"><div class="wrap"><h1 class="h2"${ed('page-title')}>${esc(page.title)}</h1></div></header>` : '')
       + secs.map(s => sectionHtml(c, s)).join('') + footerHtml(c);
+    reveal();
     if (BX.edit) {
       // In the editor the favicon follows the logo too.
       let fav = document.querySelector('link[rel=icon]');
