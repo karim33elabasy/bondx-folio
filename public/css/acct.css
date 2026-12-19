@@ -5,7 +5,7 @@
 .who{display:inline-flex;align-items:center;gap:8px;min-height:40px;max-width:220px;padding:3px 12px 3px 3px;border-radius:999px;border:1px solid rgba(196,208,255,.22);background:rgba(255,255,255,.05);color:var(--ink);cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font:inherit}
 [dir=rtl] .who{padding:3px 3px 3px 12px}
 .who:hover{border-color:#9178ff;background:rgba(255,255,255,.08)}
-.who .av{width:32px;height:32px}
+.who .av{width:32px;height:32px;margin:0;box-shadow:none}
 .av{border-radius:50%;object-fit:cover;flex:none;background:linear-gradient(135deg,#7658f5,#5b6cf9 48%,#22b8d6);color:var(--on-accent,#fff);display:grid;place-items:center;font-family:var(--fh);font-weight:700;font-size:13px}
 .who b{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who .dot{width:8px;height:8px;border-radius:50%;background:#4BE3A6;flex:none;box-shadow:0 0 0 3px rgba(75,227,166,.25)}

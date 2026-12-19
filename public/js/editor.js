@@ -127,7 +127,9 @@
     } else if (matchMedia('(min-width: 761px)').matches) {
       openPanel('data');
     } else {
-      BX.toast('اختار من الشريط تحت، أو دوس على أي حاجة في الصفحة علشان تعدّلها', 4500);
+      BX.toast('دوس على «عدّل» تحت، أو على أي حاجة في الصفحة علشان تعدّلها', 4500);
+      // The tip leaves as soon as the doctor starts, so it never covers the element toolbar.
+      addEventListener('pointerdown', () => $('#toast')?.classList.remove('show'), { once: true, capture: true });
     }
   }
   function restore(d) { cfg = d.config; files = d.files || {}; uploaded = d.uploaded || {}; videoGrp = d.videoGrp || null; }
@@ -165,6 +167,7 @@
     ed.innerHTML = `
       <div class="ed-grab" role="separator" aria-label="غيّر ارتفاع اللوحة"><i></i></div>
       <div class="ed-head">
+        <div class="ed-tabs" role="tablist" aria-label="أقسام المحرر">${DOCK.map(([t, label]) => `<button type="button" role="tab" data-tab="${t}" aria-selected="false">${label}</button>`).join('')}</div>
         <div class="ed-title"><small id="edCrumb">${editSlug ? 'تعديل موقعك' : 'موقع جديد'}</small><b id="edTitle"></b></div>
         <button class="ed-x" type="button" aria-label="اقفل" data-act="close-ed"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
@@ -172,12 +175,18 @@
       <div class="ed-foot" id="edFoot"></div>`;
     document.body.appendChild(ed);
     sheetResize(ed);
-    // The dock: the editor's sections, always in reach (a rail on wide screens, a bar at the bottom on phones).
+    // Wide screens: the editor's sections sit in a rail at the side. Phones: one floating «عدّل» button,
+    // and the same sections become tabs at the top of the sheet. The site's own rail stays for pages and sections.
     const dock = document.createElement('nav');
     dock.className = 'ed-dock'; dock.setAttribute('role', 'tablist'); dock.setAttribute('aria-label', 'أقسام المحرر');
     dock.innerHTML = DOCK.map(([t, label, path]) => `<button type="button" role="tab" data-tab="${t}" aria-selected="false"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true">${path}</svg><span>${label}</span></button>`).join('');
     document.body.appendChild(dock);
     document.documentElement.classList.add('ed-chrome');
+    const fab = document.createElement('button');
+    fab.type = 'button'; fab.className = 'ed-fab'; fab.dataset.act = 'edit';
+    fab.innerHTML = '<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>عدّل</span>';
+    document.body.appendChild(fab);
+    ed.querySelector('.ed-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderPanel(); $('#edBody').scrollTop = 0; } });
     dock.addEventListener('click', e => {
       const b = e.target.closest('[data-tab]'); if (!b) return;
       const open = !$('#ed').classList.contains('closed');
@@ -212,10 +221,10 @@
     if (wasClosed) setSheetH(compact ? Math.min(sheetPref(), 0.46) : sheetPref());
     $('#ed').classList.remove('closed');
     document.documentElement.classList.add('ed-open');
-    document.querySelectorAll('.ed-dock [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    document.querySelectorAll('.ed-dock [data-tab], .ed-tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
     BX._resetScrollAnchor();
   }
-  function closePanel() { $('#ed').classList.add('closed'); document.documentElement.classList.remove('ed-open'); document.querySelectorAll('.ed-dock [data-tab]').forEach(b => b.setAttribute('aria-selected', 'false')); }
+  function closePanel() { $('#ed').classList.add('closed'); document.documentElement.classList.remove('ed-open'); document.querySelectorAll('.ed-dock [data-tab], .ed-tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', 'false')); }
   const isPhone = () => matchMedia('(max-width: 760px)').matches;
   const SHEET_KEY = 'bx-sheet-h';
   const sheetPref = () => { const v = parseFloat(localStorage.getItem(SHEET_KEY)); return v >= 0.25 && v <= 0.92 ? v : 0.6; };
@@ -271,7 +280,7 @@
   function renderPanel() {
     if (!$('#edBody')) return;
     const open = !$('#ed').classList.contains('closed');
-    document.querySelectorAll('.ed-dock [data-tab]').forEach(b => b.setAttribute('aria-selected', String(open && b.dataset.tab === tab)));
+    document.querySelectorAll('.ed-dock [data-tab], .ed-tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(open && b.dataset.tab === tab)));
     $('#edTitle').textContent = DOCK_NAME[tab] || '';
     $('#ed').dataset.tab = tab;
     $('#edBody').innerHTML = { data: tabData, look: tabLook, sections: tabSections, pages: () => window.BXBuilder.pagesTab(), instr: tabInstr }[tab]();

@@ -239,7 +239,7 @@ button.bl-it:hover{border-color:var(--accent)}
    Editor chrome on the BondX design system (design: screens/app/editor.html).
    The chrome keeps BondX colours whatever palette the clinic site uses.
    ===================================================================== */
-#ed,.ed-dock,.tb-acts .ed-pub,.tb-acts .ed-dev,.bl-tb,.bl-ghost,#pv .pv-bar,.mdl{
+#ed,.ed-dock,.ed-fab,.tb-acts .ed-pub,.tb-acts .ed-dev,.bl-tb,.bl-ghost,#pv .pv-bar,.mdl{
   --panel:#0f1842;--bg:#05091d;--ink:#eef1ff;--mute:#98a3cb;--line:rgba(196,208,255,.16);
   --accent:#7658f5;--on-accent:#fff;--cyan:#22b8d6;--fh:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif;
   --grad:linear-gradient(135deg,#7658f5 0%,#5b6cf9 48%,#22b8d6 100%)}
@@ -285,16 +285,19 @@ button.bl-it:hover{border-color:var(--accent)}
   html.ed-open[dir=rtl] .topbar{right:calc(var(--edge));}
   html.ed-open[dir=ltr] .topbar{left:calc(var(--edge));}
 }
-/* phones: a bar at the bottom, the sheet sits on top of it */
+/* phones: no bar at the bottom. One floating «عدّل» button opens the sheet, and the sheet carries the tabs. */
+.ed-fab{display:none}
+.ed-head .ed-tabs{display:none}
 @media (max-width:760px){
-  .ed-dock{top:auto;bottom:0;inset-inline:0;width:auto;flex-direction:row;gap:2px;padding:6px 6px calc(6px + var(--sab,0px));border-radius:20px 20px 0 0;border-bottom:0}
-  .ed-dock button{flex:1;min-height:52px;font-size:11px}
-  #ed{bottom:calc(66px + var(--sab,0px));padding-bottom:0;border-radius:22px 22px 0 0}
-  #ed.closed{transform:translateY(calc(100% + 90px))}
-  .bl-dragging .ed-dock,.bl-typing .ed-dock{transform:translateY(110%);transition:transform .25s}
-  .bl-dragging #ed,.bl-typing #ed{transform:translateY(calc(100% + 90px))}
+  .ed-dock{display:none}
+  .ed-fab{display:flex;background:var(--grad);color:#fff;box-shadow:0 12px 30px rgba(118,88,245,.45),inset 0 1px 0 rgba(255,255,255,.14);font-family:var(--fh)}
+  .ed-head{flex-wrap:nowrap;gap:8px}
+  .ed-head .ed-title{display:none}
+  .ed-head .ed-tabs{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;gap:2px;padding:4px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+  .ed-head .ed-tabs button{flex:1 1 auto;min-height:38px;padding:0 4px;border-radius:10px;font-size:12px;color:var(--mute)}
+  .ed-head .ed-x{width:38px;height:38px;flex:none}
+  .ed-head .ed-tabs button[aria-selected=true]{background:var(--grad);color:#fff}
   .tb-acts .ed-dev{display:none}
-  html.ed-chrome body{padding-bottom:calc(66px + var(--sab,0px))}
 }
 @media (prefers-reduced-motion:reduce){.ed-dock button,.ed-pub,#ed{transition:none}}
 /* phones: keep the top bar on one line and toasts clear of the sheet */
@@ -303,8 +306,8 @@ button.bl-it:hover{border-color:var(--accent)}
   html.ed-chrome .tb-acts{gap:6px}
   html.ed-chrome .tb-acts .acct-in span{display:none}
   html.ed-chrome .tb-acts .acct-in{padding:0 10px}
-  html.ed-chrome #toast{bottom:auto;top:calc(64px + var(--sat,0px));transform:translate(-50%,-12px)}
-  html.ed-chrome #toast.show{transform:translate(-50%,0)}
+  html.ed-open #toast{bottom:auto;top:calc(64px + var(--sat,0px));transform:translate(-50%,-12px)}
+  html.ed-open #toast.show{transform:translate(-50%,0)}
 }
 /* layout thumbnails (start page and editor) */
 .tth{position:absolute;inset:0;display:block;background:var(--tb);overflow:hidden}
