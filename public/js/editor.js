@@ -125,13 +125,21 @@
     } else if (matchMedia('(min-width: 761px)').matches) {
       openPanel('data');
     } else {
-      BX.toast('دوس على زرار «عدّل» تحت، أو على أي حاجة في الصفحة', 4500);
+      BX.toast('اختار من الشريط تحت، أو دوس على أي حاجة في الصفحة علشان تعدّلها', 4500);
     }
   }
   function restore(d) { cfg = d.config; files = d.files || {}; uploaded = d.uploaded || {}; videoGrp = d.videoGrp || null; }
   const clone = o => JSON.parse(JSON.stringify(o));
 
-  // ---------- chrome: top bar buttons, panel, rail pencil ----------
+  // ---------- chrome: top bar buttons, panel, dock ----------
+  const DOCK = [
+    ['data', 'البيانات', '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'],
+    ['look', 'الشكل', '<path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 2 2 0 0 1 1.4-3.4H18a3 3 0 0 0 3-3A8.2 8.2 0 0 0 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="15.5" cy="8" r="1"/>'],
+    ['sections', 'الأقسام', '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/>'],
+    ['pages', 'الصفحات', '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>'],
+    ['instr', 'التعليمات', '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 21h-4"/>'],
+  ];
+  const DOCK_NAME = Object.fromEntries(DOCK.map(([t, l]) => [t, l]));
   function buildChrome() {
     $('#tbActs').innerHTML = `
       <div class="ed-dev" role="group" aria-label="معاينة">
@@ -155,25 +163,25 @@
     ed.innerHTML = `
       <div class="ed-grab" role="separator" aria-label="غيّر ارتفاع اللوحة"><i></i></div>
       <div class="ed-head">
-        <div class="ed-tabs" role="tablist">
-          <button role="tab" data-tab="data">البيانات</button>
-          <button role="tab" data-tab="look">الشكل</button>
-          <button role="tab" data-tab="sections">السكاشن</button>
-          <button role="tab" data-tab="pages">الصفحات</button>
-          <button role="tab" data-tab="instr">التعليمات</button>
-        </div>
-        <button class="ed-x" type="button" aria-label="اقفل" data-act="close-ed">✕</button>
+        <div class="ed-title"><small id="edCrumb">${editSlug ? 'تعديل موقعك' : 'موقع جديد'}</small><b id="edTitle"></b></div>
+        <button class="ed-x" type="button" aria-label="اقفل" data-act="close-ed"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="ed-body" id="edBody"></div>
       <div class="ed-foot" id="edFoot"></div>`;
     document.body.appendChild(ed);
     sheetResize(ed);
-    // One button opens the editor; the side menu stays for the site's pages and sections.
-    const fab = document.createElement('button');
-    fab.type = 'button'; fab.className = 'ed-fab'; fab.dataset.act = 'edit';
-    fab.innerHTML = '<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>عدّل</span>';
-    document.body.appendChild(fab);
-    ed.querySelector('.ed-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderPanel(); $('#edBody').scrollTop = 0; } });
+    // The dock: the editor's sections, always in reach (a rail on wide screens, a bar at the bottom on phones).
+    const dock = document.createElement('nav');
+    dock.className = 'ed-dock'; dock.setAttribute('role', 'tablist'); dock.setAttribute('aria-label', 'أقسام المحرر');
+    dock.innerHTML = DOCK.map(([t, label, path]) => `<button type="button" role="tab" data-tab="${t}" aria-selected="false"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true">${path}</svg><span>${label}</span></button>`).join('');
+    document.body.appendChild(dock);
+    document.documentElement.classList.add('ed-chrome');
+    dock.addEventListener('click', e => {
+      const b = e.target.closest('[data-tab]'); if (!b) return;
+      const open = !$('#ed').classList.contains('closed');
+      if (open && tab === b.dataset.tab) { closePanel(); return; }
+      openPanel(b.dataset.tab); $('#edBody').scrollTop = 0;
+    });
     document.addEventListener('click', e => {
       const a = e.target.closest('[data-act]');
       if (!a) return;
@@ -202,9 +210,10 @@
     if (wasClosed) setSheetH(compact ? Math.min(sheetPref(), 0.46) : sheetPref());
     $('#ed').classList.remove('closed');
     document.documentElement.classList.add('ed-open');
+    document.querySelectorAll('.ed-dock [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
     BX._resetScrollAnchor();
   }
-  function closePanel() { $('#ed').classList.add('closed'); document.documentElement.classList.remove('ed-open'); }
+  function closePanel() { $('#ed').classList.add('closed'); document.documentElement.classList.remove('ed-open'); document.querySelectorAll('.ed-dock [data-tab]').forEach(b => b.setAttribute('aria-selected', 'false')); }
   const isPhone = () => matchMedia('(max-width: 760px)').matches;
   const SHEET_KEY = 'bx-sheet-h';
   const sheetPref = () => { const v = parseFloat(localStorage.getItem(SHEET_KEY)); return v >= 0.25 && v <= 0.92 ? v : 0.6; };
@@ -259,7 +268,9 @@
 
   function renderPanel() {
     if (!$('#edBody')) return;
-    document.querySelectorAll('.ed-tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    const open = !$('#ed').classList.contains('closed');
+    document.querySelectorAll('.ed-dock [data-tab]').forEach(b => b.setAttribute('aria-selected', String(open && b.dataset.tab === tab)));
+    $('#edTitle').textContent = DOCK_NAME[tab] || '';
     $('#ed').dataset.tab = tab;
     $('#edBody').innerHTML = { data: tabData, look: tabLook, sections: tabSections, pages: () => window.BXBuilder.pagesTab(), instr: tabInstr }[tab]();
     $('#edFoot').innerHTML = footHtml();
