@@ -64,6 +64,10 @@ function sanitizeVideo(v: any, limits: Limits): object | null {
   const count = Math.floor(num(v.count, 0, 100000, 0));
   if (count < 2) return null;
   if (count > limits.frames) throw new LimitError('frames');
+  // A slideshow made from photos says how many it holds. (Video length is enforced in the browser, so sites
+  // published before the limit existed still save.)
+  const photos = v.photos == null ? 0 : Math.floor(num(v.photos, 0, 1000, 0));
+  if (photos > (limits.photos ?? 12)) throw new LimitError('photos');
   const segments = arr(v.segments).slice(0, 200).map(s => ({
     url: mediaUrl(s?.url),
     from: Math.floor(num(s?.from, 0, count, 0)),
@@ -77,6 +81,7 @@ function sanitizeVideo(v: any, limits: Limits): object | null {
     count,
     segments,
     poster: mediaUrl(v.poster),
+    ...(photos ? { photos } : {}),
   };
 }
 
@@ -262,6 +267,7 @@ export function defaultInstructions(lang: 'ar' | 'en') {
 
 export const LIMIT_MESSAGES: Record<string, string> = {
   frames: 'الفيديو فيه فريمات أكتر من المسموح.',
+  photos: 'عدد الصور أكتر من المسموح.',
   beforeafter: 'وصلت للحد الأقصى لحالات قبل وبعد.',
   portfolio: 'وصلت للحد الأقصى لصور الأعمال.',
   instructions: 'وصلت للحد الأقصى للتعليمات.',

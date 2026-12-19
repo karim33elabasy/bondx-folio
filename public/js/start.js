@@ -12,9 +12,16 @@
   async function useFile(f) {
     if (!f) return;
     if (blocked) { window.BXUI.limitModal(); return; }
-    if (!f.type.startsWith('video/') && !/\.(mp4|mov|webm|m4v)$/i.test(f.name)) { $('#err').textContent = 'الملف ده مش فيديو. جرّب MP4 أو MOV أو WebM.'; return; }
+    if (!f.type.startsWith('video/') && !/\.(mp4|mov|webm|m4v)$/i.test(f.name)) {
+      // Photos dropped on the video area go the photo way.
+      if (f.type.startsWith('image/')) return usePhotos([f]);
+      $('#err').textContent = 'الملف ده مش فيديو. جرّب MP4 أو MOV أو WebM.'; return;
+    }
+    const maxMB = lim.videoMB || 300;
+    if (f.size > maxMB * 1048576) { $('#err').textContent = `الفيديو أكبر من ${maxMB} ميجا. صوّره أقصر أو بجودة أقل وجرّب تاني.`; return; }
     $('#err').textContent = '';
     try {
+      await window.BXStore.del('pending-photos').catch(() => {});
       await window.BXStore.set('pending-video', f);
       await window.BXStore.del('draft:new');
       location.href = '/edit?new=upload';
@@ -22,13 +29,39 @@
       $('#err').textContent = 'المتصفح ده مش بيسمح نحفظ الفيديو. جرّب كروم أو سفاري عادي (مش خاص).';
     }
   }
+  // Photos instead of a video: kept in IndexedDB like the video, the editor turns them into a scroll slideshow.
+  let lim = {};
+  async function usePhotos(list) {
+    if (blocked) { window.BXUI.limitModal(); return; }
+    let fs = [...list].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(f.name));
+    if (!fs.length) { $('#err').textContent = 'اختار صور (JPG أو PNG).'; return; }
+    const max = lim.photos || 12;
+    if (fs.length > max) fs = fs.slice(0, max);
+    $('#err').textContent = '';
+    try {
+      await window.BXStore.del('pending-video');
+      await window.BXStore.set('pending-photos', fs);
+      await window.BXStore.del('draft:new');
+      location.href = '/edit?new=upload';
+    } catch {
+      $('#err').textContent = 'المتصفح ده مش بيسمح نحفظ الصور. جرّب كروم أو سفاري عادي (مش خاص).';
+    }
+  }
+  const photos = $('#photos');
+  $('#pickPhotos').addEventListener('click', () => photos.click());
+  photos.addEventListener('change', () => { const fs = [...photos.files]; photos.value = ''; usePhotos(fs); });
+
   const file = $('#file');
   $('#drop').addEventListener('click', () => file.click());
   $('#drop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
   file.addEventListener('change', () => { const f = file.files[0]; file.value = ''; useFile(f); });
   addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('dragging'); });
   addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dragging'); });
-  addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('dragging'); useFile(e.dataTransfer.files[0]); });
+  addEventListener('drop', e => {
+    e.preventDefault(); document.body.classList.remove('dragging');
+    const fs = [...e.dataTransfer.files];
+    if (fs.length > 1 && fs.every(f => f.type.startsWith('image/'))) usePhotos(fs); else useFile(fs[0]);
+  });
   $('#ctaUp').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => $('#drop').focus({ preventScroll: true }), 400); });
 
   window.BXStore.get('draft:new').then(d => { if (d?.config) $('#resume').classList.remove('hidden'); }).catch(() => {});
@@ -41,6 +74,8 @@
   }
 
   api('/api/public').then(info => {
+    lim = info.limits || {};
+    $('#photosHint').textContent = `لحد ${lim.photos || 12} ${(lim.photos || 12) > 10 ? 'صورة' : 'صور'}، زي حالات قبل وبعد أو صور العيادة. بتتعرض ورا بعض بحركة مع السكرول.`;
     $('#tpls').innerHTML = info.templates.map(t => `
       <a class="tpl" href="/edit?new=${encodeURIComponent(t.id)}">
         <div class="th">${thumb(t.id)}</div><b>${esc(t.name)}</b></a>`).join('');

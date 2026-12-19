@@ -276,3 +276,8 @@ input.in{width:100%}
 .tth-atelier b{left:34%;right:34%;top:76%;height:4%;background:var(--ta)}
 .tth-atelier b+b{left:42%;right:42%;top:84%;opacity:.5}
 .tth-atelier b+b+b{display:none}
+/* start page: photos instead of a video */
+.or-photos{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin-top:16px;text-align:center}
+.or-photos .btn{gap:8px}
+.or-photos .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.or-photos #photosHint{flex-basis:100%;max-width:52ch;margin-inline:auto}

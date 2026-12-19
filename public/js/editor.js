@@ -116,10 +116,13 @@
       history.replaceState(null, '', '/edit');
       const file = await DB.get('pending-video').catch(() => null);
       await DB.del('pending-video').catch(() => {});
+      const photos = await DB.get('pending-photos').catch(() => null);
+      await DB.del('pending-photos').catch(() => {});
       cfg = clone(info.demo.ar);
       files = {}; uploaded = {};
       BX.render(cfg);
       if (file) await encodeVideo(file);
+      else if (photos?.length) await encodePhotos(photos);
     } else if (params.get('new')) {
       history.replaceState(null, '', '/edit');
       changed();
@@ -334,7 +337,7 @@
   }
 
   function tabLook() {
-    const pals = info.palettes, cur = cfg.look;
+    const pals = info.palettes, cur = cfg.look, l = limits();
     const pal = pals.find(p => p.id === cur.palette) || pals[0];
     const accent = cur.accent || pal.accent;
     const ratio = BX.contrast(accent, pal.bg);
@@ -349,9 +352,10 @@
         <label class="ed-row"><span>لون مخصوص</span><input type="color" data-accent value="${esc(accent)}" style="width:56px;height:40px;border:0;background:none">${cur.accent ? '<button class="ed-btn sm" type="button" data-accent-reset>رجّع لون الباليت</button>' : ''}</label>
         ${ratio < 3 ? `<p class="warn">التباين ${ratio.toFixed(1)} أقل من 3، الكلام على اللون ده هيبقى صعب يتقري. اختار لون أغمق أو أفتح.</p>` : `<p class="ok">التباين ${ratio.toFixed(1)}، كويس.</p>`}
       </div>
-      <div class="grp"><h4>الفيديو</h4>
-        <p class="muted">${v ? `فيديو ${v.dur.toFixed(1)} ثانية، ${v.count} فريم.` : (BX.boot.templateVideo ? 'شغال بفيديو التصميم الافتراضي.' : 'لسه مفيش فيديو، شغال بخلفية متحركة.')}</p>
-        <div class="ed-row"><button class="ed-btn pri" type="button" data-pick="video">${v ? 'غيّر الفيديو' : 'ارفع فيديو عيادتك'}</button>${v ? '<button class="ed-btn danger sm" type="button" data-del="video">شيل الفيديو</button>' : ''}</div>
+      <div class="grp"><h4>الفيديو أو الصور</h4>
+        <p class="muted">${v ? (v.photos ? `عرض من ${v.photos} ${photoWord(v.photos)} بيتحرك مع السكرول.` : `فيديو ${v.dur.toFixed(1)} ثانية، ${v.count} فريم.`) : (BX.boot.templateVideo ? 'شغال بفيديو التصميم الافتراضي.' : 'لسه مفيش فيديو، شغال بخلفية متحركة.')}</p>
+        <div class="ed-row" style="flex-wrap:wrap"><button class="ed-btn pri" type="button" data-pick="video">${v && !v.photos ? 'غيّر الفيديو' : 'ارفع فيديو'}</button><button class="ed-btn" type="button" data-pick="photos">${v?.photos ? 'غيّر الصور' : 'أو اختار صور'}</button>${v ? '<button class="ed-btn danger sm" type="button" data-del="video">شيلهم</button>' : ''}</div>
+        <p class="muted">الفيديو لحد ${l.videoSec || 60} ثانية و${l.videoMB || 300} ميجا. أو لحد ${l.photos || 12} ${photoWord(l.photos || 12)}، زي حالات قبل وبعد أو صور العيادة، وبتتعرض ورا بعض بحركة هادية.</p>
         <span class="muted">جودة الفيديو الجاي</span>${seg('quality', QUALITIES, cur.quality)}
       </div>
       <div class="grp"><h4>الحركة</h4>
@@ -600,6 +604,9 @@
       } else if (kind === 'video') {
         const [f] = await chooseFiles('video/*'); if (!f) return;
         await encodeVideo(f);
+      } else if (kind === 'photos') {
+        const fs = await chooseFiles('image/*', true); if (!fs.length) return;
+        await encodePhotos(fs);
       } else if (kind === 'portfolio') {
         const fs = await chooseFiles('image/*', true);
         for (const f of fs) {
@@ -630,32 +637,59 @@
     } catch (err) { BX.toast(err.message); }
   }
 
-  // ---------- video encoding (progress screen from the lab) ----------
-  async function encodeVideo(file) {
+  // ---------- video and photo encoding (progress screen from the lab) ----------
+  /** Shows the progress ring while `work(signal, onProgress)` turns a file into frames, then uses them. */
+  async function runEncode(title, work, done) {
     const w = document.createElement('div');
     w.id = 'work';
     w.innerHTML = `<div class="work-in"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="54"/><circle class="rbar" cx="60" cy="60" r="54"/></svg>
-      <b>بنجهّز الفيديو بتاعك</b><span id="workSub">بنقرا الفيديو…</span><button class="btn ghost" type="button">إلغاء</button></div>`;
+      <b>${title}</b><span id="workSub">بنقرا الملفات…</span><button class="btn ghost" type="button">إلغاء</button></div>`;
     document.body.appendChild(w);
     const signal = { cancelled: false };
     w.querySelector('button').addEventListener('click', () => { signal.cancelled = true; });
+    const onProgress = (p, i, n, left) => {
+      w.querySelector('.rbar').style.strokeDashoffset = 339.3 * (1 - p);
+      w.querySelector('#workSub').textContent = `فريم ${i} من ${n}` + (i > 4 ? ` · فاضل حوالي ${Math.ceil(left)} ثانية` : '');
+    };
     try {
-      const out = await window.BXEncode(file, {
-        frames: cfg.look.quality || 240, maxFrames: limits().frames || 360, signal,
-        onProgress: (p, i, n, left) => {
-          w.querySelector('.rbar').style.strokeDashoffset = 339.3 * (1 - p);
-          w.querySelector('#workSub').textContent = `فريم ${i} من ${n}` + (i > 4 ? ` · فاضل حوالي ${Math.ceil(left)} ثانية` : '');
-        },
-      });
-      cfg.video = { w: out.w, h: out.h, dur: out.dur, count: out.count, segments: out.segments.map(s => ({ url: addFile(s.blob), from: s.from, count: s.count })) };
+      const out = await work(signal, onProgress);
+      cfg.video = { w: out.w, h: out.h, dur: out.dur, count: out.count, segments: out.segments.map(x => ({ url: addFile(x.blob), from: x.from, count: x.count })), ...(out.photos ? { photos: out.photos } : {}) };
       videoGrp = null;
       changed({ panel: true });
       scrollTo(0, 0);
-      BX.toast('الفيديو جاهز! اسحب لتحت وشوفه.');
+      done(out);
     } catch (err) {
-      if (err.message !== 'cancelled') BX.toast(err.message === 'not_video' ? 'الملف ده مش فيديو. جرّب MP4 أو MOV.' : 'مقدرناش نقرا الفيديو ده. جرّب MP4 (H.264).', 5000);
+      if (err.message !== 'cancelled') throw err;
     } finally {
       w.remove();
+    }
+  }
+
+  async function encodeVideo(file) {
+    const l = limits(), maxMB = l.videoMB || 300, maxSec = l.videoSec || 60;
+    if (file.size > maxMB * 1048576) { BX.toast(`الفيديو أكبر من ${maxMB} ميجا. صوّره أقصر أو بجودة أقل وجرّب تاني.`, 6000); return; }
+    try {
+      await runEncode('بنجهّز الفيديو بتاعك',
+        (signal, onProgress) => window.BXEncode(file, { frames: cfg.look.quality || 240, maxFrames: l.frames || 360, maxSec, signal, onProgress }),
+        out => BX.toast(out.trimmed ? `الفيديو ${Math.round(out.trimmed)} ثانية، أخدنا أول ${maxSec} ثانية منه. اسحب لتحت وشوفه.` : 'الفيديو جاهز! اسحب لتحت وشوفه.', out.trimmed ? 6000 : 4000));
+    } catch (err) {
+      BX.toast(err.message === 'not_video' ? 'الملف ده مش فيديو. جرّب MP4 أو MOV.' : 'مقدرناش نقرا الفيديو ده. جرّب MP4 (H.264).', 5000);
+    }
+  }
+
+  const photoWord = n => (n > 10 ? 'صورة' : 'صور'); // Arabic counts above ten take the singular
+  async function encodePhotos(list) {
+    const l = limits(), max = l.photos || 12;
+    let fs = [...list].filter(f => f.type?.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(f.name || ''));
+    if (!fs.length) { BX.toast('اختار صور (JPG أو PNG).'); return; }
+    const extra = fs.length > max;
+    if (extra) fs = fs.slice(0, max);
+    try {
+      await runEncode(`بنجهّز ${fs.length} ${photoWord(fs.length)}`,
+        (signal, onProgress) => window.BXEncodePhotos(fs, { frames: cfg.look.quality || 240, maxFrames: l.frames || 360, signal, onProgress }),
+        () => BX.toast(extra ? `أخدنا أول ${max} ${photoWord(max)}، ده أقصى عدد. اسحب لتحت وشوفهم.` : 'الصور جاهزة! اسحب لتحت وشوفهم بتتحرك.', extra ? 6000 : 4000));
+    } catch {
+      BX.toast('مقدرناش نقرا الصور دي. جرّب صور JPG أو PNG.', 5000);
     }
   }
 

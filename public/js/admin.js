@@ -4,7 +4,7 @@
   'use strict';
   const $ = s => document.querySelector(s);
   const { esc, api, modal } = window.BXUI;
-  const LIMIT_NAMES = { instructions: 'التعليمات', beforeafter: 'حالات قبل وبعد', portfolio: 'صور الأعمال', videos: 'الفيديوهات', frames: 'فريمات الفيديو', imageKB: 'حجم الصورة KB', storageMB: 'المساحة MB', pages: 'عدد الصفحات', sections: 'سكاشن حرة في الصفحة', items: 'عناصر في السكشن' };
+  const LIMIT_NAMES = { instructions: 'التعليمات', beforeafter: 'حالات قبل وبعد', portfolio: 'صور الأعمال', videos: 'الفيديوهات', frames: 'فريمات الفيديو', videoSec: 'أقصى طول للفيديو (ثانية)', videoMB: 'أقصى حجم لملف الفيديو MB', photos: 'أقصى عدد صور بدل الفيديو', imageKB: 'حجم الصورة KB', storageMB: 'المساحة MB', pages: 'عدد الصفحات', sections: 'سكاشن حرة في الصفحة', items: 'عناصر في السكشن' };
   let tab = 'stats';
   const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3500); };
   const fmt = ms => ms ? new Date(ms).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '';

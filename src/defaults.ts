@@ -17,6 +17,12 @@ export interface Limits {
   portfolio: number;
   videos: number;
   frames: number;
+  /** Longest video, in seconds. Longer videos use their first part. */
+  videoSec: number;
+  /** Biggest video file the browser will take, in MB (checked before it is read). */
+  videoMB: number;
+  /** Photos in a photo slideshow (used instead of a video). */
+  photos: number;
   imageKB: number;
   storageMB: number;
   /** Extra pages besides the home page. */
@@ -33,6 +39,9 @@ export const DEFAULT_LIMITS: Limits = {
   portfolio: 30,
   videos: 1,
   frames: 360,
+  videoSec: 60,
+  videoMB: 300,
+  photos: 12,
   imageKB: 300,
   storageMB: 50,
   pages: 3,
