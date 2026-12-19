@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0A1237"/><stop offset="100%" stop-color="#182766"/></linearGradient>
+    <radialGradient id="g1" cx="28%" cy="22%" r="55%"><stop offset="0%" stop-color="#7658F5" stop-opacity="0.4"/><stop offset="100%" stop-color="#7658F5" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g2" cx="76%" cy="72%" r="50%"><stop offset="0%" stop-color="#22B8D6" stop-opacity="0.3"/><stop offset="100%" stop-color="#22B8D6" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1440" height="900" fill="url(#bg)"/>
+  <rect width="1440" height="900" fill="url(#g1)"/>
+  <rect width="1440" height="900" fill="url(#g2)"/>
+  <path d="M0 640 L480 420 L960 420 L1440 640 L1440 900 L0 900 Z" fill="rgba(0,0,0,0.28)"/>
+  <rect x="520" y="340" width="400" height="210" rx="22" fill="rgba(255,255,255,0.04)" stroke="rgba(196,208,255,0.22)"/><rect x="360" y="560" width="720" height="160" rx="18" fill="rgba(16,26,74,0.85)" stroke="rgba(118,88,245,0.35)"/><circle cx="720" cy="240" r="110" fill="none" stroke="rgba(34,184,214,0.25)" stroke-width="2"/><circle cx="720" cy="240" r="65" fill="rgba(34,184,214,0.08)"/><line x1="200" y1="0" x2="200" y2="900" stroke="rgba(255,255,255,0.05)"/><line x1="1240" y1="0" x2="1240" y2="900" stroke="rgba(255,255,255,0.05)"/>
+  <text x="64" y="84" fill="rgba(238,241,255,0.4)" font-family="ui-monospace, monospace" font-size="18" letter-spacing="4">SCENE 01 — RECEPTION</text>
+</svg>
