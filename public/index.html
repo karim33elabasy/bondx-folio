@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BondX Folio · موقع عيادتك بفيديو بالسكرول، ببلاش</title>
 <meta name="description" content="ارفع فيديو عيادتك وخد موقع بفيديو بيتحرك مع السكرول، وفورم حجز، وتعليمات بعد الزيارة بالـ QR. في 5 دقايق وببلاش.">
-<meta name="theme-color" content="#0A1237">
+<meta name="theme-color" content="#070D2A">
 <meta property="og:title" content="BondX Folio · موقع عيادتك في 5 دقايق">
 <meta property="og:description" content="موقع عيادتك بفيديو بالسكرول، في 5 دقايق، ببلاش">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -14,27 +14,33 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=6">
-<link rel="stylesheet" href="/css/acct.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/bx.css?v=1">
+<link rel="stylesheet" href="/css/app.css?v=7">
+<link rel="stylesheet" href="/css/acct.css?v=2">
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="/"><img src="/brand/logo-dark.png" alt="BondX Folio" width="175" height="30"></a>
-  <nav class="nav" id="nav"><a class="btn ghost sm about-link" href="https://bondxtech.net">عن BondX</a><div class="acct" id="acct"><button class="btn ghost sm" type="button" id="loginBtn">دخول</button></div></nav>
+  <nav class="nav" id="nav"><a class="about-link" href="https://bondxtech.net">عن BondX</a><div class="acct" id="acct"><button class="btn ghost sm" type="button" id="loginBtn">دخول</button></div></nav>
 </div></header>
 
 <main>
   <section class="hero"><div class="wrap hero-in">
+    <div class="resume hidden" id="resume"><div><b>عندك موقع لسه بتعمله</b><p class="mute small">تقدر تكمّل من مكان ما وقفت، أو تبدأ بفيديو جديد.</p></div><a class="btn sm" href="/edit">كمّل من مكان ما وقفت</a></div>
+    <div class="has-site hidden" id="hasSite" role="status"></div>
+    <div class="start-head">
+      <h1>ارفع فيديو عيادتك… <span class="grad-t">وابدأ السحر</span></h1>
+      <p class="mute">فيديو قصير 15 لـ 60 ثانية وانت بتتمشى جوه العيادة. الفيديو بيتجهز على جهازك، ومش بيترفع غير لما تنشر.</p>
+    </div>
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="ارفع فيديو عيادتك">
-      <h1>موقع عيادتك بفيديو<br>بيتحرك مع السكرول</h1>
-      <p>ارفع فيديو للعيادة أو لحالة، وخد موقع كامل بفورم حجز وتعليمات بعد الزيارة. الفيديو بيتجهز على جهازك.</p>
+      <span class="drop-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+      <h2>اسحب الفيديو هنا أو دوس للاختيار</h2>
+      <p>MP4 أو MOV أو WebM • من غير تسجيل دلوقتي</p>
       <span class="btn">ارفع فيديو عيادتك</span>
     </div>
     <p class="err" id="err" role="alert"></p>
-    <div class="has-site hidden" id="hasSite" role="status"></div>
-    <div class="resume hidden" id="resume"><span>عندك موقع لسه بتعمله.</span><a class="btn sm" href="/edit">كمّل من مكان ما وقفت</a></div>
-    <div class="or-line">أو ابدأ بتصميم جاهز</div>
+    <div class="tpl-head"><h2>أو ابدأ بتصميم جاهز</h2><p class="mute small">كل تصميم معاه فيديو جاهز، وتقدر تغيّره في أي وقت.</p></div>
     <div class="tpls" id="tpls"></div>
   </div></section>
 
@@ -76,6 +82,6 @@
 <input type="file" id="file" accept="video/*" hidden>
 <script src="/js/common.js?v=3"></script>
 <script src="/js/idb.js?v=1"></script>
-<script src="/js/start.js?v=2"></script>
+<script src="/js/start.js?v=3"></script>
 </body>
 </html>

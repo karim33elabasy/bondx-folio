@@ -63,17 +63,19 @@
       const s0 = r.user.sites?.[0];
       if (!r.user.canCreate) {
         blocked = true;
-        $('#hasSite').innerHTML = `<b>أهلًا ${esc(r.user.name || '')}، انت عندك موقع بالفعل${s0 ? `: ${esc(s0.name)}` : ''}.</b>
-          <span class="mute">كل حساب ليه موقع واحد دلوقتي. لو محتاج موقع تاني كلمنا.</span>
-          <span class="row">${s0 ? `<a class="btn sm" href="/edit/${esc(s0.slug)}">عدّل موقعي</a><a class="btn ghost sm" href="${esc(s0.url)}" target="_blank" rel="noopener">افتح موقعي</a>` : ''}<a class="btn ghost sm" href="${window.BXUI.contactUrl('more_sites')}">كلمنا</a></span>`;
+        $('#hasSite').innerHTML = `<span class="badge live">موقعك شغال</span>
+          <h2 style="font-size:var(--text-2xl)">أهلًا ${esc(r.user.name || '')}، موقعك المجاني جاهز${s0 ? `: ${esc(s0.name)}` : ''}</h2>
+          <p class="mute">كل حساب ليه موقع واحد ببلاش. تقدر تعدّل موقعك في أي وقت، ولو محتاج موقع لفرع تاني أو موقع مخصوص كلّم فريق BondX.</p>
+          ${s0 ? `<a class="link" href="${esc(s0.url)}" target="_blank" rel="noopener">${esc(s0.url.replace(/^https?:\/\//, ''))}</a>` : ''}
+          <span class="row">${s0 ? `<a class="btn sm" href="/edit/${esc(s0.slug)}">عدّل موقعي</a><a class="btn ghost sm" href="${esc(s0.url)}" target="_blank" rel="noopener">افتح موقعي</a>` : ''}<a class="btn ghost sm" href="/dashboard">لوحة التحكم</a><a class="btn ghost sm" href="${window.BXUI.contactUrl('more_sites')}">كلّم BondX</a></span>`;
+        document.body.classList.add('has-site-mode');
         $('#hasSite').classList.remove('hidden');
       }
     } else if (params.get('login') === '1') {
       login(params.get('next') || '/dashboard');
     }
   }).catch(() => {});
-  // Templates also start a new site.
-  document.addEventListener('click', e => { if (blocked && e.target.closest('.tpl')) { e.preventDefault(); window.BXUI.limitModal(); } });
+  // Templates stay open when the account already has a site: the editor explains the limit and offers a try-out.
 
   if (params.get('login') === 'failed') toast('الدخول مكملش. جرّب تاني.');
   if (params.get('login') === 'expired') toast('الرابط ده انتهى. اطلب رابط جديد.');

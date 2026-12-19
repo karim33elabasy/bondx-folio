@@ -17,7 +17,7 @@
     accountMenu($('#acct'), me.user);
     sites = (await api('/api/sites')).sites;
     if (!sites.length) {
-      $('#main').innerHTML = `${hello()}<div class="card empty"><h1>لسه معندكش موقع</h1><p class="mute">ارفع فيديو عيادتك وخد موقعك في 5 دقايق.</p><a class="btn" href="/">ابدأ موقعك</a></div>${profileHtml()}`;
+      $('#main').innerHTML = `${hello()}<div class="card empty"><span class="drop-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="3"/><path d="m17 10 4-2.5v9L17 14"/></svg></span><h2 style="font-size:var(--text-2xl)">لسه معندكش موقع</h2><p class="mute">ارفع فيديو قصير لعيادتك، وخد موقع سينمائي بحجز على تليجرام في 5 دقايق.</p><div class="row" style="justify-content:center"><a class="btn" href="/">ارفع فيديو عيادتك</a><a class="btn ghost" href="/#tpls">ابدأ بتصميم جاهز</a></div></div>${profileHtml()}`;
       afterRender();
       return;
     }
@@ -30,51 +30,60 @@
     leads = (await api(`/api/sites/${cur.slug}/leads`)).leads;
     const s = cur, c = s.config, l = s.limits;
     const pct = Math.min(100, (s.usage.bytes / 1048576 / l.storageMB) * 100);
+    const wa = p => 'https://wa.me/' + String(p || '').replace(/\D/g, '').replace(/^0/, '20');
     $('#main').innerHTML = `${hello()}
       ${sites.length > 1 ? `<div class="tabs">${sites.map(x => `<button type="button" data-site="${esc(x.slug)}" aria-selected="${x.slug === s.slug}">${esc(x.config.clinic.name || x.slug)}</button>`).join('')}</div>` : ''}
       <section class="card site-card">
-        <div class="site-head"><h2>${esc(c.clinic.name)}</h2><span class="badge ${s.status}">${{ live: 'منشور', draft: 'مسودة', disabled: 'متوقف' }[s.status]}</span></div>
-        <div class="link"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url.replace(/^https?:\/\//, ''))}</a><button class="ed-btn sm" type="button" data-copy>انسخ</button></div>
-        <div class="row">
-          <a class="btn" href="/edit/${esc(s.slug)}">عدّل الموقع</a>
-          <a class="btn ghost" href="${esc(s.url)}" target="_blank" rel="noopener">افتح الموقع</a>
-          <button class="btn ghost" type="button" data-qr-site>QR</button>
-          <a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent('شوف موقع عيادتنا: ' + s.url)}" target="_blank" rel="noopener">شارك على واتساب</a>
+        <div class="site-thumb grad" aria-hidden="true"></div>
+        <div class="site-main">
+          <div class="site-head"><span class="badge ${s.status}">${{ live: 'منشور', draft: 'مسودة', disabled: 'متوقف' }[s.status]}</span></div>
+          <h2 class="site-name">${esc(c.clinic.name)}</h2>
+          <div class="link"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url.replace(/^https?:\/\//, ''))}</a><button class="ed-btn sm" type="button" data-copy>انسخ</button></div>
+          <div class="row">
+            <a class="btn" href="/edit/${esc(s.slug)}">عدّل الموقع</a>
+            <a class="btn ghost" href="${esc(s.url)}" target="_blank" rel="noopener">افتح الموقع</a>
+            <button class="btn ghost" type="button" data-qr-site>كارت QR</button>
+            <a class="btn ghost wa-btn" href="https://wa.me/?text=${encodeURIComponent('شوف موقع عيادتنا: ' + s.url)}" target="_blank" rel="noopener">شارك على واتساب</a>
+          </div>
         </div>
-        <div class="stats">
-          <div><b>${s.visits}</b><span>زيارة</span></div>
-          <div><b>${s.leads.total}</b><span>حجز</span></div>
-          <div><b>${s.leads.fresh}</b><span>حجز جديد</span></div>
-        </div>
-        <div class="usage"><div class="row" style="justify-content:space-between"><span>المساحة</span><span class="ltr">${mb(s.usage.bytes)} / ${l.storageMB} MB</span></div><div class="bar"><i style="width:${pct}%"></i></div>
-          ${pct >= 90 ? '<div class="row" style="margin-top:8px"><span>عايز مساحة أكتر؟ كلم BondX</span><button class="ed-btn sm" type="button" data-more>كلم BondX</button></div>' : ''}</div>
+      </section>
+      <div class="stat-row">
+        <div class="card stat"><span class="mute small">الزيارات</span><b>${s.visits}</b><span class="mute small">من أول ما اتنشر</span></div>
+        <div class="card stat"><span class="mute small">إجمالي الحجوزات</span><b>${s.leads.total}</b><span class="mute small">كل الوقت</span></div>
+        <div class="card stat"><span class="mute small">حجوزات جديدة</span><b>${s.leads.fresh}</b><span class="mute small">محتاجة تتابعها</span></div>
+        <div class="card stat usage"><div class="row" style="justify-content:space-between"><span>المساحة</span><span class="ltr">${mb(s.usage.bytes)} / ${l.storageMB} MB</span></div><div class="bar"><i class="${pct >= 80 ? 'warn' : ''}" style="width:${pct}%"></i></div>
+          <button class="link-btn" type="button" data-more>محتاج مساحة أكتر؟</button></div>
+      </div>
+
+      <div class="dash-cols">
+      <section class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 class="card-h">طلبات الحجز</h2>${s.leads.fresh ? `<span class="badge draft">${s.leads.fresh} جديد</span>` : ''}</div>
+        ${leads.length ? `<div class="lead-list">${leads.map(x => `<article class="lead-card">
+            <div class="row" style="justify-content:space-between"><b>${esc(x.name)}</b><span class="badge st-${esc(x.status)}">${STATUS[x.status] || ''}</span></div>
+            <span class="mute small"><span class="ltr">${esc(x.phone)}</span> · ${fmtDate(x.created_at)}</span>
+            ${x.interest || x.via ? `<span class="small">${esc([x.interest, x.via].filter(Boolean).join(' · '))}</span>` : ''}
+            ${x.note ? `<p class="small mute">${esc(x.note)}</p>` : ''}
+            <div class="row"><a class="ed-btn sm" href="tel:${esc(x.phone)}">اتصل</a><a class="ed-btn sm wa-btn" href="${wa(x.phone)}" target="_blank" rel="noopener">واتساب</a>${statusSel(x)}</div>
+          </article>`).join('')}</div>`
+        : '<div class="empty-mini"><b>لسه مفيش حجوزات</b><p class="mute small">شارك رابط موقعك على واتساب وإنستجرام، وأول حجز هيوصلك هنا وعلى تليجرام.</p></div>'}
       </section>
 
       <section class="card">
-        <h2 style="font-size:20px;margin-bottom:12px">الحجوزات</h2>
-        ${leads.length ? `
-        <div class="tbl-wrap leads"><table><thead><tr><th>الاسم</th><th>الموبايل</th><th>العلاج</th><th>أنسب وقت</th><th>ملاحظة</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody>
-          ${leads.map(x => `<tr><td>${esc(x.name)}</td><td><a class="ltr" href="tel:${esc(x.phone)}">${esc(x.phone)}</a></td><td>${esc(x.interest)}</td><td>${esc(x.via)}</td><td>${esc(x.note)}</td><td>${fmtDate(x.created_at)}</td><td>${statusSel(x)}</td></tr>`).join('')}
-        </tbody></table></div>
-        <div class="lead-cards">${leads.map(x => `<div class="lead-card"><b>${esc(x.name)}</b><a class="ltr" href="tel:${esc(x.phone)}">${esc(x.phone)}</a><span class="mute">${esc(x.interest)} · ${esc(x.via)}</span>${x.note ? `<span>${esc(x.note)}</span>` : ''}<span class="mute" style="font-size:13px">${fmtDate(x.created_at)}</span>${statusSel(x)}</div>`).join('')}</div>`
-        : '<p class="mute">لسه مفيش حجوزات. شارك رابط موقعك علشان تبدأ.</p>'}
-      </section>
-
-      <section class="card">
-        <h2 style="font-size:20px;margin-bottom:6px">الإشعارات</h2>
-        <div class="sw-row"><div><b>تليجرام</b><p class="mute" style="font-size:14px">${s.telegram.linked ? 'مربوط ✓' : s.telegram.available ? 'مش مربوط' : 'تليجرام لسه مش متاح، قريب.'}</p></div>
-          <div class="row">${s.telegram.linked ? '<button class="ed-btn sm" type="button" data-tg-off>افصل</button>' : s.telegram.available ? '<button class="ed-btn sm" type="button" data-tg-on>اربط تليجرام</button>' : ''}
+        <h2 class="card-h" style="margin-bottom:6px">الإشعارات</h2>
+        <div class="sw-row"><div><b>تليجرام</b><p class="mute" style="font-size:14px">${s.telegram.linked ? 'مربوط ✓ الحجوزات بتوصلك على الموبايل' : s.telegram.available ? 'اربطه علشان الحجوزات توصلك فورًا' : 'تليجرام لسه مش متاح، قريب.'}</p></div>
+          <div class="row">${s.telegram.linked ? '<button class="ed-btn sm" type="button" data-tg-off>افصل</button>' : s.telegram.available ? '<button class="ed-btn sm tg-btn" type="button" data-tg-on>اربط دلوقتي</button>' : ''}
           <label class="switch"><input type="checkbox" data-n="telegram" ${s.notify.telegram !== false ? 'checked' : ''} aria-label="تليجرام"><i></i></label></div></div>
         <div class="sw-row"><div><b>الإيميل</b><p class="mute" style="font-size:14px">${s.email.available ? 'هيوصلك على ' + esc(meUser.email) : 'الإيميل مش متاح دلوقتي.'}</p></div>
           <label class="switch"><input type="checkbox" data-n="email" ${s.notify.email ? 'checked' : ''} ${s.email.available ? '' : 'disabled'} aria-label="الإيميل"><i></i></label></div>
         <div class="sw-row"><div><b>حجز جديد</b><p class="mute" style="font-size:14px">ابعتلي لما حد يحجز من الموقع.</p></div>
           <label class="switch"><input type="checkbox" data-n="lead" ${s.notify.events?.lead !== false ? 'checked' : ''} aria-label="حجز جديد"><i></i></label></div>
       </section>
+      </div>
 
       <section class="card">
-        <h2 style="font-size:20px;margin-bottom:6px">تعليمات بعد الزيارة</h2>
+        <h2 class="card-h" style="margin-bottom:6px">تعليمات بعد الزيارة</h2>
         <p class="mute" style="margin-bottom:12px">${c.instructions.public ? 'ظاهرة في القايمة الجانبية للموقع.' : 'بالـ QR بس.'} اطبع الكارت أو ابعت الـ QR للمريض.</p>
-        <div class="grid">${c.instructions.items.map(i => `<div class="card" style="background:var(--bg)"><b>${esc(i.title)}</b><div class="row" style="margin-top:10px"><button class="ed-btn sm" type="button" data-qr="${esc(i.id)}">QR</button><a class="ed-btn sm" href="${esc(s.url)}/q/${esc(i.id)}/card" target="_blank" rel="noopener">اطبع كارت</a></div></div>`).join('')}</div>
+        <div class="grid">${c.instructions.items.map(i => `<div class="ins-card"><b>${esc(i.title)}</b><div class="row" style="margin-top:10px"><button class="ed-btn sm" type="button" data-qr="${esc(i.id)}">QR</button><a class="ed-btn sm" href="${esc(s.url)}/q/${esc(i.id)}/card" target="_blank" rel="noopener">اطبع كارت</a></div></div>`).join('')}</div>
       </section>
 
       <section class="card upsell">
@@ -89,17 +98,16 @@
   /** Greeting with who is signed in, and the new-site button (or the one-site note). */
   function hello() {
     const u = meUser;
-    const av = u.picture ? `<img class="av" src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">` : `<span class="av">${esc((u.name || u.email).trim().slice(0, 1).toUpperCase())}</span>`;
-    return `<section class="hello">
-      <div class="hello-who">${av}<div><h1>أهلًا${u.name ? '، ' + esc(u.name) : ''}</h1><p class="mute">داخل بـ <span dir="ltr">${esc(u.email)}</span> · <a href="#profile">عدّل بياناتك</a></p></div></div>
-      <div class="row">${u.canCreate ? '<a class="btn ghost sm" href="/">+ موقع جديد</a>' : `<button class="btn ghost sm" type="button" data-newsite>+ موقع جديد</button><span class="mute small">موقع واحد لكل حساب</span>`}</div>
+    return `<section class="page-head">
+      <div><h1>أهلًا${u.name ? '، ' + esc(u.name) : ''}</h1><p>تابع موقع عيادتك وطلبات الحجز من مكان واحد. داخل بـ <span dir="ltr">${esc(u.email)}</span></p></div>
+      <div class="row"><a class="btn ghost sm" href="#profile">الملف الشخصي</a>${u.canCreate ? '<a class="btn ghost sm" href="/">+ موقع جديد</a>' : `<button class="btn ghost sm" type="button" data-newsite>+ موقع جديد</button>`}</div>
     </section>`;
   }
 
   function profileHtml() {
     const u = meUser;
     return `<section class="card" id="profile">
-      <h2 style="font-size:20px;margin-bottom:4px">حسابي وبياناتي</h2>
+      <h2 class="card-h" style="margin-bottom:4px">الملف الشخصي</h2>
       <p class="mute" style="margin-bottom:16px">البيانات دي بتساعد فريق BondX يكلمك، ومش بتظهر في موقعك.</p>
       <form class="profile" id="profileForm">
         <div class="pf-photo">${u.picture ? `<img class="av big" src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">` : `<span class="av big">${esc((u.name || u.email).trim().slice(0, 1).toUpperCase())}</span>`}

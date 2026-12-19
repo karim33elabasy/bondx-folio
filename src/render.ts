@@ -116,7 +116,7 @@ export async function renderSite(env: Env, req: Request, site: SiteRow | null, o
   let scripts = `<script id="boot" type="application/json">${scriptJson(boot)}</script>\n`;
   scripts += '<script src="/js/player.js?v=1"></script>\n<script src="/js/site.js?v=3"></script>\n';
   if (opts.mode === 'edit') {
-    head += '<link rel="stylesheet" href="/css/editor.css?v=5">\n<link rel="stylesheet" href="/css/acct.css?v=1">\n';
+    head += '<link rel="stylesheet" href="/css/editor.css?v=5">\n<link rel="stylesheet" href="/css/acct.css?v=2">\n';
     scripts += '<script src="/js/common.js?v=3"></script>\n<script src="/js/idb.js?v=1"></script>\n<script src="/js/encoder.js?v=1"></script>\n<script src="/js/builder.js?v=2"></script>\n<script src="/js/editor.js?v=5"></script>\n';
   }
   tpl = tpl.replace('<!--HEAD-->', head).replace('<!--NOSCRIPT-->', noscript).replace('<!--BOOT-->', scripts);

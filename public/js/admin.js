@@ -69,7 +69,7 @@
     async settings() {
       const s = await api('/api/admin/settings');
       const c = s.contact || {};
-      return `<form class="card" id="siteForm" style="display:grid;gap:14px"><h2 style="font-size:20px">الحسابات وbondxtech.net</h2>
+      return `<form class="card" id="siteForm" style="display:grid;gap:14px"><h2 style="font-size:20px">الحسابات وموقع <span dir="ltr">bondxtech.net</span></h2>
         <div class="form-grid">
           <label>عدد المواقع لكل حساب<input class="in" type="number" min="1" max="50" name="sitesPerUser" value="${s.sitesPerUser}"></label>
           <label>واتساب BondX (بكود الدولة، مثلًا 2010…)<input class="in ltr" name="whatsapp" inputmode="tel" value="${esc(c.whatsapp || '')}"></label>
