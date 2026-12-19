@@ -33,10 +33,17 @@
 
   window.BXStore.get('draft:new').then(d => { if (d?.config) $('#resume').classList.remove('hidden'); }).catch(() => {});
 
+  // A tiny drawing of each layout in the palette it opens with.
+  const TPL_COL = { clinic: ['#0B0E1A', '#7C5CFF'], editorial: ['#FFF6F1', '#FF5A47'], atelier: ['#1A0A10', '#D4A94F'] };
+  function thumb(id) {
+    const k = TPL_COL[id] ? id : 'clinic', [bg, ac] = TPL_COL[k];
+    return `<span class="tth tth-${k}" style="--tb:${bg};--ta:${ac}" aria-hidden="true"><i></i><b></b><b></b><b></b></span>`;
+  }
+
   api('/api/public').then(info => {
     $('#tpls').innerHTML = info.templates.map(t => `
       <a class="tpl" href="/edit?new=${encodeURIComponent(t.id)}">
-        <div class="th"><div class="grad"></div></div><b>${esc(t.name)}</b></a>`).join('');
+        <div class="th">${thumb(t.id)}</div><b>${esc(t.name)}</b></a>`).join('');
     if (info.promo) {
       $('#promo').innerHTML = `<video src="${esc(info.promo)}" controls playsinline preload="metadata"></video>`;
     }

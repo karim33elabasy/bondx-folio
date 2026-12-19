@@ -141,6 +141,9 @@ function sanitizeCustom(s: any, limits: Limits): any {
 
 const isCustom = (s: any) => s?.kind === 'custom' && typeof s.id === 'string' && CUSTOM_ID.test(s.id);
 
+/** Site layouts the renderer knows. Kept in step with src/render.ts and public/js/site.js. */
+export const LAYOUTS = ['clinic', 'editorial', 'atelier'];
+
 export function sanitizeConfig(input: any, limits: Limits): any {
   const c = input && typeof input === 'object' ? input : {};
   const lang = c.lang === 'en' ? 'en' : 'ar';
@@ -187,7 +190,7 @@ export function sanitizeConfig(input: any, limits: Limits): any {
 
   return {
     v: 1,
-    template: 'clinic',
+    template: LAYOUTS.includes(input?.template) ? input.template : 'clinic',
     lang,
     clinic: {
       name: str(clinic.name, 100).trim(),

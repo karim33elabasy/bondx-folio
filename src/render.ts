@@ -2,7 +2,7 @@
 import type { Env, SiteRow } from './env';
 import { PALETTES } from './defaults';
 import { qrSvg } from './qr';
-import { siteUrl } from './sites';
+import { LAYOUTS, siteUrl } from './sites';
 import { appOrigin, esc, html, scriptJson } from './util';
 
 const BOT_RE = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview|lighthouse|headless/i;
@@ -47,7 +47,9 @@ async function templateHtml(env: Env, origin: string, name = 'clinic'): Promise<
 }
 
 async function templateVideo(env: Env, id: string): Promise<any> {
-  const t = await env.DB.prepare('SELECT video FROM templates WHERE id = ?').bind(id).first<{ video: string | null }>();
+  // A layout without its own video borrows the default one.
+  const r = await env.DB.prepare("SELECT id, video FROM templates WHERE id IN (?, 'clinic') AND video IS NOT NULL").bind(id).all<{ id: string; video: string }>();
+  const t = r.results.find(x => x.id === id) || r.results[0];
   return t?.video ? JSON.parse(t.video) : null;
 }
 
@@ -114,13 +116,14 @@ export async function renderSite(env: Env, req: Request, site: SiteRow | null, o
     ? `<noscript><div style="padding:24px"><h1>${esc(name)}</h1><p>${esc(cfg.hero?.title || '')}</p><p>${esc(cfg.clinic.address || '')}</p>${cfg.clinic.phone ? `<p><a href="tel:${esc(cfg.clinic.phone)}">${esc(cfg.clinic.phone)}</a></p>` : ''}</div></noscript>`
     : '';
   let scripts = `<script id="boot" type="application/json">${scriptJson(boot)}</script>\n`;
-  scripts += '<script src="/js/player.js?v=1"></script>\n<script src="/js/site.js?v=4"></script>\n';
+  scripts += '<script src="/js/player.js?v=2"></script>\n<script src="/js/site.js?v=5"></script>\n';
   if (opts.mode === 'edit') {
-    head += '<link rel="stylesheet" href="/css/editor.css?v=7">\n<link rel="stylesheet" href="/css/acct.css?v=2">\n';
-    scripts += '<script src="/js/common.js?v=3"></script>\n<script src="/js/idb.js?v=1"></script>\n<script src="/js/encoder.js?v=1"></script>\n<script src="/js/builder.js?v=2"></script>\n<script src="/js/editor.js?v=6"></script>\n';
+    head += '<link rel="stylesheet" href="/css/editor.css?v=8">\n<link rel="stylesheet" href="/css/acct.css?v=2">\n';
+    scripts += '<script src="/js/common.js?v=3"></script>\n<script src="/js/idb.js?v=1"></script>\n<script src="/js/encoder.js?v=1"></script>\n<script src="/js/builder.js?v=2"></script>\n<script src="/js/editor.js?v=7"></script>\n';
   }
   tpl = tpl.replace('<!--HEAD-->', head).replace('<!--NOSCRIPT-->', noscript).replace('<!--BOOT-->', scripts);
-  if (cfg?.lang === 'en') tpl = tpl.replace('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">');
+  const layout = LAYOUTS.includes(cfg?.template) ? cfg.template : 'clinic';
+  tpl = tpl.replace('<html lang="ar" dir="rtl">', cfg?.lang === 'en' ? `<html lang="en" dir="ltr" class="tpl-${layout}">` : `<html lang="ar" dir="rtl" class="tpl-${layout}">`);
 
   if (opts.mode === 'live' && site && exec && !BOT_RE.test(req.headers.get('user-agent') || '') && req.headers.get('purpose') !== 'prefetch') {
     const day = new Date().toISOString().slice(0, 10);

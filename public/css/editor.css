@@ -306,3 +306,25 @@ button.bl-it:hover{border-color:var(--accent)}
   html.ed-chrome #toast{bottom:auto;top:calc(64px + var(--sat,0px));transform:translate(-50%,-12px)}
   html.ed-chrome #toast.show{transform:translate(-50%,0)}
 }
+/* layout thumbnails (start page and editor) */
+.tth{position:absolute;inset:0;display:block;background:var(--tb);overflow:hidden}
+.tth i{position:absolute;display:block;background:radial-gradient(60% 70% at 30% 30%,color-mix(in srgb,var(--ta) 75%,#fff 0%),transparent 70%),linear-gradient(135deg,color-mix(in srgb,var(--ta) 55%,var(--tb)),color-mix(in srgb,var(--ta) 18%,var(--tb)))}
+.tth b{position:absolute;display:block;height:6%;border-radius:9px;background:color-mix(in srgb,var(--ta) 30%,#fff);opacity:.9}
+.tth-clinic i{inset:0}
+.tth-clinic b{left:22%;right:22%;top:40%}
+.tth-clinic b+b{left:30%;right:30%;top:52%;opacity:.6}
+.tth-clinic b+b+b{left:40%;right:40%;top:66%;height:9%;background:var(--ta);opacity:1}
+.tth-editorial i{top:0;bottom:0;left:0;width:48%}
+.tth-editorial b{right:8%;width:34%;top:30%;background:color-mix(in srgb,var(--ta) 45%,var(--tb))}
+.tth-editorial b+b{width:26%;top:43%;opacity:.5}
+.tth-editorial b+b+b{width:18%;top:58%;height:9%;background:var(--ta);opacity:1}
+.tth-atelier i{left:16%;right:16%;top:16%;bottom:30%;border-radius:10px;box-shadow:0 0 0 1px var(--ta)}
+.tth-atelier b{left:34%;right:34%;top:76%;height:4%;background:var(--ta)}
+.tth-atelier b+b{left:42%;right:42%;top:84%;opacity:.5}
+.tth-atelier b+b+b{display:none}
+.tpl-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tpl-pick button{display:grid;gap:6px;padding:6px;border-radius:14px;border:1.5px solid var(--line);background:none;cursor:pointer;color:var(--ink);text-align:center}
+.tpl-pick button>.tth{position:relative;inset:auto;aspect-ratio:4/3;border-radius:9px}
+.tpl-pick small{font-size:11.5px;line-height:1.3;color:var(--mute)}
+.tpl-pick button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
+.tpl-pick button[aria-pressed=true] small{color:var(--ink)}

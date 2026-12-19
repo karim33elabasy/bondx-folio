@@ -95,6 +95,8 @@
     } else if (params.get('new') && params.get('new') !== 'upload') {
       cfg = clone(info.demo.ar);
       cfg.template = params.get('new');
+      // Each layout opens in the palette it was designed with; the doctor can change it after.
+      if (TPL_PALETTE[cfg.template]) cfg.look = { ...cfg.look, palette: TPL_PALETTE[cfg.template] };
     } else if (saved?.config) {
       restore(saved);
     } else {
@@ -309,6 +311,13 @@
       <div class="grp"><h4>لغة الموقع</h4>${seg('lang', [['ar', 'عربي'], ['en', 'English']], cfg.lang)}</div>`;
   }
 
+  const TPL_PALETTE = { editorial: 'coral', atelier: 'bordeaux' };
+  /** A tiny drawing of each layout, in the site's colours. */
+  function tplThumb(id, bg, ac) {
+    const k = ['clinic', 'editorial', 'atelier'].includes(id) ? id : 'clinic';
+    return `<span class="tth tth-${k}" style="--tb:${esc(bg)};--ta:${esc(ac)}" aria-hidden="true"><i></i><b></b><b></b><b></b></span>`;
+  }
+
   function tabLook() {
     const pals = info.palettes, cur = cfg.look;
     const pal = pals.find(p => p.id === cur.palette) || pals[0];
@@ -317,7 +326,7 @@
     const v = cfg.video;
     return `
       <div class="grp"><h4>التصميم</h4>
-        <div class="sw">${info.templates.map(t => `<button type="button" aria-pressed="${cfg.template === t.id}" data-tpl="${esc(t.id)}" style="background:linear-gradient(135deg,${pal.bg},${pal.accent})"><small>${esc(t.name)}</small></button>`).join('')}</div>
+        <div class="tpl-pick">${info.templates.map(t => `<button type="button" aria-pressed="${(cfg.template || 'clinic') === t.id}" data-tpl="${esc(t.id)}">${tplThumb(t.id, pal.bg, accent)}<small>${esc(t.name)}</small></button>`).join('')}</div>
       </div>
       <div class="grp"><h4>الألوان</h4>
         <div class="sw">${pals.map(p => `<button type="button" aria-pressed="${p.id === cur.palette && !cur.accent}" data-pal="${p.id}" style="background:${p.bg}" title="${p.name}"><small>${p.name}</small><i style="background:${p.accent}"></i></button>`).join('')}

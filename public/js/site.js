@@ -346,6 +346,9 @@
 
   // ---------- render ----------
   let player = null;
+  /** Site layouts, each a class on <html>. Kept in step with src/render.ts. */
+  const LAYOUTS = ['clinic', 'editorial', 'atelier'];
+
   // Cards rise in as they scroll into view. Public site only, and only when motion is allowed.
   let rvObs = null;
   function reveal() {
@@ -361,6 +364,8 @@
     document.documentElement.lang = c.lang === 'en' ? 'en' : 'ar';
     document.documentElement.dir = c.lang === 'en' ? 'ltr' : 'rtl';
     document.body.classList.toggle('mode-edit', BX.edit);
+    const layout = LAYOUTS.includes(c.template) ? c.template : 'clinic';
+    LAYOUTS.forEach(t => document.documentElement.classList.toggle('tpl-' + t, t === layout));
     if (!BX.edit) document.title = c.clinic.name;
 
     const brand = $('#tbBrand');

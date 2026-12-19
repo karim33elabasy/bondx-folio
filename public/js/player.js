@@ -31,7 +31,7 @@
       this.cur = 0; this.shown = -1; this.lastBmp = null; this.lastT = 0; this.dirty = true;
       this.lastP = -1; this.dir = 1; this.caps = []; this.gen = 0; this.loading = 0;
       this.resolve = u => u;
-      new ResizeObserver(() => this.size()).observe(sticky);
+      const ro = new ResizeObserver(() => this.size()); ro.observe(sticky); ro.observe(canvas);
       addEventListener('orientationchange', () => setTimeout(() => this.size(), 250));
       this.size();
       requestAnimationFrame(t => { this.lastT = t; this.loop(t); });
@@ -39,7 +39,9 @@
 
     size() {
       const dpr = Math.min(2, devicePixelRatio || 1);
-      const W = Math.max(1, Math.round(this.sticky.clientWidth * dpr)), H = Math.max(1, Math.round(this.sticky.clientHeight * dpr));
+      // The canvas may be smaller than the stage (a framed layout), so size it by its own box.
+      const bw = this.canvas.clientWidth || this.sticky.clientWidth, bh = this.canvas.clientHeight || this.sticky.clientHeight;
+      const W = Math.max(1, Math.round(bw * dpr)), H = Math.max(1, Math.round(bh * dpr));
       if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; }
       this.dirty = true;
     }

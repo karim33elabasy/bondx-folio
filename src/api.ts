@@ -312,7 +312,7 @@ export async function handleApi(env: Env, req: Request, url: URL, exec: Executio
     const id = randomId(12);
     try {
       await env.DB.prepare('INSERT INTO sites (id, slug, user_id, template, config, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(id, slug, u.id, 'clinic', JSON.stringify(cfg), 'draft', now(), now()).run();
+        .bind(id, slug, u.id, cfg.template, JSON.stringify(cfg), 'draft', now(), now()).run();
     } catch {
       return err(409, 'slug_taken', 'الاسم ده مستخدم، جرّب اسم تاني.');
     }
