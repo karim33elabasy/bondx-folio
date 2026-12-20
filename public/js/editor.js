@@ -134,7 +134,7 @@
       openPanel('data');
     } else {
       // Bo explains how editing works, once. He leaves as soon as the doctor starts, so he never covers the element toolbar.
-      const hint = window.BXBo?.float({ pose: 'hello', key: 'ed-hint', cls: 'bo-card--sm', text: 'دوس على «عدّل» تحت، أو على أي حاجة في الصفحة علشان تعدّلها مكانها.' });
+      const hint = window.BXBo?.float({ pose: 'hello', key: 'ed-hint', intro: true, cls: 'bo-card--sm', text: 'دوس على «عدّل» تحت، أو على أي حاجة في الصفحة علشان تعدّلها مكانها.' });
       if (hint) {
         window.BXBo.hide('ed-hint');
         addEventListener('pointerdown', e => { if (!hint.contains(e.target)) window.BXBo.close(hint); }, { once: true, capture: true });
@@ -307,7 +307,7 @@
   };
   function boTip() {
     const t = BO_TIPS[tab];
-    return t && window.BXBo ? window.BXBo.html({ pose: t[0], text: t[1], key: 'ed-tab-' + tab, cls: 'bo-card--sm ed-bo' }) : '';
+    return t && window.BXBo ? window.BXBo.html({ pose: t[0], text: t[1], key: 'ed-tab-' + tab, intro: true, cls: 'bo-card--sm ed-bo' }) : '';
   }
 
   function footHtml() {
@@ -663,11 +663,11 @@
     const SQ = 'M100 5H150A45 45 0 0 1 195 50V150A45 45 0 0 1 150 195H50A45 45 0 0 1 5 150V50A45 45 0 0 1 50 5Z';
     w.innerHTML = `<div class="work-in"><div class="bo-load"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="boLoadG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2D74F5"/><stop offset="1" stop-color="#14B8D5"/></linearGradient></defs><path class="bl-track" d="${SQ}"/><path class="bl-bar" d="${SQ}" pathLength="100"/></svg>
       <img class="bo-work" src="/bo/pose-thinking.webp" alt="" width="86" height="150"><span class="bl-pct" id="workPct">0%</span></div>
-      <b>${title}</b><span id="workSub">بنقرا الملفات…</span><p class="bo-tip" id="boTip"></p><button class="btn ghost" type="button">إلغاء</button></div>`;
+      <b>${title}</b><span id="workSub">بنقرا الملفات…</span>${window.BXBo ? window.BXBo.msg('', { id: 'boTip', cls: 'bo-work-msg' }) : '<p id="boTip"></p>'}<button class="btn ghost" type="button">إلغاء</button></div>`;
     document.body.appendChild(w);
     const signal = { cancelled: false };
     // Bo keeps the doctor company with short tips while the video gets ready.
-    const tips = ['Bo: بجهّز ملفاتك على جهازك، ومفيش حاجة بتترفع غير لما تنشر.', 'Bo: خلّي الصفحة دي مفتوحة لحد ما أخلّص، الموضوع مش هياخد كتير.', 'Bo: بعد ما أخلّص، اسحب لتحت وشوف عيادتك بتتحرك مع السكرول.', 'Bo: الصور والفيديو اللي فيهم نور كويس بيطلعوا أحلى بكتير.'];
+    const tips = ['بجهّز ملفاتك على جهازك، ومفيش حاجة بتترفع غير لما تنشر.', 'خلّي الصفحة دي مفتوحة لحد ما أخلّص، الموضوع مش هياخد كتير.', 'بعد ما أخلّص، اسحب لتحت وشوف عيادتك بتتحرك مع السكرول.', 'الصور والفيديو اللي فيهم نور كويس بيطلعوا أحلى بكتير.'];
     let ti = 0;
     const tipEl = w.querySelector('#boTip');
     tipEl.textContent = tips[0];
@@ -876,7 +876,7 @@
     const m = modal(`
       <img class="bo-hero" src="/bo/pose-thumbs.webp" alt="" width="70" height="130">
       <h2>موقعك جاهز 🎉</h2>
-      <p class="muted">Bo: مبروك! ابعت الرابط لمرضاك، واطبع الـ QR وحطه على مكتب الاستقبال.</p>
+      ${window.BXBo ? window.BXBo.msg('مبروك! ابعت الرابط لمرضاك، واطبع الـ QR وحطه على مكتب الاستقبال.', { cls: 'bo-ready-msg' }) : ''}
       <div class="ready-link"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//, ''))}</a><button class="ed-btn sm" type="button" data-copy>انسخ</button></div>
       <div class="qrbox"><img src="/qr.svg?d=${encodeURIComponent(url)}" alt="QR"></div>
       <div class="ed-row" style="justify-content:center">

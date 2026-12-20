@@ -125,10 +125,10 @@
   if (params.get('login') === 'failed') toast('الدخول مكملش. جرّب تاني.');
   if (params.get('login') === 'expired') toast('الرابط ده انتهى. اطلب رابط جديد.');
 
-  // Bo says hello and explains the first step. Closed once, stays closed.
+  // Bo explains the first step (and says who he is on the very first visit). Closed once, stays closed.
   const boStart = $('#boStart');
   if (boStart && window.BXBo) boStart.innerHTML = window.BXBo.html({
-    pose: 'hello', key: 'start', title: 'أهلًا، أنا Bo',
-    text: 'هساعدك تعمل موقع عيادتك خطوة بخطوة. ارفع فيديو قصير وانت بتتمشى في العيادة، أو اختار شوية صور. كله بيتجهز على جهازك، ومفيش حاجة بتترفع غير لما تنشر.',
+    pose: 'hello', key: 'start', intro: true, title: 'يلا نعمل موقع عيادتك',
+    text: 'ارفع فيديو قصير وانت بتتمشى في العيادة، أو اختار شوية صور. كله بيتجهز على جهازك، ومفيش حاجة بتترفع غير لما تنشر.',
   });
 })();

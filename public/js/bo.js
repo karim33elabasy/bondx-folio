@@ -10,8 +10,25 @@
   const hide = k => { if (k && store) try { store.setItem(K(k), '1'); } catch { /* private mode */ } };
   const src = p => `/bo/pose-${POSES.includes(p) ? p : 'hello'}.webp`;
 
+  // Bo introduces himself once per browser: the first card that asks for it in the first visit says hello,
+  // and only that card keeps saying it when the page re-renders. Everywhere else he just talks.
+  let introKey = null;
+  function intro(key) {
+    if (introKey) return introKey === key;
+    if (store && store.getItem('bo-met')) return false;
+    introKey = key;
+    try { store && store.setItem('bo-met', '1'); } catch { /* private mode */ }
+    return true;
+  }
+
+  /** One line from Bo as a chat message: his round avatar beside a bubble (like a messenger app). */
+  function msg(text, o = {}) {
+    return `<div class="bo-msg${o.cls ? ' ' + o.cls : ''}"><img class="bo-msg__av" src="/bo/avatar.webp" alt="Bo" width="36" height="36"><p class="bo-msg__b"${o.id ? ` id="${esc(o.id)}"` : ''}>${esc(text)}</p></div>`;
+  }
+
   /**
-   * HTML for a Bo card. opts: { pose, title, text, actions: [{ label, href?, attrs?, ghost? }], key, cls }
+   * HTML for a Bo card. opts: { pose, title, text, actions: [{ label, href?, attrs?, ghost? }], key, cls, intro }
+   * intro: true or an id; this card may be where Bo first says who he is (see intro()).
    * text and title are escaped; actions[].attrs is trusted markup written by our own code.
    * With a key the card has a close button and stays hidden once closed.
    */
@@ -22,7 +39,7 @@
       : `<button class="btn sm${a.ghost ? ' ghost' : ''}" type="button"${a.attrs ? ' ' + a.attrs : ''}>${esc(a.label)}</button>`).join('');
     return `<div class="bo-card${o.cls ? ' ' + o.cls : ''}"${o.key ? ` data-bo-key="${esc(o.key)}"` : ''} role="note">
       <img class="bo-card__img" src="${src(o.pose)}" alt="" width="60" height="110" loading="lazy" decoding="async">
-      <div class="bo-card__say"><span class="bo-card__who">Bo</span>${o.title ? `<b>${esc(o.title)}</b>` : ''}<p>${esc(o.text)}</p>${acts ? `<div class="bo-card__acts">${acts}</div>` : ''}</div>
+      <div class="bo-card__say">${o.intro && intro(typeof o.intro === 'string' ? o.intro : (o.key || o.pose || 'card')) ? '<span class="bo-card__hi">أهلًا، أنا Bo 👋 هكون معاك في كل خطوة.</span>' : ''}${o.title ? `<b>${esc(o.title)}</b>` : ''}<p>${esc(o.text)}</p>${acts ? `<div class="bo-card__acts">${acts}</div>` : ''}</div>
       ${o.key ? '<button class="bo-card__x" type="button" data-bo-x aria-label="اقفل">×</button>' : ''}
     </div>`;
   }
@@ -55,5 +72,5 @@
     close(card);
   });
 
-  window.BXBo = { html, float, close, seen, hide, src };
+  window.BXBo = { html, msg, float, close, seen, hide, src };
 })();

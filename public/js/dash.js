@@ -99,7 +99,7 @@
   /** Bo points at the one next step that matters most right now. */
   function bo(s) {
     if (!window.BXBo) return '';
-    const B = o => window.BXBo.html({ ...o, cls: 'bo-dash' });
+    const B = o => window.BXBo.html({ ...o, cls: 'bo-dash', intro: 'dash' });
     if (!s) return B({ pose: 'website', title: 'يلا نبدأ أول موقع', text: 'ارفع فيديو قصير للعيادة أو اختار صور، وأنا أجهزلك الموقع في دقايق.' });
     if (s.leads.fresh) return B({ pose: 'booking', title: `عندك ${s.leads.fresh} ${s.leads.fresh === 1 ? 'حجز جديد' : 'حجوزات جديدة'}`, text: 'كلّمهم بدري، المريض اللي بيتكلّم في نفس اليوم فرصته يحجز أكبر بكتير. وبعد ما تكلّمه غيّر الحالة علشان تفتكر.', actions: [{ label: 'شوف الحجوزات', attrs: 'data-bo-leads' }] });
     if (s.telegram.available && !s.telegram.linked) return B({ pose: 'messaging', key: 'dash-tg', title: 'خلّي الحجز يوصلك على الموبايل', text: 'اربط تليجرام مرة واحدة، وكل حجز جديد هيوصلك رسالة فورًا.', actions: [{ label: 'اربط تليجرام', attrs: 'data-tg-on' }] });
