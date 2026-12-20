@@ -68,11 +68,30 @@ async function siteRoutes(env: Env, req: Request, url: URL, exec: ExecutionConte
 
 const WWW_ASSET = /^\/(css\/(?:www|bx|brand)\.css|js\/www\.js|img\/ph\/[a-z-]+\.svg|brand\/[a-z0-9-]+\.(?:png|svg)|bo\/[a-z0-9-]+\.(?:webp|png|jpg|mp4|webm)|favicon\.ico|favicon-32\.png|apple-touch-icon\.png|site\.webmanifest|robots\.txt)$/;
 
+/** Static video with byte-range support: Safari on iPhone will not play a video unless the server answers Range with 206. */
+async function rangedAsset(env: Env, req: Request): Promise<Response> {
+  const r = await env.ASSETS.fetch(new Request(req.url, { method: 'GET' }));
+  if (!r.ok) return r;
+  const buf = await r.arrayBuffer();
+  const size = buf.byteLength;
+  const h = new Headers(r.headers);
+  h.set('accept-ranges', 'bytes');
+  h.set('cache-control', 'public, max-age=86400');
+  h.delete('content-length');
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
+  if (!m || (!m[1] && !m[2])) return new Response(req.method === 'HEAD' ? null : buf, { status: 200, headers: h });
+  let start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  let end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (start >= size || start > end) { h.set('content-range', `bytes */${size}`); return new Response(null, { status: 416, headers: h }); }
+  h.set('content-range', `bytes ${start}-${end}/${size}`);
+  return new Response(req.method === 'HEAD' ? null : buf.slice(start, end + 1), { status: 206, headers: h });
+}
+
 async function wwwRoutes(env: Env, req: Request, url: URL, app: string, prefix = ''): Promise<Response> {
   const p = url.pathname;
   if (p === '/' || p === '/en' || p === '/en/') return renderWww(env, url, p === '/' ? 'ar' : 'en', app, prefix);
   if (p === '/api/contact') return handleContact(env, req, url);
-  if (WWW_ASSET.test(p)) return prefix ? redirect(p) : env.ASSETS.fetch(req);
+  if (WWW_ASSET.test(p)) return prefix ? redirect(p) : p.endsWith('.mp4') ? rangedAsset(env, req) : env.ASSETS.fetch(req);
   // Static design preview (not linked anywhere, noindex).
   if (p === '/testing') return redirect(`${prefix}/testing/`, 301);
   if (p.startsWith('/testing/') && (req.method === 'GET' || req.method === 'HEAD')) {

@@ -20,7 +20,7 @@ const I: Record<string, string> = {
   vol: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
 };
 // Journey steps that have a Bo video in public/bo/<key>.mp4 (the .webp stays as its poster).
-const BO_VIDEOS = ['hero', 'hello', 'upload', 'design', 'share', 'grow'];
+const BO_VIDEOS = ['hero', 'hello', 'upload', 'design', 'share', 'booking', 'grow'];
 // Journey steps whose image is a full 16:9 scene (the rest are a cut-out Bo pose).
 const BO_SCENES = ['hello', 'upload', 'design', 'share', 'booking', 'grow'];
 
