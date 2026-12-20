@@ -133,9 +133,13 @@
     } else if (matchMedia('(min-width: 761px)').matches) {
       openPanel('data');
     } else {
-      BX.toast('دوس على «عدّل» تحت، أو على أي حاجة في الصفحة علشان تعدّلها', 4500);
-      // The tip leaves as soon as the doctor starts, so it never covers the element toolbar.
-      addEventListener('pointerdown', () => $('#toast')?.classList.remove('show'), { once: true, capture: true });
+      // Bo explains how editing works, once. He leaves as soon as the doctor starts, so he never covers the element toolbar.
+      const hint = window.BXBo?.float({ pose: 'hello', key: 'ed-hint', cls: 'bo-card--sm', text: 'دوس على «عدّل» تحت، أو على أي حاجة في الصفحة علشان تعدّلها مكانها.' });
+      if (hint) {
+        window.BXBo.hide('ed-hint');
+        addEventListener('pointerdown', e => { if (!hint.contains(e.target)) window.BXBo.close(hint); }, { once: true, capture: true });
+        setTimeout(() => window.BXBo.close(hint), 9000);
+      } else if (!window.BXBo) BX.toast('دوس على «عدّل» تحت، أو على أي حاجة في الصفحة علشان تعدّلها', 4500);
     }
   }
   function restore(d) { cfg = d.config; files = d.files || {}; uploaded = d.uploaded || {}; videoGrp = d.videoGrp || null; }
@@ -289,8 +293,21 @@
     document.querySelectorAll('.ed-dock [data-tab], .ed-tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(open && b.dataset.tab === tab)));
     $('#edTitle').textContent = DOCK_NAME[tab] || '';
     $('#ed').dataset.tab = tab;
-    $('#edBody').innerHTML = { data: tabData, look: tabLook, sections: tabSections, pages: () => window.BXBuilder.pagesTab(), instr: tabInstr }[tab]();
+    $('#edBody').innerHTML = boTip() + { data: tabData, look: tabLook, sections: tabSections, pages: () => window.BXBuilder.pagesTab(), instr: tabInstr }[tab]();
     $('#edFoot').innerHTML = footHtml();
+  }
+
+  // Bo's first-time tip for each panel tab. Closed once, stays closed.
+  const BO_TIPS = {
+    data: ['hello', 'ابدأ باسم العيادة ورقم الموبايل، دول اللي المريض هيكلمك عليهم. وأي حاجة في الصفحة تقدر تدوس عليها وتعدّلها مكانها.'],
+    look: ['website', 'اختار الألوان والخط اللي شبه عيادتك. التغيير بيظهر على طول في الصفحة، فجرّب براحتك.'],
+    sections: ['thinking', 'رتّب أجزاء الصفحة أو اخفي اللي مش محتاجه. نصيحتي: خلّي الخدمات وآراء المرضى قريبين من فوق.'],
+    pages: ['growth', 'لو عندك عرض أو خدمة مهمة، اعملها صفحة لوحدها بصورها وتفاصيلها، وابعت رابطها في الإعلانات.'],
+    instr: ['messaging', 'اكتب هنا تعليمات بعد الزيارة، زي بعد الخلع أو التركيب. كل تعليمة ليها QR تطبعه وتديه للمريض.'],
+  };
+  function boTip() {
+    const t = BO_TIPS[tab];
+    return t && window.BXBo ? window.BXBo.html({ pose: t[0], text: t[1], key: 'ed-tab-' + tab, cls: 'bo-card--sm ed-bo' }) : '';
   }
 
   function footHtml() {
@@ -642,10 +659,16 @@
   async function runEncode(title, work, done) {
     const w = document.createElement('div');
     w.id = 'work';
-    w.innerHTML = `<div class="work-in"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="54"/><circle class="rbar" cx="60" cy="60" r="54"/></svg>
-      <b>${title}</b><span id="workSub">بنقرا الملفات…</span><button class="btn ghost" type="button">إلغاء</button></div>`;
+    w.innerHTML = `<div class="work-in"><img class="bo-work" src="/bo/pose-thinking.webp" alt="" width="86" height="150"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="54"/><circle class="rbar" cx="60" cy="60" r="54"/></svg>
+      <b>${title}</b><span id="workSub">بنقرا الملفات…</span><p class="bo-tip" id="boTip"></p><button class="btn ghost" type="button">إلغاء</button></div>`;
     document.body.appendChild(w);
     const signal = { cancelled: false };
+    // Bo keeps the doctor company with short tips while the video gets ready.
+    const tips = ['Bo: بجهّز ملفاتك على جهازك، ومفيش حاجة بتترفع غير لما تنشر.', 'Bo: خلّي الصفحة دي مفتوحة لحد ما أخلّص، الموضوع مش هياخد كتير.', 'Bo: بعد ما أخلّص، اسحب لتحت وشوف عيادتك بتتحرك مع السكرول.', 'Bo: الصور والفيديو اللي فيهم نور كويس بيطلعوا أحلى بكتير.'];
+    let ti = 0;
+    const tipEl = w.querySelector('#boTip');
+    tipEl.textContent = tips[0];
+    const tipT = setInterval(() => { tipEl.classList.add('is-fade'); setTimeout(() => { tipEl.textContent = tips[++ti % tips.length]; tipEl.classList.remove('is-fade'); }, 300); }, 5000);
     w.querySelector('button').addEventListener('click', () => { signal.cancelled = true; });
     const onProgress = (p, i, n, left) => {
       w.querySelector('.rbar').style.strokeDashoffset = 339.3 * (1 - p);
@@ -661,6 +684,7 @@
     } catch (err) {
       if (err.message !== 'cancelled') throw err;
     } finally {
+      clearInterval(tipT);
       w.remove();
     }
   }
@@ -795,7 +819,7 @@
   async function doPublish(slug, isNew) {
     const pending = [...new Set(JSON.stringify(cfg).match(/local:[a-z0-9]+/g) || [])].map(x => x.slice(6)).filter(id => !uploaded[id] && files[id]);
     const total = pending.reduce((a, id) => a + files[id].size, 0) || 1;
-    const m = modal(`<h2>بننشر موقعك…</h2><div class="pbar"><i id="pb"></i></div><p class="muted" id="pmsg">${pending.length ? `بنرفع ${pending.length} ملف` : 'لحظة واحدة'}</p>`, { closable: false });
+    const m = modal(`<img class="bo-hero" src="/bo/pose-website.webp" alt="" width="121" height="130"><h2>بننشر موقعك…</h2><div class="pbar"><i id="pb"></i></div><p class="muted" id="pmsg">${pending.length ? `بنرفع ${pending.length} ملف` : 'لحظة واحدة'}</p>`, { closable: false });
     const pb = m.el.querySelector('#pb'), pmsg = m.el.querySelector('#pmsg');
     let sent = 0;
     try {
@@ -846,7 +870,9 @@
   async function readyScreen() {
     const url = site.url;
     const m = modal(`
+      <img class="bo-hero" src="/bo/pose-thumbs.webp" alt="" width="70" height="130">
       <h2>موقعك جاهز 🎉</h2>
+      <p class="muted">Bo: مبروك! ابعت الرابط لمرضاك، واطبع الـ QR وحطه على مكتب الاستقبال.</p>
       <div class="ready-link"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//, ''))}</a><button class="ed-btn sm" type="button" data-copy>انسخ</button></div>
       <div class="qrbox"><img src="/qr.svg?d=${encodeURIComponent(url)}" alt="QR"></div>
       <div class="ed-row" style="justify-content:center">

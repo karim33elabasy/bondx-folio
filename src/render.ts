@@ -118,8 +118,8 @@ export async function renderSite(env: Env, req: Request, site: SiteRow | null, o
   let scripts = `<script id="boot" type="application/json">${scriptJson(boot)}</script>\n`;
   scripts += '<script src="/js/player.js?v=2"></script>\n<script src="/js/site.js?v=5"></script>\n';
   if (opts.mode === 'edit') {
-    head += '<link rel="stylesheet" href="/css/editor.css?v=10">\n<link rel="stylesheet" href="/css/acct.css?v=3">\n';
-    scripts += '<script src="/js/common.js?v=4"></script>\n<script src="/js/idb.js?v=1"></script>\n<script src="/js/encoder.js?v=2"></script>\n<script src="/js/builder.js?v=2"></script>\n<script src="/js/editor.js?v=11"></script>\n';
+    head += '<link rel="stylesheet" href="/css/editor.css?v=10">\n<link rel="stylesheet" href="/css/acct.css?v=3">\n<link rel="stylesheet" href="/css/bo.css?v=1">\n';
+    scripts += '<script src="/js/common.js?v=4"></script>\n<script src="/js/idb.js?v=1"></script>\n<script src="/js/encoder.js?v=2"></script>\n<script src="/js/builder.js?v=2"></script>\n<script src="/js/bo.js?v=1"></script>\n<script src="/js/editor.js?v=12"></script>\n';
   }
   tpl = tpl.replace('<!--HEAD-->', head).replace('<!--NOSCRIPT-->', noscript).replace('<!--BOOT-->', scripts);
   const layout = LAYOUTS.includes(cfg?.template) ? cfg.template : 'clinic';

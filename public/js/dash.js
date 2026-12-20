@@ -17,7 +17,7 @@
     accountMenu($('#acct'), me.user);
     sites = (await api('/api/sites')).sites;
     if (!sites.length) {
-      $('#main').innerHTML = `${hello()}<div class="card empty"><span class="drop-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="3"/><path d="m17 10 4-2.5v9L17 14"/></svg></span><h2 style="font-size:var(--text-2xl)">لسه معندكش موقع</h2><p class="mute">ارفع فيديو قصير لعيادتك، وخد موقع سينمائي بحجز على تليجرام في 5 دقايق.</p><div class="row" style="justify-content:center"><a class="btn" href="/">ارفع فيديو عيادتك</a><a class="btn ghost" href="/#tpls">ابدأ بتصميم جاهز</a></div></div>${profileHtml()}`;
+      $('#main').innerHTML = `${hello()}${bo(null)}<div class="card empty"><span class="drop-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="3"/><path d="m17 10 4-2.5v9L17 14"/></svg></span><h2 style="font-size:var(--text-2xl)">لسه معندكش موقع</h2><p class="mute">ارفع فيديو قصير لعيادتك، وخد موقع سينمائي بحجز على تليجرام في 5 دقايق.</p><div class="row" style="justify-content:center"><a class="btn" href="/">ارفع فيديو عيادتك</a><a class="btn ghost" href="/#tpls">ابدأ بتصميم جاهز</a></div></div>${profileHtml()}`;
       afterRender();
       return;
     }
@@ -32,6 +32,7 @@
     const pct = Math.min(100, (s.usage.bytes / 1048576 / l.storageMB) * 100);
     const wa = p => 'https://wa.me/' + String(p || '').replace(/\D/g, '').replace(/^0/, '20');
     $('#main').innerHTML = `${hello()}
+      ${bo(s)}
       ${sites.length > 1 ? `<div class="tabs">${sites.map(x => `<button type="button" data-site="${esc(x.slug)}" aria-selected="${x.slug === s.slug}">${esc(x.config.clinic.name || x.slug)}</button>`).join('')}</div>` : ''}
       <section class="card site-card">
         <div class="site-thumb grad" aria-hidden="true"></div>
@@ -93,6 +94,17 @@
       </section>
       ${profileHtml()}`;
     afterRender();
+  }
+
+  /** Bo points at the one next step that matters most right now. */
+  function bo(s) {
+    if (!window.BXBo) return '';
+    const B = o => window.BXBo.html({ ...o, cls: 'bo-dash' });
+    if (!s) return B({ pose: 'website', title: 'يلا نبدأ أول موقع', text: 'ارفع فيديو قصير للعيادة أو اختار صور، وأنا أجهزلك الموقع في دقايق.' });
+    if (s.leads.fresh) return B({ pose: 'booking', title: `عندك ${s.leads.fresh} ${s.leads.fresh === 1 ? 'حجز جديد' : 'حجوزات جديدة'}`, text: 'كلّمهم بدري، المريض اللي بيتكلّم في نفس اليوم فرصته يحجز أكبر بكتير. وبعد ما تكلّمه غيّر الحالة علشان تفتكر.', actions: [{ label: 'شوف الحجوزات', attrs: 'data-bo-leads' }] });
+    if (s.telegram.available && !s.telegram.linked) return B({ pose: 'messaging', key: 'dash-tg', title: 'خلّي الحجز يوصلك على الموبايل', text: 'اربط تليجرام مرة واحدة، وكل حجز جديد هيوصلك رسالة فورًا.', actions: [{ label: 'اربط تليجرام', attrs: 'data-tg-on' }] });
+    if (!s.leads.total) return B({ pose: 'growth', key: 'dash-share', title: 'موقعك شغال، يلا نجيب أول حجز', text: 'ابعت الرابط على جروبات واتساب، وحطه في البايو على إنستجرام وفيسبوك، واطبع كارت QR على مكتب الاستقبال.', actions: [{ label: 'شارك على واتساب', href: 'https://wa.me/?text=' + encodeURIComponent('شوف موقع عيادتنا: ' + s.url), attrs: 'target="_blank" rel="noopener"' }, { label: 'كارت QR', attrs: 'data-qr-site', ghost: true }] });
+    return B({ pose: 'thumbs', key: 'dash-good', title: 'شغل حلو!', text: `موقعك جاب ${s.visits} زيارة و${s.leads.total} حجز لحد دلوقتي. عدّل الصور أو الخدمات كل فترة علشان يفضل جديد.` });
   }
 
   /** Greeting with who is signed in, and the new-site button (or the one-site note). */
@@ -163,6 +175,7 @@
   });
 
   document.addEventListener('click', async e => {
+    if (e.target.closest('[data-bo-leads]')) { document.querySelector('.lead-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     const t = e.target.closest('button,a'); if (!t) return;
     const d = t.dataset;
     try {
