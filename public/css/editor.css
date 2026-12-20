@@ -234,26 +234,26 @@ button.bl-it:hover{border-color:var(--accent)}
    The chrome keeps BondX colours whatever palette the clinic site uses.
    ===================================================================== */
 #ed,.ed-dock,.ed-fab,.tb-acts .ed-pub,.tb-acts .ed-dev,.bl-tb,.bl-ghost,#pv .pv-bar,.mdl{
-  --panel:#0f1842;--bg:#05091d;--ink:#eef1ff;--mute:#98a3cb;--line:rgba(196,208,255,.16);
-  --accent:#7658f5;--on-accent:#fff;--cyan:#22b8d6;--fh:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif;
-  --grad:linear-gradient(135deg,#7658f5 0%,#5b6cf9 48%,#22b8d6 100%)}
+  --panel:#101b47;--bg:#060a22;--ink:#f4f8ff;--mute:#98a3cb;--line:rgba(196,208,255,.16);
+  --accent:#2d74f5;--on-accent:#fff;--cyan:#14b8d5;--fh:Alexandria,"Plus Jakarta Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --grad:linear-gradient(135deg,#2d74f5 0%,#1f94e6 48%,#14b8d5 100%)}
 .ed-dock .ico,.ed-x .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.ed-pub{background:var(--grad);box-shadow:0 10px 28px rgba(118,88,245,.34),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .18s cubic-bezier(.16,1,.3,1)}
+.ed-pub{background:var(--grad);box-shadow:0 10px 28px rgba(45, 116, 245,.34),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .18s cubic-bezier(.16,1,.3,1)}
 .ed-pub:hover{transform:translateY(-1px)}
 .ed-dev{background:rgba(9,15,44,.82);border-color:rgba(196,208,255,.22)}
-.ed-dev button[aria-pressed=true],.ed-dev button:hover{background:rgba(118,88,245,.22);color:#b9a8ff}
+.ed-dev button[aria-pressed=true],.ed-dev button:hover{background:rgba(45, 116, 245,.22);color:#9cc0ff}
 #ed{background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 30%),rgba(12,20,56,.94);border-color:var(--line);border-radius:22px;box-shadow:0 24px 64px rgba(2,6,23,.56),inset 0 1px 0 rgba(255,255,255,.09);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
 .ed-head{padding:12px 14px 12px 16px;gap:10px}
 .ed-title{flex:1;min-width:0;display:grid;line-height:1.3}
 .ed-title small{font-size:12px;color:var(--mute)}
 .ed-title b{font-family:var(--fh);font-size:18px;font-weight:700}
 .ed-x{display:grid;place-items:center;border-radius:999px;color:var(--ink);background:rgba(255,255,255,.04)}
-.ed-x:hover{border-color:#9178ff}
+.ed-x:hover{border-color:#5b93ff}
 .ed-btn{border-radius:999px;background:rgba(255,255,255,.04)}
 .ed-btn.pri{background:var(--grad);border-color:transparent}
 .ed-foot .ed-pub,.ed-foot .btn{width:100%}
-.fld input,.fld textarea,.fld select,.ed-in{border-radius:14px;background:#05091d;transition:border-color .18s,box-shadow .18s}
-.fld input:focus,.fld textarea:focus,.ed-in:focus{outline:none;border-color:#9178ff;box-shadow:0 0 0 3px rgba(118,88,245,.2)}
+.fld input,.fld textarea,.fld select,.ed-in{border-radius:14px;background:#060a22;transition:border-color .18s,box-shadow .18s}
+.fld input:focus,.fld textarea:focus,.ed-in:focus{outline:none;border-color:#5b93ff;box-shadow:0 0 0 3px rgba(45, 116, 245,.2)}
 .grp,.sec-item{border-radius:16px}
 .seg label:has(input:checked),.switch input:checked+i{background:var(--grad)}
 
@@ -263,8 +263,8 @@ button.bl-it:hover{border-color:var(--accent)}
   border-radius:22px;background:rgba(9,15,44,.9);border:1px solid var(--line);box-shadow:0 12px 32px rgba(2,6,23,.44);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .ed-dock button{display:grid;justify-items:center;gap:3px;min-height:58px;padding:7px 2px;border:0;border-radius:16px;background:none;color:var(--mute);cursor:pointer;font-family:var(--fh);font-size:11px;font-weight:600;line-height:1.2;transition:background .18s,color .18s}
 .ed-dock button:hover{color:var(--ink);background:rgba(255,255,255,.05)}
-.ed-dock button[aria-selected=true]{color:#b9a8ff;background:rgba(118,88,245,.2);box-shadow:inset 0 0 0 1px rgba(145,120,255,.35)}
-.ed-dock button:focus-visible{outline:none;box-shadow:0 0 0 2px #070d2a,0 0 0 4px #9178ff}
+.ed-dock button[aria-selected=true]{color:#9cc0ff;background:rgba(45, 116, 245,.2);box-shadow:inset 0 0 0 1px rgba(91, 147, 255,.35)}
+.ed-dock button:focus-visible{outline:none;box-shadow:0 0 0 2px #0a1030,0 0 0 4px #5b93ff}
 @media (min-width:761px){
   #ed{top:calc(var(--edge,16px) + var(--sat,0px) + 60px);bottom:calc(var(--edge,16px) + var(--sab,0px))}
   #ed{right:calc(var(--edge,16px) + 82px)}
@@ -280,7 +280,7 @@ button.bl-it:hover{border-color:var(--accent)}
 .ed-head .ed-tabs{display:none}
 @media (max-width:760px){
   .ed-dock{display:none}
-  .ed-fab{display:flex;background:var(--grad);color:#fff;box-shadow:0 12px 30px rgba(118,88,245,.45),inset 0 1px 0 rgba(255,255,255,.14);font-family:var(--fh)}
+  .ed-fab{display:flex;background:var(--grad);color:#fff;box-shadow:0 12px 30px rgba(45, 116, 245,.45),inset 0 1px 0 rgba(255,255,255,.14);font-family:var(--fh)}
   .ed-head{flex-wrap:nowrap;gap:8px}
   .ed-head .ed-title{display:none}
   .ed-head .ed-tabs{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;gap:2px;padding:4px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}

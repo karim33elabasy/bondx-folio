@@ -8,12 +8,12 @@
 
 :root {
   /* ── Brand Core (BondX Folio Surface Palette) ────────────────────────── */
-  --bx-bg-deep: #05091d;
-  --bx-bg: #070d2a;
-  --bx-bg-elevated: #0a1237;
-  --bx-surface-1: #0f1842;
-  --bx-surface-2: #141f52;
-  --bx-surface-3: #1b2866;
+  --bx-bg-deep: #060a22;
+  --bx-bg: #0a1030;
+  --bx-bg-elevated: #0d1538;
+  --bx-surface-1: #101b47;
+  --bx-surface-2: #14275a;
+  --bx-surface-3: #1b3270;
   --bx-surface-glass: rgba(12, 20, 56, 0.72);
   --bx-surface-glass-strong: rgba(9, 15, 44, 0.88);
   --bx-surface-glass-light: rgba(255, 255, 255, 0.05);
@@ -22,25 +22,25 @@
   --bx-border-subtle: rgba(196, 208, 255, 0.06);
   --bx-border-strong: rgba(196, 208, 255, 0.22);
 
-  --bx-text: #eef1ff;
+  --bx-text: #f4f8ff;
   --bx-text-secondary: #c5cde9;
   --bx-text-muted: #98a3cb;
   --bx-text-dim: #6f7ba6;
-  --bx-text-inverse: #070d2a;
+  --bx-text-inverse: #0a1030;
 
   /* Signature BondX Accents */
-  --bx-violet: #7658f5;
-  --bx-violet-bright: #9178ff;
-  --bx-violet-soft: rgba(118, 88, 245, 0.16);
-  --bx-violet-glow: rgba(118, 88, 245, 0.34);
+  --bx-violet: #2d74f5;
+  --bx-violet-bright: #5b93ff;
+  --bx-violet-soft: rgba(45, 116, 245, 0.16);
+  --bx-violet-glow: rgba(45, 116, 245, 0.34);
 
-  --bx-cyan: #22b8d6;
-  --bx-cyan-bright: #4ad4ee;
-  --bx-cyan-soft: rgba(34, 184, 214, 0.15);
+  --bx-cyan: #14b8d5;
+  --bx-cyan-bright: #3fd0e8;
+  --bx-cyan-soft: rgba(20, 184, 213, 0.15);
 
-  --bx-grad-brand: linear-gradient(135deg, #7658f5 0%, #5b6cf9 48%, #22b8d6 100%);
-  --bx-grad-brand-soft: linear-gradient(135deg, rgba(118, 88, 245, 0.2) 0%, rgba(34, 184, 214, 0.16) 100%);
-  --bx-grad-hero-orb: radial-gradient(60% 60% at 50% 40%, rgba(118, 88, 245, 0.28) 0%, rgba(34, 184, 214, 0.12) 48%, transparent 78%);
+  --bx-grad-brand: linear-gradient(135deg, #2d74f5 0%, #1f94e6 48%, #14b8d5 100%);
+  --bx-grad-brand-soft: linear-gradient(135deg, rgba(45, 116, 245, 0.2) 0%, rgba(20, 184, 213, 0.16) 100%);
+  --bx-grad-hero-orb: radial-gradient(60% 60% at 50% 40%, rgba(45, 116, 245, 0.28) 0%, rgba(20, 184, 213, 0.12) 48%, transparent 78%);
   --bx-grad-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 100%);
 
   /* Semantic Status */
@@ -88,8 +88,8 @@
   --accent-grad: var(--bx-grad-brand);
 
   /* ── Typography ──────────────────────────────────────────────────────── */
-  --font-display: 'Alexandria', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
-  --font-body: 'IBM Plex Sans Arabic', 'Alexandria', system-ui, -apple-system, sans-serif;
+  --font-display: 'Alexandria', 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  --font-body: 'Alexandria', 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
 
   /* Fluid Type Scale */
@@ -153,7 +153,7 @@
   --shadow-sm: 0 4px 14px rgba(2, 6, 23, 0.34);
   --shadow-md: 0 12px 32px rgba(2, 6, 23, 0.44);
   --shadow-lg: 0 24px 64px rgba(2, 6, 23, 0.56);
-  --shadow-glow: 0 0 0 1px rgba(118, 88, 245, 0.28), 0 16px 40px rgba(118, 88, 245, 0.24);
+  --shadow-glow: 0 0 0 1px rgba(45, 116, 245, 0.28), 0 16px 40px rgba(45, 116, 245, 0.24);
   --shadow-accent: 0 10px 28px var(--accent-glow);
   --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
 
@@ -495,9 +495,9 @@ img, svg, video, canvas {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(65% 50% at 15% 0%, rgba(118, 88, 245, 0.16) 0%, transparent 65%),
-    radial-gradient(50% 45% at 88% 12%, rgba(34, 184, 214, 0.12) 0%, transparent 60%),
-    radial-gradient(55% 40% at 50% 100%, rgba(118, 88, 245, 0.1) 0%, transparent 65%);
+    radial-gradient(65% 50% at 15% 0%, rgba(45, 116, 245, 0.16) 0%, transparent 65%),
+    radial-gradient(50% 45% at 88% 12%, rgba(20, 184, 213, 0.12) 0%, transparent 60%),
+    radial-gradient(55% 40% at 50% 100%, rgba(45, 116, 245, 0.1) 0%, transparent 65%);
 }
 
 /* ── Icons ───────────────────────────────────────────────────────────────── */
@@ -837,7 +837,7 @@ img, svg, video, canvas {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #eef1ff;
+  background: #f4f8ff;
   box-shadow: var(--shadow-xs);
   transition: transform var(--dur-fast) var(--ease-spring);
 }
@@ -870,7 +870,7 @@ img, svg, video, canvas {
   color: var(--text-secondary);
   white-space: nowrap;
 }
-.bx-badge--accent { background: var(--accent-soft); border-color: rgba(118, 88, 245, 0.35); color: var(--accent-bright); }
+.bx-badge--accent { background: var(--accent-soft); border-color: rgba(45, 116, 245, 0.35); color: var(--accent-bright); }
 .bx-badge--success { background: var(--bx-success-soft); border-color: var(--bx-success-border); color: #47e8b6; }
 .bx-badge--warning { background: var(--bx-warning-soft); border-color: var(--bx-warning-border); color: #f8cd70; }
 .bx-badge--danger { background: var(--bx-danger-soft); border-color: var(--bx-danger-border); color: #ff8e99; }
@@ -937,8 +937,8 @@ img, svg, video, canvas {
 .bx-card--tight { padding: var(--space-4); border-radius: var(--radius-md); }
 .bx-card--hero {
   background:
-    linear-gradient(155deg, rgba(118, 88, 245, 0.14) 0%, rgba(15, 24, 66, 0.92) 52%, rgba(34, 184, 214, 0.1) 100%);
-  border-color: rgba(145, 120, 255, 0.28);
+    linear-gradient(155deg, rgba(45, 116, 245, 0.14) 0%, rgba(15, 24, 66, 0.92) 52%, rgba(20, 184, 213, 0.1) 100%);
+  border-color: rgba(91, 147, 255, 0.28);
   box-shadow: var(--shadow-glow), var(--inset-highlight);
 }
 
@@ -958,7 +958,7 @@ img, svg, video, canvas {
 .bx-alert--success { background: var(--bx-success-soft); border-color: var(--bx-success-border); }
 .bx-alert--warning { background: var(--bx-warning-soft); border-color: var(--bx-warning-border); }
 .bx-alert--danger { background: var(--bx-danger-soft); border-color: var(--bx-danger-border); }
-.bx-alert--accent { background: var(--accent-soft); border-color: rgba(145, 120, 255, 0.35); }
+.bx-alert--accent { background: var(--accent-soft); border-color: rgba(91, 147, 255, 0.35); }
 .bx-alert__title { font-family: var(--font-display); font-weight: var(--weight-semibold); color: var(--text); margin-bottom: 0.2rem; }
 
 /* ── Tabs (Segmented Pill Control) ───────────────────────────────────────── */
