@@ -655,11 +655,14 @@
   }
 
   // ---------- video and photo encoding (progress screen from the lab) ----------
-  /** Shows the progress ring while `work(signal, onProgress)` turns a file into frames, then uses them. */
+  /** Shows Bo in the progress frame while `work(signal, onProgress)` turns a file into frames, then uses them. */
   async function runEncode(title, work, done) {
     const w = document.createElement('div');
     w.id = 'work';
-    w.innerHTML = `<div class="work-in"><img class="bo-work" src="/bo/pose-thinking.webp" alt="" width="86" height="150"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="54"/><circle class="rbar" cx="60" cy="60" r="54"/></svg>
+    // Bo sits inside a rounded-square progress frame that fills clockwise from the top.
+    const SQ = 'M100 5H150A45 45 0 0 1 195 50V150A45 45 0 0 1 150 195H50A45 45 0 0 1 5 150V50A45 45 0 0 1 50 5Z';
+    w.innerHTML = `<div class="work-in"><div class="bo-load"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="boLoadG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2D74F5"/><stop offset="1" stop-color="#14B8D5"/></linearGradient></defs><path class="bl-track" d="${SQ}"/><path class="bl-bar" d="${SQ}" pathLength="100"/></svg>
+      <img class="bo-work" src="/bo/pose-thinking.webp" alt="" width="86" height="150"><span class="bl-pct" id="workPct">0%</span></div>
       <b>${title}</b><span id="workSub">بنقرا الملفات…</span><p class="bo-tip" id="boTip"></p><button class="btn ghost" type="button">إلغاء</button></div>`;
     document.body.appendChild(w);
     const signal = { cancelled: false };
@@ -671,7 +674,8 @@
     const tipT = setInterval(() => { tipEl.classList.add('is-fade'); setTimeout(() => { tipEl.textContent = tips[++ti % tips.length]; tipEl.classList.remove('is-fade'); }, 300); }, 5000);
     w.querySelector('button').addEventListener('click', () => { signal.cancelled = true; });
     const onProgress = (p, i, n, left) => {
-      w.querySelector('.rbar').style.strokeDashoffset = 339.3 * (1 - p);
+      w.querySelector('.bl-bar').style.strokeDashoffset = 100 * (1 - p);
+      w.querySelector('#workPct').textContent = Math.round(p * 100) + '%';
       w.querySelector('#workSub').textContent = `فريم ${i} من ${n}` + (i > 4 ? ` · فاضل حوالي ${Math.ceil(left)} ثانية` : '');
     };
     try {
