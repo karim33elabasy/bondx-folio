@@ -20,9 +20,9 @@ const I: Record<string, string> = {
   vol: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
 };
 // Journey steps that have a Bo video in public/bo/<key>.mp4 (the .webp stays as its poster).
-const BO_VIDEOS: string[] = [];
+const BO_VIDEOS = ['hero', 'hello', 'upload', 'design', 'share', 'grow'];
 // Journey steps whose image is a full 16:9 scene (the rest are a cut-out Bo pose).
-const BO_SCENES = ['hello', 'upload', 'design', 'share', 'grow'];
+const BO_SCENES = ['hello', 'upload', 'design', 'share', 'booking', 'grow'];
 
 const ico = (n: string, cls = 'bx-ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`;
 
@@ -198,7 +198,7 @@ export async function renderWww(env: Env, url: URL, lang: Lang, appOrigin: strin
       </div>
       <figure class="bh__bo">
         <div class="bo-bubble bo-bubble--hero" role="note">${L.boHi}</div>
-        ${BO_VIDEOS.includes('hero') ? `<video class="bh__vid" src="/bo/hero.mp4" poster="/bo/hero.webp" autoplay muted loop playsinline aria-label="Bo"></video>` : `<img src="/bo/hero.webp" alt="Bo" width="1100" height="756" fetchpriority="high" decoding="async">`}
+        ${BO_VIDEOS.includes('hero') ? `<video class="bh__vid bo-vid" src="/bo/hero.mp4" poster="/bo/hero.webp" width="1100" height="756" autoplay muted loop playsinline aria-label="Bo"></video>` : `<img src="/bo/hero.webp" alt="Bo" width="1100" height="756" fetchpriority="high" decoding="async">`}
       </figure>
     </div>
   </section>
@@ -305,7 +305,7 @@ export async function renderWww(env: Env, url: URL, lang: Lang, appOrigin: strin
   </div>
 </footer>
 <script id="boot" type="application/json">${JSON.stringify({ lang, app: appOrigin, api: prefix + '/api/contact', t: { need: L.f.need, sending: L.f.sending, send: L.f.send } }).replace(/</g, '\\u003c')}</script>
-<script src="/js/www.js?v=3" defer></script>`;
+<script src="/js/www.js?v=4" defer></script>`;
 
   const page = `<!DOCTYPE html>
 <html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" class="brand">
@@ -331,7 +331,7 @@ export async function renderWww(env: Env, url: URL, lang: Lang, appOrigin: strin
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/bx.css?v=1">
 <link rel="stylesheet" href="/css/www.css?v=2">
-<link rel="stylesheet" href="/css/brand.css?v=2">
+<link rel="stylesheet" href="/css/brand.css?v=3">
 </head>
 <body>${body}</body></html>`;
 

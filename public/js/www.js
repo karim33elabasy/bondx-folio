@@ -109,7 +109,8 @@
     });
   }
   const vids = document.querySelectorAll('.bo-vid');
-  if (vids.length && 'IntersectionObserver' in window && !reduce) {
+  if (reduce) vids.forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
+  else if (vids.length && 'IntersectionObserver' in window) {
     const vo = new IntersectionObserver(es => es.forEach(x => (x.isIntersecting ? x.target.play().catch(() => {}) : x.target.pause())), { threshold: 0.35 });
     vids.forEach(v => vo.observe(v));
   }
