@@ -21,6 +21,8 @@ const I: Record<string, string> = {
 };
 // Journey steps that have a Bo video in public/bo/<key>.mp4 (the .webp stays as its poster).
 const BO_VIDEOS: string[] = [];
+// Journey steps whose image is a full 16:9 scene (the rest are a cut-out Bo pose).
+const BO_SCENES = ['hello', 'upload', 'design', 'share', 'grow'];
 
 const ico = (n: string, cls = 'bx-ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`;
 
@@ -196,7 +198,7 @@ export async function renderWww(env: Env, url: URL, lang: Lang, appOrigin: strin
       </div>
       <figure class="bh__bo">
         <div class="bo-bubble bo-bubble--hero" role="note">${L.boHi}</div>
-        ${BO_VIDEOS.includes('hero') ? `<video class="bh__vid" src="/bo/hero.mp4" poster="/bo/hero.webp" autoplay muted loop playsinline aria-label="Bo"></video>` : `<img src="/bo/hero.webp" alt="Bo" width="900" height="1350" fetchpriority="high" decoding="async">`}
+        ${BO_VIDEOS.includes('hero') ? `<video class="bh__vid" src="/bo/hero.mp4" poster="/bo/hero.webp" autoplay muted loop playsinline aria-label="Bo"></video>` : `<img src="/bo/hero.webp" alt="Bo" width="1100" height="756" fetchpriority="high" decoding="async">`}
       </figure>
     </div>
   </section>
@@ -215,7 +217,7 @@ export async function renderWww(env: Env, url: URL, lang: Lang, appOrigin: strin
       <span class="bj__rail" aria-hidden="true"><span class="bj__fill"></span></span>
       <ol class="bj__steps">
         ${L.journey.map(([key, h, say, note], i) => `<li class="bj__step www-reveal" data-key="${key}" data-say="${esc(say)}">
-          <div class="bj__media">${boMedia(key, `Bo: ${h}`)}</div>
+          <div class="bj__media${BO_SCENES.includes(key) ? ' bj__media--scene' : ''}">${boMedia(key, `Bo: ${h}`)}</div>
           <span class="bj__dot" aria-hidden="true">${i + 1}</span>
           <div class="bj__body">
             <span class="bj__num">${L.stepLbl} 0${i + 1}</span>
@@ -329,7 +331,7 @@ export async function renderWww(env: Env, url: URL, lang: Lang, appOrigin: strin
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/bx.css?v=1">
 <link rel="stylesheet" href="/css/www.css?v=2">
-<link rel="stylesheet" href="/css/brand.css?v=1">
+<link rel="stylesheet" href="/css/brand.css?v=2">
 </head>
 <body>${body}</body></html>`;
 
