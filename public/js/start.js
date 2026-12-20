@@ -68,7 +68,10 @@
 
   // A tiny drawing of each layout in the palette it opens with.
   const TPL_COL = { clinic: ['#0B0E1A', '#7C5CFF'], editorial: ['#FFF6F1', '#FF5A47'], atelier: ['#1A0A10', '#D4A94F'] };
-  function thumb(id) {
+  // Real screenshots of each layout (public/img/tpl-*.webp); a template without one gets the drawing.
+  const TPL_IMG = ['clinic', 'editorial', 'atelier'];
+  function thumb(id, img) {
+    if (img || TPL_IMG.includes(id)) return `<img src="${esc(img || `/img/tpl-${id}.webp`)}" alt="" width="800" height="600" loading="lazy" decoding="async">`;
     const k = TPL_COL[id] ? id : 'clinic', [bg, ac] = TPL_COL[k];
     return `<span class="tth tth-${k}" style="--tb:${bg};--ta:${ac}" aria-hidden="true"><i></i><b></b><b></b><b></b></span>`;
   }
@@ -78,7 +81,7 @@
     $('#photosHint').textContent = `لحد ${lim.photos || 12} ${(lim.photos || 12) > 10 ? 'صورة' : 'صور'}، زي حالات قبل وبعد أو صور العيادة. بتتعرض ورا بعض بحركة مع السكرول.`;
     $('#tpls').innerHTML = info.templates.map(t => `
       <a class="tpl" href="/edit?new=${encodeURIComponent(t.id)}">
-        <div class="th">${thumb(t.id)}</div><b>${esc(t.name)}</b></a>`).join('');
+        <div class="th">${thumb(t.id, t.thumb)}</div><b>${esc(t.name)}</b></a>`).join('');
     if (info.promo) {
       $('#promo').innerHTML = `<video src="${esc(info.promo)}" controls playsinline preload="metadata"></video>`;
     }
