@@ -19,26 +19,37 @@ const I: Record<string, string> = {
   mute: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
   vol: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
 };
+// Journey steps that have a Bo video in public/bo/<key>.mp4 (the .webp stays as its poster).
+const BO_VIDEOS: string[] = [];
+
 const ico = (n: string, cls = 'bx-ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`;
 
 const T = {
   ar: {
     title: 'BondX Folio · موقع عيادتك السينمائي في 5 دقايق ببلاش',
-    desc: 'ارفع فيديو للعيادة وخد موقع بيتحرك مع السكرول، بحجز بيوصلك على تليجرام وQR لتعليمات ما بعد الزيارة. في 5 دقايق ومن غير كارت بنك.',
-    nav: [['#how', 'إزاي بيشتغل'], ['#features', 'المميزات'], ['#about', 'عن BondX'], ['#faq', 'الأسئلة'], ['#contact', 'تواصل معنا']],
+    desc: 'ارفع فيديو للعيادة وخد موقع بيتحرك مع السكرول، بحجز بيوصلك على تليجرام وكروت QR لتعليمات ما بعد الزيارة. في 5 دقايق ومن غير كارت بنك.',
+    nav: [['#journey', 'رحلتك مع Bo'], ['#features', 'المميزات'], ['#about', 'عن BondX'], ['#faq', 'الأسئلة'], ['#contact', 'تواصل معنا']],
     navLabel: 'التنقل الرئيسي', signin: 'دخول', start: 'ابدأ موقعك ببلاش', langCode: 'EN', langName: 'English', skip: 'روح للمحتوى',
     badge: 'معمول مخصوص لأطباء الأسنان في مصر والعالم العربي',
-    h1a: 'فيديو عيادتك بيتكلم…', h1b: 'وموقعك بيبهر المريض',
-    sub: 'ارفع فيديو قصير وانت بتتمشى جوه العيادة، وBondX Folio يحوّله لموقع سينمائي بيتحرك مع السكرول، بحجز بيوصلك على تليجرام وQR لتعليمات ما بعد الزيارة. في 5 دقايق وببلاش.',
+    h1a: 'موقع عيادتك جاهز', h1b: 'في 5 دقايق',
+    boHi: 'أهلًا يا دكتور! أنا Bo، وهاخدك خطوة بخطوة لحد ما موقعك يبقى جاهز.', boGo: 'ابدأ الرحلة مع Bo',
+    sub: 'ارفع فيديو قصير للعيادة أو صور من موبايلك، وإحنا نحوّلهم لموقع سينمائي بيتحرك مع السكرول، بحجز بيوصلك على تليجرام وكروت QR لتعليمات ما بعد الزيارة. في 5 دقايق وببلاش.',
     example: 'شوف التصميمات الجاهزة', fine: 'من غير كارت بنك • من غير تسجيل للتجربة • رابط باسم عيادتك:',
     promoTitle: 'جولة جوه العيادة مع كل سكرول', promoKicker: 'فيديو BondX Folio جاي قريب', promoLive: 'جاهز في 5 دقايق',
     scenes: ['الاستقبال', 'غرفة الكشف', 'الأشعة', 'الاستشارة'], sound: 'الصوت',
     probBadge: 'المشكلة', probH: 'مواقع العيادات كلها شبه بعض… والمريض بيقفلها في ثواني',
     probP: 'أغلب الدكاترة يا إما معندهمش موقع أصلًا، يا إما دفعوا كتير في قالب بطيء مش معبّر عن مستوى العيادة.',
     probs: [['01 / التكلفة والوقت', 'تكلفة عالية ووقت طويل', 'شهور مراجعات وتعديلات مالهاش آخر علشان موقع بسيط في الآخر.'], ['02 / شبه بعض', 'نفس القالب عند الكل', 'صور مكررة مش بتوصل للمريض إحساس النضافة والفخامة اللي جوه عيادتك.'], ['03 / حجوزات بتضيع', 'الحجز بيضيع وسط الرسايل', 'المريض مش لاقي زرار واضح للحجز أو رقم واتساب سريع، فيروح لدكتور تاني.']],
-    howBadge: '3 خطوات بس', howH: 'من موبايلك لرابط شغال في 5 دقايق',
-    steps: [['ارفع فيديو عيادتك', 'جولة 15 لـ 40 ثانية بالعرض أو بالطول من موبايلك، أو ابدأ بتصميم جاهز على طول.'], ['ظبّط بياناتك وألوانك', 'الاسم واللوجو والخدمات والأسعار وحالات قبل وبعد. شايف موقعك حي قدامك وانت بتعدّل.'], ['انشر واستقبل الحجوزات', 'خد رابطك وحطه في بايو إنستجرام وواتساب. كل حجز بيوصلك على تليجرام في نفس اللحظة.']],
-    stepLbl: 'خطوة',
+    jBadge: 'رحلتك مع Bo', jH: 'Bo معاك من أول خطوة لحد أول حجز', jP: 'ست خطوات بسيطة، وفي كل خطوة Bo بيقولك تعمل إيه بالظبط.',
+    journey: [
+      ['hello', 'أهلًا يا دكتور', 'أنا Bo، مساعدك في BondX. مش محتاج خبرة ولا مصمم، كل اللي محتاجه موبايلك و5 دقايق.', 'ابدأ من غير تسجيل ومن غير كارت بنك.'],
+      ['upload', 'ارفع فيديو العيادة أو صورها', 'صوّر جولة قصيرة جوه العيادة، أو اختار صور قبل وبعد من موبايلك، وأنا أحوّلهم لعرض بيتحرك مع السكرول.', 'فيديو لحد 60 ثانية أو لحد 12 صورة، وبيتجهزوا على جهازك قبل النشر.'],
+      ['design', 'ظبّط بيانات عيادتك', 'اكتب اسم العيادة والخدمات، وضيف الدكاترة بصورهم، واختار القالب والألوان. هتشوف كل تغيير قدامك على طول.', 'تلت قوالب جاهزة وباليتات ألوان، ولون مقترح من لوجو عيادتك.'],
+      ['share', 'انشر وشارك الرابط', 'موقعك بقى على رابط باسم عيادتك. حطه في بايو إنستجرام وابعته لمرضاك على واتساب.', 'رابط زي dr-name.bondxtech.net يشتغل على أي موبايل.'],
+      ['booking', 'استقبل الحجوزات', 'أول ما مريض يحجز من الموقع، هبعتلك اسمه ورقمه والميعاد اللي يناسبه على تليجرام في نفس اللحظة.', 'وكل الحجوزات بتلاقيها في لوحة التحكم بحالتها.'],
+      ['grow', 'تابع مرضاك وكبّر عيادتك', 'اطبع كروت QR لتعليمات ما بعد الزيارة، ولما تحب تكبّر عيادتك أكتر فريق BondX جاهز معاك.', 'تعليمات جاهزة للخلع والزراعة والتبييض والتقويم.'],
+    ] as [string, string, string, string][],
+    stepLbl: 'خطوة', boSays: 'Bo بيقول', guideClose: 'اقفل', guideStart: 'ابدأ دلوقتي',
     featBadge: 'المميزات', featH: 'كل اللي عيادتك محتاجاه… من غير زحمة',
     feats: [['film', 'فيديو بيتحرك مع السكرول', 'المريض ينزل لتحت، الكاميرا تمشي جوه العيادة. يطلع لفوق، الفيديو يرجع بنعومة.'], ['send', 'حجز فوري على تليجرام', 'أي مريض يحجز من الموقع بيوصلك إشعار بالاسم والرقم والميعاد اللي يناسبه.'], ['qr', 'QR لتعليمات ما بعد الزيارة', 'نصوص جاهزة للخلع والزراعة والتبييض والتقويم، بكارت QR جاهز للطباعة.'], ['palette', '6 باليتات ألوان ولوجو عيادتك', 'ثيمات غامقة سينمائية وباليتة فاتحة دافية، ولون مقترح من اللوجو.'], ['layers', 'صفحات وأقسام إضافية', 'ضيف صفحة للزراعة أو الأسعار، أو ابني قسم بعناصر سهلة الترتيب.'], ['phone', 'موبايل أولًا', 'سريع ومظبوط على كل الشاشات، لأن أغلب المرضى بيفتحوا الرابط من واتساب وإنستجرام.']],
     aboutBadge: 'عن BondX', aboutH: 'ليه عملنا BondX Folio ببلاش؟',
@@ -64,20 +75,28 @@ const T = {
   en: {
     title: 'BondX Folio · A cinematic clinic website in 5 minutes, free',
     desc: 'Upload a clinic video and get a website that moves as patients scroll, with bookings on Telegram and QR after-visit instructions. Ready in 5 minutes, no card needed.',
-    nav: [['#how', 'How it works'], ['#features', 'Features'], ['#about', 'About BondX'], ['#faq', 'FAQ'], ['#contact', 'Contact']],
+    nav: [['#journey', 'Your journey with Bo'], ['#features', 'Features'], ['#about', 'About BondX'], ['#faq', 'FAQ'], ['#contact', 'Contact']],
     navLabel: 'Main navigation', signin: 'Sign in', start: 'Start your site free', langCode: 'ع', langName: 'العربية', skip: 'Skip to content',
     badge: 'Made for dentists in Egypt and the Arab world',
-    h1a: 'Your clinic video speaks…', h1b: 'your website wows patients',
-    sub: 'Upload a short walk through your clinic and BondX Folio turns it into a cinematic website that moves as patients scroll, with instant Telegram bookings and QR after-visit instructions. Five minutes, free.',
+    h1a: 'Your clinic website,', h1b: 'live in 5 minutes',
+    boHi: 'Hi doctor! I am Bo, and I will walk you through every step until your website is live.', boGo: 'Start the journey with Bo',
+    sub: 'Upload a short clinic video or photos from your phone and BondX Folio turns them into a cinematic website that moves as patients scroll, with instant Telegram bookings and QR after-visit instructions. Five minutes, free.',
     example: 'See ready designs', fine: 'No card • No sign-up to try • A link with your clinic name:',
     promoTitle: 'A clinic tour with every scroll', promoKicker: 'The BondX Folio film is coming soon', promoLive: 'Live in 5 min',
     scenes: ['Reception', 'Treatment room', 'Imaging', 'Consultation'], sound: 'Sound',
     probBadge: 'The problem', probH: 'Most clinic websites look the same, and patients leave in seconds',
     probP: 'Most dentists either have no website at all, or paid a lot for a slow template that does not reflect their clinic.',
     probs: [['01 / COST & TIME', 'Expensive and slow', 'Months of back and forth for a simple website in the end.'], ['02 / GENERIC', 'The same template everywhere', 'Stock photos that never show how clean and premium your clinic really is.'], ['03 / LOST BOOKINGS', 'Bookings lost in messages', 'No clear booking button or quick WhatsApp, so the patient goes to another dentist.']],
-    howBadge: '3 simple steps', howH: 'From your phone to a live website in 5 minutes',
-    steps: [['Upload your clinic video', 'A 15 to 40 second walk, landscape or portrait, from your phone. Or start from a ready design right away.'], ['Set your details and colours', 'Name, logo, services, prices and before/after cases. You see your live site as you edit.'], ['Publish and take bookings', 'Put your link in your Instagram bio and WhatsApp. Every booking reaches you on Telegram instantly.']],
-    stepLbl: 'STEP',
+    jBadge: 'Your journey with Bo', jH: 'Bo is with you from the first step to the first booking', jP: 'Six simple steps, and at every step Bo tells you exactly what to do.',
+    journey: [
+      ['hello', 'Hi doctor', 'I am Bo, your BondX assistant. No experience or designer needed, just your phone and 5 minutes.', 'Start without signing up and without a card.'],
+      ['upload', 'Upload a clinic video or photos', 'Film a short walk through your clinic, or pick before and after photos from your phone, and I turn them into a show that moves as patients scroll.', 'A video up to 60 seconds or up to 12 photos, prepared on your device before publishing.'],
+      ['design', 'Set up your clinic details', 'Add the clinic name and services, add your doctors with their photos, and pick a template and colours. You see every change live.', 'Three ready templates and colour palettes, plus a colour suggested from your logo.'],
+      ['share', 'Publish and share your link', 'Your website is live on a link with your clinic name. Put it in your Instagram bio and send it to patients on WhatsApp.', 'A link like dr-name.bondxtech.net that works on any phone.'],
+      ['booking', 'Receive bookings', 'The moment a patient books on your website, I send you their name, number and preferred time on Telegram.', 'Every booking is also in your dashboard with its status.'],
+      ['grow', 'Follow up and grow your clinic', 'Print QR cards for after-visit instructions, and when you want to grow further, the BondX team is ready to help.', 'Ready instructions for extraction, implants, whitening and braces.'],
+    ] as [string, string, string, string][],
+    stepLbl: 'STEP', boSays: 'Bo says', guideClose: 'Close', guideStart: 'Start now',
     featBadge: 'Features', featH: 'Everything a modern clinic needs, without the clutter',
     feats: [['film', 'Video that moves as you scroll', 'Scroll down and the camera walks through the clinic. Scroll up and it glides back.'], ['send', 'Instant bookings on Telegram', 'Every booking request reaches you with the name, number and preferred time.'], ['qr', 'QR after-visit instructions', 'Ready texts for extraction, implants, whitening and braces, with a printable QR card.'], ['palette', '6 palettes and your logo', 'Cinematic dark themes and a warm light palette, plus a colour suggested from your logo.'], ['layers', 'Extra pages and sections', 'Add a page for implants or prices, or build a section from easy blocks.'], ['phone', 'Mobile first', 'Fast and polished on every screen, since most patients open the link from WhatsApp and Instagram.']],
     aboutBadge: 'About BondX', aboutH: 'Why is BondX Folio free?',
@@ -142,13 +161,17 @@ export async function renderWww(env: Env, url: URL, lang: Lang, appOrigin: strin
         </div>
       </div>`;
 
+  const boHead = `<span class="bo-av" aria-hidden="true"><img src="/brand/bondx-icon-reverse.svg" alt="" width="22" height="13"></span>`;
+  const boMedia = (key: string, alt: string, eager = false) => BO_VIDEOS.includes(key)
+    ? `<video class="bo-vid" src="/bo/${key}.mp4" poster="/bo/${key}.webp" muted loop playsinline preload="none" aria-label="${esc(alt)}"></video>`
+    : `<img src="/bo/${key}.webp" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+
   const body = `
 <a class="www-skip" href="#main">${L.skip}</a>
-<div class="bx-ambient" aria-hidden="true"></div>
 <div class="bx-offline-banner" role="alert">${lang === 'ar' ? 'انت مش متصل بالإنترنت دلوقتي' : 'You are offline right now'}</div>
 <header class="bx-nav">
   <div class="bx-container bx-container--xl bx-nav__inner">
-    <a href="${home}" class="bx-brand" aria-label="BondX Folio"><img src="/brand/logo-dark.png" alt="BondX Folio" width="164" height="28"></a>
+    <a href="${home}" class="bx-brand" aria-label="BondX"><img src="/brand/bondx-logo-color.svg" alt="BondX" width="146" height="28"></a>
     <nav class="bx-nav__links" aria-label="${L.navLabel}">${L.nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
     <div class="bx-nav__actions">
       <a href="${other}" class="bx-lang-btn" hreflang="${lang === 'ar' ? 'en' : 'ar'}" lang="${lang === 'ar' ? 'en' : 'ar'}" aria-label="${L.langName}">${L.langCode}</a>
@@ -159,28 +182,52 @@ export async function renderWww(env: Env, url: URL, lang: Lang, appOrigin: strin
 </header>
 
 <main id="main">
-  <section class="www-hero bx-container bx-container--xl">
-    <div class="bx-stack bx-stack--lg" style="align-items:center;">
-      <span class="bx-badge bx-badge--accent"><span class="bx-dot bx-dot--pulse"></span>${L.badge}</span>
-      <h1 class="www-hero__title">${L.h1a}<br><span class="www-hero__grad">${L.h1b}</span></h1>
-      <p class="www-hero__sub">${L.sub}</p>
-      <div class="bx-row bx-row--center">
-        <a href="${startUrl}" class="bx-btn bx-btn--primary bx-btn--lg">${L.start} ${arrow}</a>
-        <a href="${tplUrl}" class="bx-btn bx-btn--outline bx-btn--lg">${L.example}</a>
+  <section class="bh on-dark">
+    <div class="bx-container bx-container--xl bh__grid">
+      <div class="bh__text bx-stack bx-stack--lg">
+        <span class="bx-badge bx-badge--accent"><span class="bx-dot bx-dot--pulse"></span>${L.badge}</span>
+        <h1 class="bh__title">${L.h1a} <span class="kw">${L.h1b}</span></h1>
+        <p class="bh__sub">${L.sub}</p>
+        <div class="bx-row bh__ctas">
+          <a href="${startUrl}" class="bx-btn bx-btn--primary bx-btn--lg">${L.start} ${arrow}</a>
+          <a href="#journey" class="bx-btn bx-btn--outline bx-btn--lg">${L.boGo}</a>
+        </div>
+        <p class="bx-xs bh__fine">${L.fine} <span class="bidi-ltr">dr-name.bondxtech.net</span></p>
       </div>
-      <p class="bx-xs bx-muted">${L.fine} <span class="bidi-ltr bx-mono">dr-name.bondxtech.net</span></p>
+      <figure class="bh__bo">
+        <div class="bo-bubble bo-bubble--hero" role="note">${L.boHi}</div>
+        ${BO_VIDEOS.includes('hero') ? `<video class="bh__vid" src="/bo/hero.mp4" poster="/bo/hero.webp" autoplay muted loop playsinline aria-label="Bo"></video>` : `<img src="/bo/hero.webp" alt="Bo" width="900" height="1350" fetchpriority="high" decoding="async">`}
+      </figure>
     </div>
-    ${promoHtml}
   </section>
+
+  <section class="bx-container bx-container--xl www-promo-wrap">${promoHtml}</section>
 
   <section class="www-section bx-container" aria-labelledby="probH">
     <div class="www-section__head"><span class="bx-badge">${L.probBadge}</span><h2 id="probH">${L.probH}</h2><p class="bx-muted">${L.probP}</p></div>
     <div class="bx-grid bx-grid--3">${L.probs.map(([k, h, p]) => `<article class="bx-card www-reveal"><div class="www-step-num">${k}</div><h3>${h}</h3><p class="bx-small bx-muted">${p}</p></article>`).join('')}</div>
   </section>
 
-  <section class="www-section bx-container" id="how" aria-labelledby="howH">
-    <div class="www-section__head"><span class="bx-badge bx-badge--accent">${L.howBadge}</span><h2 id="howH">${L.howH}</h2></div>
-    <div class="bx-grid bx-grid--3">${L.steps.map(([h, p], i) => `<article class="bx-card${i === 0 ? ' bx-card--hero' : ''} www-reveal"><div class="www-step-num">${L.stepLbl} 0${i + 1}</div><h3>${h}</h3><p class="bx-small ${i === 0 ? 'bx-secondary' : 'bx-muted'}">${p}</p></article>`).join('')}</div>
+  <section class="www-section bj" id="journey" aria-labelledby="jH">
+    <div class="bx-container">
+      <div class="www-section__head"><span class="bx-badge bx-badge--accent">${L.jBadge}</span><h2 id="jH">${L.jH}</h2><p class="bx-muted">${L.jP}</p></div>
+      <div class="bj__track">
+      <span class="bj__rail" aria-hidden="true"><span class="bj__fill"></span></span>
+      <ol class="bj__steps">
+        ${L.journey.map(([key, h, say, note], i) => `<li class="bj__step www-reveal" data-key="${key}" data-say="${esc(say)}">
+          <div class="bj__media">${boMedia(key, `Bo: ${h}`)}</div>
+          <span class="bj__dot" aria-hidden="true">${i + 1}</span>
+          <div class="bj__body">
+            <span class="bj__num">${L.stepLbl} 0${i + 1}</span>
+            <h3>${h}</h3>
+            <p class="bo-bubble"><span class="bo-bubble__who">${boHead}${L.boSays}</span>${say}</p>
+            <p class="bx-small bx-muted">${esc(note).replace(/(dr-name\.bondxtech\.net)/, '<span class="bidi-ltr">$1</span>')}</p>
+            ${i === 0 ? `<a href="${startUrl}" class="bx-btn bx-btn--primary bx-btn--sm">${L.start} ${arrow}</a>` : ''}
+          </div>
+        </li>`).join('')}
+      </ol>
+      </div>
+    </div>
   </section>
 
   <section class="www-section bx-container" id="features" aria-labelledby="featH">
@@ -197,7 +244,7 @@ export async function renderWww(env: Env, url: URL, lang: Lang, appOrigin: strin
 
   <section class="www-section bx-container bx-container--md" id="faq" aria-labelledby="faqH">
     <div class="www-section__head"><span class="bx-badge">${L.faqBadge}</span><h2 id="faqH">${L.faqH}</h2></div>
-    <div class="bx-accordion">${L.faqs.map(([q, a], i) => `<details class="bx-faq"${i === 0 ? ' open' : ''}><summary class="bx-faq__q"><span>${q}</span><span aria-hidden="true">+</span></summary><div class="bx-faq__a">${esc(a).replace(/(dr-name\.bondxtech\.net)/, '<span class="bidi-ltr bx-mono">$1</span>')}</div></details>`).join('')}</div>
+    <div class="bx-accordion">${L.faqs.map(([q, a], i) => `<details class="bx-faq"${i === 0 ? ' open' : ''}><summary class="bx-faq__q"><span>${q}</span><span aria-hidden="true">+</span></summary><div class="bx-faq__a">${esc(a).replace(/(dr-name\.bondxtech\.net)/, '<span class="bidi-ltr">$1</span>')}</div></details>`).join('')}</div>
   </section>
 
   <section class="www-section bx-container" id="contact" aria-labelledby="contactH">
@@ -226,18 +273,28 @@ export async function renderWww(env: Env, url: URL, lang: Lang, appOrigin: strin
   </section>
 
   <section class="bx-container www-final">
-    <div class="www-cta-band bx-stack bx-stack--lg" style="align-items:center;">
-      <h2 class="www-cta-h">${L.ctaH}</h2>
-      <p class="bx-secondary" style="max-width:50ch;">${L.ctaP}</p>
-      <a href="${startUrl}" class="bx-btn bx-btn--primary bx-btn--lg">${L.ctaBtn} ${arrow}</a>
+    <div class="bc on-dark">
+      <div class="bx-stack bx-stack--lg bc__text">
+        <h2 class="www-cta-h">${L.ctaH}</h2>
+        <p class="bx-secondary" style="max-width:50ch;">${L.ctaP}</p>
+        <a href="${startUrl}" class="bx-btn bx-btn--primary bx-btn--lg" style="width:fit-content">${L.ctaBtn} ${arrow}</a>
+      </div>
+      <img class="bc__bo" src="/bo/cta.webp" alt="" loading="lazy" decoding="async">
     </div>
   </section>
 </main>
 
-<footer class="bx-footer">
+<aside class="bo-guide" id="boGuide" hidden aria-live="polite">
+  ${boHead}
+  <p class="bo-guide__say" id="boSay"></p>
+  <a class="bx-btn bx-btn--primary bx-btn--sm" href="${startUrl}">${L.guideStart}</a>
+  <button class="bo-guide__x" type="button" id="boX" aria-label="${L.guideClose}">×</button>
+</aside>
+
+<footer class="bx-footer on-dark">
   <div class="bx-container bx-container--xl">
     <div class="bx-footer__grid">
-      <div class="bx-stack bx-stack--sm"><a class="bx-brand" href="${home}"><img src="/brand/logo-dark.png" alt="BondX Folio" width="152" height="26"></a><p class="bx-xs bx-muted">${L.footP}</p></div>
+      <div class="bx-stack bx-stack--sm"><a class="bx-brand" href="${home}"><img src="/brand/bondx-horizontal-reverse.svg" alt="BondX, Clinic Growth Technology" width="190" height="38"></a><p class="bx-xs bx-muted">${L.footP}</p></div>
       <div><strong>${L.footProduct}</strong><div class="bx-footer__links"><a href="${startUrl}">${L.links.start}</a><a href="${tplUrl}">${L.links.templates}</a>${L.nav.slice(0, 2).map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div></div>
       <div><strong>${L.footAccount}</strong><div class="bx-footer__links"><a href="${appOrigin}/?login=1">${L.links.signin}</a><a href="${appOrigin}/dashboard">${L.links.dash}</a><a href="#contact">${L.nav[4][1]}</a></div></div>
       <div><strong>${L.footLang}</strong><div class="bx-footer__links"><a href="${prefix}/" lang="ar">العربية</a><a href="${prefix}/en" lang="en">English</a></div></div>
@@ -246,16 +303,16 @@ export async function renderWww(env: Env, url: URL, lang: Lang, appOrigin: strin
   </div>
 </footer>
 <script id="boot" type="application/json">${JSON.stringify({ lang, app: appOrigin, api: prefix + '/api/contact', t: { need: L.f.need, sending: L.f.sending, send: L.f.send } }).replace(/</g, '\\u003c')}</script>
-<script src="/js/www.js?v=2" defer></script>`;
+<script src="/js/www.js?v=3" defer></script>`;
 
   const page = `<!DOCTYPE html>
-<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">
+<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" class="brand">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(L.title)}</title>
 <meta name="description" content="${esc(L.desc)}">
-<meta name="theme-color" content="#070D2A">
+<meta name="theme-color" content="#0A1030">
 <link rel="canonical" href="${esc(base)}">
 <link rel="alternate" hreflang="ar" href="${esc(url.origin)}/">
 <link rel="alternate" hreflang="en" href="${esc(url.origin)}/en">
@@ -269,9 +326,10 @@ export async function renderWww(env: Env, url: URL, lang: Lang, appOrigin: strin
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/bx.css?v=1">
 <link rel="stylesheet" href="/css/www.css?v=2">
+<link rel="stylesheet" href="/css/brand.css?v=1">
 </head>
 <body>${body}</body></html>`;
 

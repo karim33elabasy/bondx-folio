@@ -66,7 +66,7 @@ async function siteRoutes(env: Env, req: Request, url: URL, exec: ExecutionConte
   return notFoundPage(JSON.parse(site.config));
 }
 
-const WWW_ASSET = /^\/(css\/(?:www|bx)\.css|js\/www\.js|img\/ph\/[a-z-]+\.svg|brand\/[a-z0-9-]+\.png|favicon\.ico|favicon-32\.png|apple-touch-icon\.png|site\.webmanifest|robots\.txt)$/;
+const WWW_ASSET = /^\/(css\/(?:www|bx|brand)\.css|js\/www\.js|img\/ph\/[a-z-]+\.svg|brand\/[a-z0-9-]+\.(?:png|svg)|bo\/[a-z0-9-]+\.(?:webp|png|jpg|mp4|webm)|favicon\.ico|favicon-32\.png|apple-touch-icon\.png|site\.webmanifest|robots\.txt)$/;
 
 async function wwwRoutes(env: Env, req: Request, url: URL, app: string, prefix = ''): Promise<Response> {
   const p = url.pathname;

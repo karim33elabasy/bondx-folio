@@ -76,6 +76,44 @@
     items.forEach((el, i) => { el.style.transitionDelay = `${(i % 3) * 70}ms`; io.observe(el); });
   } else items.forEach(el => el.classList.add('is-in'));
 
+  // ---------- journey with Bo: progress rail, active step, floating guide, step videos ----------
+  const track = $('.bj__track'), fill = $('.bj__fill'), steps = [...document.querySelectorAll('.bj__step')];
+  const guide = $('#boGuide'), say = $('#boSay');
+  let guideOff = false, current = -1;
+  try { guideOff = sessionStorage.getItem('bo-guide-off') === '1'; } catch { /* private mode */ }
+  function onScroll() {
+    if (!track) return;
+    const r = track.getBoundingClientRect(), mid = innerHeight * 0.55;
+    const p = Math.min(1, Math.max(0, (mid - r.top) / r.height));
+    fill.style.setProperty('--p', p.toFixed(3));
+    let on = -1;
+    steps.forEach((el, i) => { if (el.getBoundingClientRect().top < mid) on = i; });
+    if (on !== current) {
+      current = on;
+      steps.forEach((el, i) => el.classList.toggle('is-on', i <= on));
+      if (on >= 0) say.textContent = steps[on].dataset.say;
+    }
+    const inJourney = r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4;
+    if (guide && !guideOff) {
+      if (inJourney && on >= 0) { guide.hidden = false; requestAnimationFrame(() => guide.classList.add('is-in')); }
+      else guide.classList.remove('is-in');
+    }
+  }
+  if (track) {
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    onScroll();
+    $('#boX')?.addEventListener('click', () => {
+      guideOff = true; guide.classList.remove('is-in');
+      try { sessionStorage.setItem('bo-guide-off', '1'); } catch { /* ignore */ }
+    });
+  }
+  const vids = document.querySelectorAll('.bo-vid');
+  if (vids.length && 'IntersectionObserver' in window && !reduce) {
+    const vo = new IntersectionObserver(es => es.forEach(x => (x.isIntersecting ? x.target.play().catch(() => {}) : x.target.pause())), { threshold: 0.35 });
+    vids.forEach(v => vo.observe(v));
+  }
+
   // ---------- contact ----------
   const form = $('#cform'), fields = $('#cfields'), ok = $('#cok'), errBox = $('#cerr'), errMsg = $('#cerrMsg'), send = $('#csend');
   const topic = new URLSearchParams(location.search).get('topic');
